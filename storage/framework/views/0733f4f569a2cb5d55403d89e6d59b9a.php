@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="<?php echo e(app()->getLocale()); ?>" dir="<?php echo e(app()->getLocale() === 'ar' ? 'rtl' : 'ltr'); ?>" data-theme="<?php echo e(request()->cookie('theme', 'light') === 'dark' ? 'dark' : 'light'); ?>">
+<head>
+<meta charset="UTF-8">
+<script>
+  (function () {
+    try {
+      var stored = localStorage.getItem('maggadit-theme');
+      if (stored === 'dark' || stored === 'light') document.documentElement.dataset.theme = stored;
+    } catch (e) {}
+  })();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><?php echo $__env->yieldContent('title', __('لوحة التحكم')); ?> — Maggadit HR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="<?php echo e(asset('ui/assets/app.css')); ?>?v=<?php echo e(filemtime(public_path('ui/assets/app.css'))); ?>">
+<style>
+  .alert { display:flex; gap:10px; align-items:center; padding:12px 16px; border-radius:12px; font-size:13px; font-weight:600; margin-bottom:16px; }
+  .alert-success { background:#E8F7F1; color:#12724F; border:1px solid #BFE8D8; }
+  .alert-danger { background:#FDEDEE; color:#A32B35; border:1px solid #F6C9CD; }
+  .pager { display:flex; align-items:center; justify-content:space-between; padding:14px 18px; border-top:1px solid var(--line); font-size:12.5px; color:var(--ink-500); }
+  .pager-links { display:flex; gap:6px; }
+  .pager-links a, .pager-links span { min-width:32px; height:32px; display:grid; place-items:center; border-radius:8px; border:1px solid var(--line); color:var(--ink-600); font-weight:600; padding:0 8px; }
+  .pager-links .is-active { background:var(--brand-500); border-color:var(--brand-500); color:#fff; }
+  .pager-links .disabled { opacity:.4; }
+  .table-actions { display:flex; gap:6px; }
+  .inline-form { display:inline; }
+  .form-grid.two { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+  .form-grid.three { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  @media (max-width:900px){ .form-grid.two,.form-grid.three{grid-template-columns:1fr} }
+  .lang-pill { display:inline-flex; align-items:center; gap:6px; height:40px; padding:0 12px; border-radius:11px;
+    border:1px solid var(--line); background:#fff; font-family:var(--font-en); font-size:12px; color:var(--ink-400); }
+  .lang-pill b { color:var(--brand-600); font-weight:700; }
+  .lang-pill .i { width:15px; height:15px; color:var(--ink-400); }
+</style>
+<?php echo $__env->yieldPushContent('head'); ?>
+</head>
+<body data-page="<?php echo $__env->yieldContent('page', ''); ?>">
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="<?php echo e(route('admin.dashboard')); ?>">
+      <img class="brand-logo" src="<?php echo e(asset('ui/assets/logo-mark-white.svg')); ?>" alt="Maggadit">
+      <div>
+        <div class="brand-name">Maggadit HR</div>
+        <div class="brand-sub"><?php echo e(__('ماغاديت للصناعات الغذائية')); ?></div>
+      </div>
+    </a>
+    <nav class="nav">
+      <div class="nav-label"><?php echo e(__('الرئيسية')); ?></div>
+      <a class="nav-item <?php echo e(request()->routeIs('admin.dashboard') ? 'active' : ''); ?>" href="<?php echo e(route('admin.dashboard')); ?>">
+        <svg class="i"><use href="<?php echo e(asset('ui/assets/icons.svg')); ?>#i-home"></use></svg><span><?php echo e(__('لوحة التحكم')); ?></span>
+      </a>
+
+      <div class="nav-label"><?php echo e(__('الموظفون')); ?></div>
+      <a class="nav-item <?php echo e(request()->routeIs('admin.employees.*') ? 'active' : ''); ?>" href="<?php echo e(route('admin.employees.index')); ?>">
+        <svg class="i"><use href="<?php echo e(asset('ui/assets/icons.svg')); ?>#i-users"></use></svg><span><?php echo e(__('الموظفون')); ?></span>
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(($navEmployeeCount ?? 0) > 0): ?><span class="nav-badge"><?php echo e($navEmployeeCount); ?></span><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+      </a>
+      <a class="nav-item <?php echo e(request()->routeIs('admin.departments.*') ? 'active' : ''); ?>" href="<?php echo e(route('admin.departments.index')); ?>">
+        <svg class="i"><use href="<?php echo e(asset('ui/assets/icons.svg')); ?>#i-layers"></use></svg><span><?php echo e(__('الأقسام والمسميات')); ?></span>
+      </a>
+
+      <a class="nav-item <?php echo e(request()->routeIs('admin.schedules.*') ? 'active' : ''); ?>" href="<?php echo e(route('admin.schedules.index')); ?>">
+        <svg class="i"><use href="<?php echo e(asset('ui/assets/icons.svg')); ?>#i-clock"></use></svg>
+        <?php echo e(__('جداول وأنواع الدوام')); ?>
+
+      </a>
+      <a class="nav-item <?php echo e(request()->routeIs('admin.transfers.*') ? 'active' : ''); ?>" href="<?php echo e(route('admin.transfers.index')); ?>">
+        <svg class="i"><use href="<?php echo e(asset('ui/assets/icons.svg')); ?>#i-arrow-left"></use></svg><span><?php echo e(__('التنقلات بين المواقع')); ?></span>
+      </a>
+
+      <div class="nav-label"><?php echo e(__('الحضور والانصراف')); ?></div>
+      <a class="nav-item <?php echo e(request()->routeIs('admin.attendance.index') ? 'active' : ''); ?>" href="<?php echo e(route('admin.attendance.index')); ?>">
+        <svg class="i"><use href="<?php echo e(asset('ui/assets/icons.svg')); ?>#i-clock"></use></svg><span><?php echo e(__('سجلات الحضور')); ?></span>
+      </a>
+      <a class="nav-item <?php echo e(request()->routeIs('admin.attendance.review') ? 'active' : ''); ?>" href="<?php echo e(route('admin.attendance.review')); ?>">
+        <svg class="i"><use href="<?php echo e(asset('ui/assets/icons.svg')); ?>#i-shield-check"></use></svg><span><?php echo e(__('مراجعة المحاولات')); ?></span>
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(($navRejectedCount ?? 0) > 0): ?><span class="nav-badge amber"><?php echo e($navRejectedCount); ?></span><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+      </a>
+
+      <div class="nav-label"><?php echo e(__('الإجازات')); ?></div>
+      <a class="nav-item <?php echo e(request()->routeIs('admin.leave-requests.*') ? 'active' : ''); ?>" href="<?php echo e(route('admin.leave-requests.index')); ?>">
+        <svg class="i"><use href="<?php echo e(asset('ui/assets/icons.svg')); ?>#i-calendar-check"></use></svg><span><?php echo e(__('طلبات الإجازات')); ?></span>
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(($navPendingLeaves ?? 0) > 0): ?><span class="nav-badge amber"><?php echo e($navPendingLeaves); ?></span><?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+      </a>
+      <a class="nav-item <?php echo e(request()->routeIs('admin.leave-balances.*') ? 'active' : ''); ?>" href="<?php echo e(route('admin.leave-balances.index')); ?>">
+        <svg class="i"><use href="<?php echo e(asset('ui/assets/icons.svg')); ?>#i-wallet"></use></svg><span><?php echo e(__('أرصدة الإجازات')); ?></span>
+      </a>
+      <a class="nav-item <?php echo e(request()->routeIs('admin.leave-types.*') ? 'active' : ''); ?>" href="<?php echo e(route('admin.leave-types.index')); ?>">
+        <svg class="i"><use href="<?php echo e(asset('ui/assets/icons.svg')); ?>#i-list"></use></svg><span><?php echo e(__('أنواع الإجازات')); ?></span>
+      </a>
+      <a class="nav-item <?php echo e(request()->routeIs('admin.holidays.*') ? 'active' : ''); ?>" href="<?php echo e(route('admin.holidays.index')); ?>">
+        <svg class="i"><use href="<?php echo e(asset('ui/assets/icons.svg')); ?>#i-calendar"></use></svg><span><?php echo e(__('العطلات الرسمية')); ?></span>
+      </a>
+
+      <div class="nav-label"><?php echo e(__('العمليات')); ?></div>
+      <a class="nav-item <?php echo e(request()->routeIs('admin.locations.*') ? 'active' : ''); ?>" href="<?php echo e(route('admin.locations.index')); ?>">
+        <svg class="i"><use href="<?php echo e(asset('ui/assets/icons.svg')); ?>#i-map-pin"></use></svg><span><?php echo e(__('مواقع العمل')); ?></span>
+      </a>
+      <a class="nav-item <?php echo e(request()->routeIs('admin.reports.*') ? 'active' : ''); ?>" href="<?php echo e(route('admin.reports.index')); ?>">
+        <svg class="i"><use href="<?php echo e(asset('ui/assets/icons.svg')); ?>#i-chart"></use></svg><span><?php echo e(__('مركز التقارير')); ?></span>
+      </a>
+      <a class="nav-item <?php echo e(request()->routeIs('admin.notifications.*') ? 'active' : ''); ?>" href="<?php echo e(route('admin.notifications.index')); ?>">
+        <svg class="i"><use href="<?php echo e(asset('ui/assets/icons.svg')); ?>#i-bell"></use></svg><span><?php echo e(__('الإشعارات')); ?></span>
+      </a>
+
+      <div class="nav-label"><?php echo e(__('النظام')); ?></div>
+      <a class="nav-item <?php echo e(request()->routeIs('admin.users.*') ? 'active' : ''); ?>" href="<?php echo e(route('admin.users.index')); ?>">
+        <svg class="i"><use href="<?php echo e(asset('ui/assets/icons.svg')); ?>#i-shield"></use></svg><span><?php echo e(__('المستخدمون والأدوار')); ?></span>
+      </a>
+      <a class="nav-item <?php echo e(request()->routeIs('admin.audit.*') ? 'active' : ''); ?>" href="<?php echo e(route('admin.audit.index')); ?>">
+        <svg class="i"><use href="<?php echo e(asset('ui/assets/icons.svg')); ?>#i-list"></use></svg><span><?php echo e(__('سجل التدقيق')); ?></span>
+      </a>
+      <a class="nav-item <?php echo e(request()->routeIs('admin.settings.*') ? 'active' : ''); ?>" href="<?php echo e(route('admin.settings.index')); ?>">
+        <svg class="i"><use href="<?php echo e(asset('ui/assets/icons.svg')); ?>#i-settings"></use></svg><span><?php echo e(__('إعدادات النظام')); ?></span>
+      </a>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="user-chip">
+        <div class="avatar" style="background:rgba(255,255,255,.14);color:#fff;border-color:transparent"><?php echo e(mb_substr(auth()->user()?->name ?? __('م'), 0, 1)); ?></div>
+        <div>
+          <div class="u-name"><?php echo e(auth()->user()?->name); ?></div>
+          <div class="u-role"><?php echo e(__('ui.roles.'.(auth()->user()?->getRoleNames()->first() ?? 'employee'))); ?></div>
+        </div>
+      </div>
+      <a href="/app/" target="_blank" rel="noopener" class="btn btn-ghost btn-block btn-sm" style="margin-top:8px">
+        <?php echo e(__('تطبيق الموظف ↗')); ?>
+
+      </a>
+      <form method="POST" action="<?php echo e(route('admin.logout')); ?>" class="mt-8">
+        <?php echo csrf_field(); ?>
+        <button class="btn btn-ghost btn-block btn-sm" type="submit"><?php echo e(__('تسجيل الخروج')); ?></button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumbs">
+        <span class="muted">Maggadit HR</span>
+        <span class="muted">/</span>
+        <span><?php echo $__env->yieldContent('crumb', __('لوحة التحكم')); ?></span>
+      </div>
+      <div class="row" style="gap:10px;align-items:center">
+        <form method="GET" action="<?php echo e(route('admin.employees.index')); ?>" class="topbar-search">
+          <svg class="i"><use href="<?php echo e(asset('ui/assets/icons.svg')); ?>#i-search"></use></svg>
+          <input class="input" type="search" name="q" placeholder="<?php echo e(__('بحث عن موظف، رقم وظيفي، موقع…')); ?>" value="<?php echo e(request('q')); ?>">
+          <kbd>⌘K</kbd>
+        </form>
+        <a class="btn btn-ghost btn-icon" href="<?php echo e(route('admin.audit.index')); ?>" title="<?php echo e(__('سجل النشاط')); ?>">
+          <svg class="i"><use href="<?php echo e(asset('ui/assets/icons.svg')); ?>#i-history"></use></svg>
+        </a>
+        <a class="btn btn-ghost btn-icon" href="<?php echo e(route('admin.notifications.index')); ?>" title="<?php echo e(__('الإشعارات')); ?>">
+          <svg class="i"><use href="<?php echo e(asset('ui/assets/icons.svg')); ?>#i-bell"></use></svg>
+        </a>
+        <button class="icon-btn theme-toggle" type="button" id="theme-toggle" title="<?php echo e(__('ui.theme.toggle')); ?>" aria-label="<?php echo e(__('ui.theme.toggle')); ?>">
+          <svg class="i i-sun"><use href="<?php echo e(asset('ui/assets/icons.svg')); ?>#i-sun"></use></svg>
+          <svg class="i i-moon"><use href="<?php echo e(asset('ui/assets/icons.svg')); ?>#i-moon"></use></svg>
+        </button>
+        <a class="lang-pill" href="<?php echo e(route('locale.switch', app()->getLocale() === 'ar' ? 'en' : 'ar')); ?>" title="<?php echo e(__('ui.language.title')); ?>">
+          <svg class="i i-sm"><use href="<?php echo e(asset('ui/assets/icons.svg')); ?>#i-globe"></use></svg>
+          <b><?php echo e(app()->getLocale() === 'ar' ? 'AR' : 'EN'); ?></b><span>/ <?php echo e(__('ui.language.switch')); ?></span>
+        </a>
+        </span>
+        <span class="avatar"><?php echo e(mb_substr(auth()->user()?->name ?? __('م'), 0, 1)); ?></span>
+      </div>
+    </header>
+
+    <main class="content">
+      <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if(session('status')): ?>
+        <div class="alert alert-success"><svg class="i"><use href="<?php echo e(asset('ui/assets/icons.svg')); ?>#i-check-circle"></use></svg> <?php echo e(session('status')); ?></div>
+      <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+      <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($errors->any()): ?>
+        <div class="alert alert-danger"><svg class="i"><use href="<?php echo e(asset('ui/assets/icons.svg')); ?>#i-x-circle"></use></svg> <?php echo e($errors->first()); ?></div>
+      <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+
+      <?php echo $__env->yieldContent('content'); ?>
+    </main>
+  </div>
+</div>
+<script>
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById('theme-toggle');
+    if (btn) btn.addEventListener('click', function () {
+      var theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = theme;
+      try { localStorage.setItem('maggadit-theme', theme); } catch (e) {}
+      document.cookie = 'theme=' + theme + ';path=/;max-age=31536000;samesite=lax';
+    });
+  })();
+  document.querySelectorAll('form[data-confirm]').forEach(function (el) {
+    el.addEventListener('submit', function (e) {
+      if (! confirm(el.dataset.confirm)) e.preventDefault();
+    });
+  });
+</script>
+<?php echo $__env->yieldPushContent('scripts'); ?>
+</body>
+</html>
+<?php /**PATH /home/u944106082/domains/attendance.maggadit-projects.com/public_html/resources/views/admin/layout.blade.php ENDPATH**/ ?>

@@ -1,0 +1,43 @@
+[14-Dec-2026 15:48:06 UTC] PHP Warning:  require(/home/u944106082/domains/attendance.maggadit-projects.com/public_html/vendor/autoload.php): Failed to open stream: No such file or directory in /home/u944106082/domains/attendance.maggadit-projects.com/public_html/artisan on line 10
+[14-Dec-2026 15:48:06 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/u944106082/domains/attendance.maggadit-projects.com/public_html/vendor/autoload.php' (include_path='.:/opt/alt/php83/usr/share/pear:/opt/alt/php83/usr/share/php:/usr/share/pear:/usr/share/php') in /home/u944106082/domains/attendance.maggadit-projects.com/public_html/artisan:10
+Stack trace:
+#0 {main}
+  thrown in /home/u944106082/domains/attendance.maggadit-projects.com/public_html/artisan on line 10
+[14-Dec-2026 15:48:32 UTC] PHP Warning:  require(/home/u944106082/domains/attendance.maggadit-projects.com/public_html/vendor/autoload.php): Failed to open stream: No such file or directory in /home/u944106082/domains/attendance.maggadit-projects.com/public_html/artisan on line 10
+[14-Dec-2026 15:48:32 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/u944106082/domains/attendance.maggadit-projects.com/public_html/vendor/autoload.php' (include_path='.:/opt/alt/php83/usr/share/pear:/opt/alt/php83/usr/share/php:/usr/share/pear:/usr/share/php') in /home/u944106082/domains/attendance.maggadit-projects.com/public_html/artisan:10
+Stack trace:
+#0 {main}
+  thrown in /home/u944106082/domains/attendance.maggadit-projects.com/public_html/artisan on line 10
+[14-Dec-2026 15:48:47 UTC] PHP Warning:  require(/home/u944106082/domains/attendance.maggadit-projects.com/public_html/vendor/autoload.php): Failed to open stream: No such file or directory in /home/u944106082/domains/attendance.maggadit-projects.com/public_html/artisan on line 10
+[14-Dec-2026 15:48:47 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/home/u944106082/domains/attendance.maggadit-projects.com/public_html/vendor/autoload.php' (include_path='.:/opt/alt/php83/usr/share/pear:/opt/alt/php83/usr/share/php:/usr/share/pear:/usr/share/php') in /home/u944106082/domains/attendance.maggadit-projects.com/public_html/artisan:10
+Stack trace:
+#0 {main}
+  thrown in /home/u944106082/domains/attendance.maggadit-projects.com/public_html/artisan on line 10
+[14-Dec-2026 16:03:53 UTC] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.4.1". You are running 8.3.37. in /home/u944106082/domains/attendance.maggadit-projects.com/public_html/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home/u944106082/domains/attendance.maggadit-projects.com/public_html/vendor/composer/autoload_real.php(25): require()
+#1 /home/u944106082/domains/attendance.maggadit-projects.com/public_html/vendor/autoload.php(22): ComposerAutoloaderInit89dba9577dce997589cfabe239a2c98f::getLoader()
+#2 /home/u944106082/domains/attendance.maggadit-projects.com/public_html/artisan(10): require('/home/u94410608...')
+#3 {main}
+  thrown in /home/u944106082/domains/attendance.maggadit-projects.com/public_html/vendor/composer/platform_check.php on line 22
+[14-Dec-2026 16:03:55 UTC] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.4.1". You are running 8.3.37. in /home/u944106082/domains/attendance.maggadit-projects.com/public_html/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home/u944106082/domains/attendance.maggadit-projects.com/public_html/vendor/composer/autoload_real.php(25): require()
+#1 /home/u944106082/domains/attendance.maggadit-projects.com/public_html/vendor/autoload.php(22): ComposerAutoloaderInit89dba9577dce997589cfabe239a2c98f::getLoader()
+#2 /home/u944106082/domains/attendance.maggadit-projects.com/public_html/artisan(10): require('/home/u94410608...')
+#3 {main}
+  thrown in /home/u944106082/domains/attendance.maggadit-projects.com/public_html/vendor/composer/platform_check.php on line 22
+[14-Dec-2026 16:09:07 UTC] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.4.1". You are running 8.3.37. in /home/u944106082/domains/attendance.maggadit-projects.com/public_html/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home/u944106082/domains/attendance.maggadit-projects.com/public_html/vendor/composer/autoload_real.php(25): require()
+#1 /home/u944106082/domains/attendance.maggadit-projects.com/public_html/vendor/autoload.php(22): ComposerAutoloaderInit89dba9577dce997589cfabe239a2c98f::getLoader()
+#2 /home/u944106082/domains/attendance.maggadit-projects.com/public_html/artisan(10): require('/home/u94410608...')
+#3 {main}
+  thrown in /home/u944106082/domains/attendance.maggadit-projects.com/public_html/vendor/composer/platform_check.php on line 22
+[14-Dec-2026 16:09:43 UTC] PHP Fatal error:  Uncaught RuntimeException: Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.4.1". You are running 8.3.37. in /home/u944106082/domains/attendance.maggadit-projects.com/public_html/vendor/composer/platform_check.php:22
+Stack trace:
+#0 /home/u944106082/domains/attendance.maggadit-projects.com/public_html/vendor/composer/autoload_real.php(25): require()
+#1 /home/u944106082/domains/attendance.maggadit-projects.com/public_html/vendor/autoload.php(22): ComposerAutoloaderInit89dba9577dce997589cfabe239a2c98f::getLoader()
+#2 /home/u944106082/domains/attendance.maggadit-projects.com/public_html/artisan(10): require('/home/u94410608...')
+#3 {main}
+  thrown in /home/u944106082/domains/attendance.maggadit-projects.com/public_html/vendor/composer/platform_check.php on line 22
