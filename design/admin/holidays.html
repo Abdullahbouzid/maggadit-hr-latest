@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>العطلات الرسمية — Maggadit HR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/app.css">
+<style>
+  .cal { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
+  .cal .dow { text-align:center; font-size:10.5px; font-weight:700; color:var(--ink-400); padding:6px 0; text-transform:uppercase; }
+  .cal .day { height:52px; display:grid; place-items:center; border-radius:10px; font-size:13px; font-family:var(--font-en); font-variant-numeric:tabular-nums; color:var(--ink-700); position:relative; cursor:pointer; border:1px solid transparent; }
+  .cal .day:hover { background:var(--brand-50); }
+  .cal .day.muted { color:var(--ink-300); }
+  .cal .day.today { border-color:var(--brand-400); color:var(--brand-700); font-weight:700; }
+  .cal .day.holiday { background:var(--brand-500); color:#fff; font-weight:700; box-shadow:var(--shadow-brand); }
+  .cal .day.holiday::after { content:""; position:absolute; bottom:5px; width:4px; height:4px; border-radius:50%; background:#fff; }
+  .cal .day.weekend { color:var(--danger-500); }
+</style>
+</head>
+<body data-page="holidays">
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">العطلات الرسمية</h1>
+          <p class="page-desc">تُستخدم تلقائياً عند احتساب أيام الإجازات حسب إعدادات كل نوع</p>
+        </div>
+        <div class="page-actions">
+          <select class="select" style="width:140px"><option>2026</option><option>2027</option></select>
+          <button class="btn btn-primary"><svg class="i"><use href="../assets/icons.svg#i-plus"></use></svg> إضافة عطلة</button>
+        </div>
+      </div>
+
+      <div class="split" style="grid-template-columns:minmax(0,1fr) 390px">
+
+        <div class="stack">
+          <div class="card">
+            <div class="card-head">
+              <div><div class="card-title">ديسمبر 2026</div><div class="card-sub">عطلة رسمية واحدة · 1 عطلة أسبوعية</div></div>
+              <div class="right">
+                <button class="btn btn-ghost btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-chevron-right"></use></svg></button>
+                <button class="btn btn-ghost btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-chevron-left"></use></svg></button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="cal">
+                <div class="dow">الأحد</div><div class="dow">الاثنين</div><div class="dow">الثلاثاء</div><div class="dow">الأربعاء</div><div class="dow">الخميس</div><div class="dow">الجمعة</div><div class="dow">السبت</div>
+                <div class="day muted">29</div><div class="day muted">30</div>
+                <div class="day">1</div><div class="day">2</div><div class="day">3</div><div class="day weekend">4</div><div class="day weekend">5</div>
+                <div class="day">6</div><div class="day">7</div><div class="day">8</div><div class="day">9</div><div class="day">10</div><div class="day weekend">11</div><div class="day weekend">12</div>
+                <div class="day today">13</div><div class="day">14</div><div class="day">15</div><div class="day">16</div><div class="day">17</div><div class="day weekend">18</div><div class="day weekend">19</div>
+                <div class="day">20</div><div class="day">21</div><div class="day">22</div><div class="day">23</div><div class="day holiday">24</div><div class="day weekend">25</div><div class="day weekend">26</div>
+                <div class="day">27</div><div class="day">28</div><div class="day">29</div><div class="day">30</div><div class="day">31</div><div class="day muted">1</div><div class="day muted">2</div>
+              </div>
+              <div class="row mt-16" style="gap:16px;font-size:11.5px;color:var(--ink-500)">
+                <span class="row" style="gap:6px"><i class="tag-dot" style="background:var(--brand-500)"></i> عطلة رسمية</span>
+                <span class="row" style="gap:6px"><i class="tag-dot" style="background:var(--brand-400);border:1px solid var(--brand-400);background:transparent"></i> اليوم</span>
+                <span class="row" style="gap:6px"><i class="tag-dot" style="background:var(--danger-500)"></i> راحة أسبوعية</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">قائمة العطلات 2026</div>
+              <div class="right"><span class="badge b-neutral no-dot">7 عطلات</span></div>
+            </div>
+            <div class="table-wrap">
+              <table class="tbl">
+                <thead><tr><th>العطلة</th><th>الفترة</th><th>النوع</th><th>المواقع</th><th>التكرار</th><th></th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td><div class="person"><div class="avatar" style="border-radius:9px"><svg class="i i-sm"><use href="../assets/icons.svg#i-star"></use></svg></div><div><div class="p-name">عيد الاستقلال</div><div class="p-meta">Independence Day</div></div></div></td>
+                    <td class="num small">24 ديسمبر</td>
+                    <td><span class="badge b-brand no-dot">وطنية</span></td>
+                    <td class="small">جميع المواقع</td>
+                    <td class="small">سنوي</td>
+                    <td><button class="btn btn-ghost btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-more"></use></svg></button></td>
+                  </tr>
+                  <tr>
+                    <td><div class="person"><div class="avatar green" style="border-radius:9px"><svg class="i i-sm"><use href="../assets/icons.svg#i-moon"></use></svg></div><div><div class="p-name">عيد الفطر</div><div class="p-meta">Eid al-Fitr</div></div></div></td>
+                    <td class="num small">20 – 22 مارس</td>
+                    <td><span class="badge b-info no-dot">دينية</span></td>
+                    <td class="small">جميع المواقع</td>
+                    <td class="small">هجري</td>
+                    <td><button class="btn btn-ghost btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-more"></use></svg></button></td>
+                  </tr>
+                  <tr>
+                    <td><div class="person"><div class="avatar blue" style="border-radius:9px"><svg class="i i-sm"><use href="../assets/icons.svg#i-moon"></use></svg></div><div><div class="p-name">عيد الأضحى</div><div class="p-meta">Eid al-Adha</div></div></div></td>
+                    <td class="num small">26 – 29 مايو</td>
+                    <td><span class="badge b-info no-dot">دينية</span></td>
+                    <td class="small">جميع المواقع</td>
+                    <td class="small">هجري</td>
+                    <td><button class="btn btn-ghost btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-more"></use></svg></button></td>
+                  </tr>
+                  <tr>
+                    <td><div class="person"><div class="avatar red" style="border-radius:9px"><svg class="i i-sm"><use href="../assets/icons.svg#i-award"></use></svg></div><div><div class="p-name">يوم الشهيد</div><div class="p-meta">Martyrs' Day</div></div></div></td>
+                    <td class="num small">17 فبراير</td>
+                    <td><span class="badge b-brand no-dot">وطنية</span></td>
+                    <td class="small">جميع المواقع</td>
+                    <td class="small">سنوي</td>
+                    <td><button class="btn btn-ghost btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-more"></use></svg></button></td>
+                  </tr>
+                  <tr>
+                    <td><div class="person"><div class="avatar amber" style="border-radius:9px"><svg class="i i-sm"><use href="../assets/icons.svg#i-briefcase"></use></svg></div><div><div class="p-name">عيد العمال</div><div class="p-meta">Labour Day</div></div></div></td>
+                    <td class="num small">1 مايو</td>
+                    <td><span class="badge b-neutral no-dot">مهنية</span></td>
+                    <td class="small">المقر الرئيسي، الفروع</td>
+                    <td class="small">سنوي</td>
+                    <td><button class="btn btn-ghost btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-more"></use></svg></button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="align-self:start;position:sticky;top:88px">
+          <div class="card-head"><div class="card-title">إضافة عطلة رسمية</div></div>
+          <div class="card-body">
+            <div class="field mb-16"><label>اسم العطلة</label><input class="input" placeholder="مثال: عيد الاستقلال"></div>
+            <div class="form-grid mb-16">
+              <div class="field"><label>تاريخ البداية</label><input class="input mono" type="date" value="2026-12-24"></div>
+              <div class="field"><label>تاريخ النهاية</label><input class="input mono" type="date" value="2026-12-24"></div>
+            </div>
+            <div class="field mb-16"><label>نوع العطلة</label><select class="select"><option>وطنية</option><option>دينية</option><option>مهنية</option><option>أخرى</option></select></div>
+            <div class="field mb-16">
+              <label>المواقع المستهدفة</label>
+              <div class="row wrap" style="gap:6px">
+                <span class="chip active">جميع المواقع</span>
+                <span class="chip">المقر الرئيسي</span>
+                <span class="chip">فرع طرابلس</span>
+              </div>
+            </div>
+            <div class="kpi-row" style="padding:8px 0"><span class="k-label small">تتكرر سنوياً</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox" checked><span class="track"></span></span></div>
+            <div class="kpi-row" style="padding:8px 0"><span class="k-label small">تُحتسب ضمن الإجازة</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox"><span class="track"></span></span></div>
+            <div class="field mt-16"><label>ملاحظات</label><textarea class="input" placeholder="ملاحظات إضافية…" style="min-height:70px"></textarea></div>
+            <button class="btn btn-primary btn-block mt-16">حفظ العطلة</button>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+<script src="../assets/shell.js"></script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Exceptions\AttendanceException;
+use App\Http\Requests\Api\CheckInRequest;
+use App\Models\AttendanceRecord;
+use App\Models\Employee;
+use App\Services\Attendance\AttendanceService;
+use App\Services\Schedule\WorkScheduleResolver;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+
+class AttendanceController extends Controller
+{
+    public function __construct(
+        private readonly AttendanceService $attendance,
+        private readonly WorkScheduleResolver $schedules,
+    ) {}
+
+    public function today(Request $request): JsonResponse
+    {
+        $employee = $this->employee($request);
+        $record = $this->attendance->todayRecord($employee);
+        $location = $employee->workLocation;
+        $now = Carbon::now();
+        $rule = $this->schedules->for($employee, $now);
+
+        return response()->json([
+            'data' => [
+                'record' => $record ? $this->recordPayload($record) : null,
+                'is_checked_in' => $record?->check_in_at !== null && $record?->check_out_at === null,
+                'work_location' => $location ? [
+                    'id' => $location->id,
+                    'name' => $location->name_ar,
+                    'latitude' => (float) $location->latitude,
+                    'longitude' => (float) $location->longitude,
+                    'radius_m' => (int) $location->geofence_radius_m,
+                ] : null,
+                'schedule' => [
+                    'id' => $rule->schedule?->id,
+                    'name' => $rule->schedule?->name,
+                    'type' => $rule->schedule?->type?->value,
+                    'is_working_day' => $rule->isWorkingDay,
+                    'start_time' => $rule->start->format('H:i'),
+                    'end_time' => $rule->end->format('H:i'),
+                    'grace_minutes' => $rule->graceMinutes,
+                    'break_minutes' => $rule->breakMinutes,
+                    'daily_minutes' => $rule->dailyMinutes,
+                    'punch_in_from' => $rule->punchInFrom?->format('H:i'),
+                    'punch_in_to' => $rule->punchInTo?->format('H:i'),
+                    'punch_out_from' => $rule->punchOutFrom?->format('H:i'),
+                    'punch_out_to' => $rule->punchOutTo?->format('H:i'),
+                    'can_check_in' => $rule->isWorkingDay && $rule->isWithinPunchInWindow($now),
+                    'can_check_out' => $rule->punchOutTo === null || $now->lessThanOrEqualTo($rule->punchOutTo),
+                    'late_after' => $rule->allowedCheckInUntil()->format('H:i'),
+                ],
+                'server_time' => $now->toIso8601String(),
+                'requires_geofence_checkout' => (bool) config('hr.attendance.require_geofence_checkout', true),
+            ],
+        ]);
+    }
+
+    public function checkIn(CheckInRequest $request): JsonResponse
+    {
+        $employee = $this->employee($request);
+
+        try {
+            $record = $this->attendance->checkIn($employee, $request->toPoint());
+        } catch (AttendanceException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+                'reason' => $e->reason,
+                'context' => $e->context,
+            ], 422);
+        }
+
+        return response()->json([
+            'message' => 'تم تسجيل الحضور بنجاح.',
+            'data' => $this->recordPayload($record),
+        ], 201);
+    }
+
+    public function checkOut(CheckInRequest $request): JsonResponse
+    {
+        $employee = $this->employee($request);
+
+        try {
+            $record = $this->attendance->checkOut($employee, $request->toPoint());
+        } catch (AttendanceException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+                'reason' => $e->reason,
+                'context' => $e->context,
+            ], 422);
+        }
+
+        return response()->json([
+            'message' => 'تم تسجيل الانصراف بنجاح.',
+            'data' => $this->recordPayload($record),
+        ]);
+    }
+
+    public function index(Request $request): JsonResponse
+    {
+        $employee = $this->employee($request);
+        $month = $request->string('month')->toString() ?: Carbon::now()->format('Y-m');
+
+        $records = AttendanceRecord::query()
+            ->where('employee_id', $employee->id)
+            ->whereBetween('work_date', [
+                Carbon::parse($month.'-01')->startOfMonth(),
+                Carbon::parse($month.'-01')->endOfMonth(),
+            ])
+            ->orderByDesc('work_date')
+            ->paginate(31);
+
+        return response()->json([
+            'data' => $records->getCollection()->map(fn (AttendanceRecord $r) => $this->recordPayload($r)),
+            'meta' => [
+                'current_page' => $records->currentPage(),
+                'last_page' => $records->lastPage(),
+                'total' => $records->total(),
+            ],
+        ]);
+    }
+
+    private function employee(Request $request): Employee
+    {
+        $employee = $request->user()?->employee;
+
+        abort_if($employee === null, 404, 'لا يوجد ملف موظف مرتبط بهذا الحساب.');
+
+        return $employee;
+    }
+
+    private function recordPayload(AttendanceRecord $record): array
+    {
+        return [
+            'id' => $record->id,
+            'work_date' => $record->work_date->toDateString(),
+            'check_in_at' => $record->check_in_at?->toIso8601String(),
+            'check_out_at' => $record->check_out_at?->toIso8601String(),
+            'check_in_distance_m' => $record->check_in_distance_m,
+            'check_out_distance_m' => $record->check_out_distance_m,
+            'scheduled_start_at' => $record->scheduled_start_at?->toIso8601String(),
+            'scheduled_end_at' => $record->scheduled_end_at?->toIso8601String(),
+            'worked_minutes' => $record->worked_minutes,
+            'late_minutes' => $record->late_minutes,
+            'raw_late_minutes' => (int) ($record->raw_late_minutes ?? $record->late_minutes),
+            'justified_minutes' => (int) $record->justified_minutes,
+            'overtime_minutes' => $record->overtime_minutes,
+            'early_leave_minutes' => $record->early_leave_minutes,
+            'status' => $record->status->value,
+            'status_label' => $record->status->getLabel(),
+            'is_manual' => $record->is_manual,
+            'notes' => $record->notes,
+        ];
+    }
+}

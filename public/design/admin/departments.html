@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الأقسام والمسميات — Maggadit HR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/app.css">
+<style>
+  .org { display:flex; flex-direction:column; align-items:center; gap:0; }
+  .org-node { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 18px; box-shadow:var(--shadow-sm); text-align:center; min-width:180px; position:relative; }
+  .org-node.root { background:var(--brand-900); color:#fff; border-color:var(--brand-900); }
+  .org-node .on-t { font-weight:700; font-size:13.5px; }
+  .org-node .on-s { font-size:11px; color:var(--ink-400); }
+  .org-node.root .on-s { color:rgba(255,255,255,.55); }
+  .org-line { width:2px; height:22px; background:var(--line-strong); }
+  .org-row { display:flex; gap:14px; flex-wrap:wrap; justify-content:center; position:relative; padding-top:22px; }
+  .org-row::before { content:""; position:absolute; top:0; left:10%; right:10%; height:2px; background:var(--line-strong); }
+  .org-row .org-node::before { content:""; position:absolute; top:-22px; left:50%; width:2px; height:22px; background:var(--line-strong); }
+</style>
+</head>
+<body data-page="departments">
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">الأقسام والمسميات الوظيفية</h1>
+          <p class="page-desc">الهيكل التنظيمي للمؤسسة</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-outline"><svg class="i"><use href="../assets/icons.svg#i-plus"></use></svg> مسمى وظيفي</button>
+          <button class="btn btn-primary"><svg class="i"><use href="../assets/icons.svg#i-plus"></use></svg> قسم جديد</button>
+        </div>
+      </div>
+
+      <div class="card mb-16">
+        <div class="card-head"><div class="card-title">الهيكل التنظيمي</div><div class="right"><span class="badge b-neutral no-dot">8 أقسام · 248 موظف</span></div></div>
+        <div class="card-body" style="padding:26px 20px 30px">
+          <div class="org">
+            <div class="org-node root">
+              <div class="on-t">الإدارة العامة</div>
+              <div class="on-s">248 موظف</div>
+            </div>
+            <div class="org-line"></div>
+            <div class="org-row">
+              <div class="org-node"><div class="on-t">الإنتاج</div><div class="on-s">96 موظف · 6 مسميات</div></div>
+              <div class="org-node"><div class="on-t">المبيعات</div><div class="on-s">42 موظف · 4 مسميات</div></div>
+              <div class="org-node"><div class="on-t">المالية</div><div class="on-s">18 موظف · 3 مسميات</div></div>
+              <div class="org-node"><div class="on-t">الموارد البشرية</div><div class="on-s">12 موظف · 4 مسميات</div></div>
+              <div class="org-node"><div class="on-t">الجودة</div><div class="on-s">24 موظف · 3 مسميات</div></div>
+              <div class="org-node"><div class="on-t">اللوجستيات</div><div class="on-s">36 موظف · 4 مسميات</div></div>
+              <div class="org-node"><div class="on-t">الصيانة</div><div class="on-s">14 موظف · 3 مسميات</div></div>
+              <div class="org-node"><div class="on-t">المشتريات</div><div class="on-s">6 موظف · 2 مسميات</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="split-even">
+        <div class="card">
+          <div class="card-head"><div class="card-title">الأقسام</div><div class="right"><button class="btn btn-ghost btn-sm">إدارة</button></div></div>
+          <div class="table-wrap">
+            <table class="tbl">
+              <thead><tr><th>القسم</th><th>المدير</th><th>الموظفون</th><th>الحالة</th></tr></thead>
+              <tbody>
+                <tr><td><b>الإنتاج</b></td><td class="small">سالم بن سعيد</td><td class="num">96</td><td><span class="badge b-success">نشط</span></td></tr>
+                <tr><td><b>المبيعات</b></td><td class="small">خالد منصور</td><td class="num">42</td><td><span class="badge b-success">نشط</span></td></tr>
+                <tr><td><b>المالية</b></td><td class="small">نورا الفيتوري</td><td class="num">18</td><td><span class="badge b-success">نشط</span></td></tr>
+                <tr><td><b>الموارد البشرية</b></td><td class="small">سارة المهدي</td><td class="num">12</td><td><span class="badge b-success">نشط</span></td></tr>
+                <tr><td><b>الجودة</b></td><td class="small">مريم عبد الله</td><td class="num">24</td><td><span class="badge b-success">نشط</span></td></tr>
+                <tr><td><b>اللوجستيات</b></td><td class="small">ياسين القذافي</td><td class="num">36</td><td><span class="badge b-success">نشط</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div class="card-title">المسميات الوظيفية</div><div class="right"><span class="badge b-neutral no-dot">29 مسمى</span></div></div>
+          <div class="table-wrap">
+            <table class="tbl">
+              <thead><tr><th>المسمى</th><th>القسم</th><th>الموظفون</th><th></th></tr></thead>
+              <tbody>
+                <tr><td class="small">مشرف إنتاج</td><td class="small muted">الإنتاج</td><td class="num">8</td><td><button class="btn btn-ghost btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-more"></use></svg></button></td></tr>
+                <tr><td class="small">عامل تعبئة</td><td class="small muted">الإنتاج</td><td class="num">62</td><td><button class="btn btn-ghost btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-more"></use></svg></button></td></tr>
+                <tr><td class="small">فني مختبر</td><td class="small muted">الجودة</td><td class="num">14</td><td><button class="btn btn-ghost btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-more"></use></svg></button></td></tr>
+                <tr><td class="small">مندوب مبيعات</td><td class="small muted">المبيعات</td><td class="num">28</td><td><button class="btn btn-ghost btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-more"></use></svg></button></td></tr>
+                <tr><td class="small">محاسب أول</td><td class="small muted">المالية</td><td class="num">6</td><td><button class="btn btn-ghost btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-more"></use></svg></button></td></tr>
+                <tr><td class="small">سائق توزيع</td><td class="small muted">اللوجستيات</td><td class="num">22</td><td><button class="btn btn-ghost btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-more"></use></svg></button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+<script src="../assets/shell.js"></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+/* =========================================================
+   Maggadit HR — Design Tokens
+   Brand extracted from the Maggadit for Food Industries logo
+   ========================================================= */
+:root {
+  /* Brand — purple from the logo */
+  --brand-950: #211A2C;
+  --brand-900: #2E2438;
+  --brand-800: #3C2F4D;
+  --brand-700: #513E6B;
+  --brand-600: #6A4E8D;
+  --brand-500: #8A6BAE;   /* primary */
+  --brand-450: #9A7DBC;
+  --brand-400: #A98FC8;
+  --brand-300: #C4B0DC;
+  --brand-200: #DED2EE;
+  --brand-100: #EFE9F8;
+  --brand-50:  #F8F5FC;
+
+  /* Neutrals — slate graphite from the logo background */
+  --ink-950: #17151C;
+  --ink-900: #221F29;
+  --ink-800: #2E2B35;
+  --ink-700: #3F3C47;
+  --ink-600: #56525F;
+  --ink-500: #6E6A78;
+  --ink-400: #8C8896;
+  --ink-300: #ADA9B6;
+  --ink-200: #D3D0DA;
+  --ink-150: #E3E0E8;
+  --ink-100: #EFEDF3;
+  --ink-50:  #F7F6F9;
+
+  --bg: #F6F5F9;
+  --surface: #FFFFFF;
+  --line: #E7E4ED;
+  --line-strong: #D8D3E2;
+
+  /* Semantic */
+  --success-600: #12855B;
+  --success-500: #17A06D;
+  --success-100: #DDF5EB;
+  --warning-600: #B4700A;
+  --warning-500: #D98A0B;
+  --warning-100: #FDF0D5;
+  --danger-600: #C13742;
+  --danger-500: #D64550;
+  --danger-100: #FCE3E5;
+  --info-600: #2C6FA8;
+  --info-500: #3B87C7;
+  --info-100: #E1EFFA;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(34, 31, 41, .05);
+  --shadow-sm: 0 1px 3px rgba(34, 31, 41, .06), 0 1px 2px rgba(34, 31, 41, .04);
+  --shadow-md: 0 6px 18px -4px rgba(46, 36, 56, .10), 0 2px 6px rgba(46, 36, 56, .04);
+  --shadow-lg: 0 18px 48px -12px rgba(46, 36, 56, .22), 0 6px 16px rgba(46, 36, 56, .06);
+  --shadow-brand: 0 10px 24px -8px rgba(138, 107, 174, .55);
+
+  /* Radius */
+  --r-xs: 8px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 18px;
+  --r-xl: 24px;
+  --r-full: 999px;
+
+  /* Type */
+  --font-ar: "Tajawal", "IBM Plex Sans Arabic", "Segoe UI", system-ui, sans-serif;
+  --font-en: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Tajawal", "Inter", system-ui, sans-serif;
+
+  /* Layout */
+  --sidebar-w: 268px;
+  --topbar-h: 72px;
+  --ease: cubic-bezier(.4, .14, .3, 1);
+}

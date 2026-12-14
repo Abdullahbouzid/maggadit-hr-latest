@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الإشعارات — Maggadit HR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<body data-page="notifications">
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">الإشعارات</h1>
+          <p class="page-desc">مركز الإشعارات وقوالب التنبيهات</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-outline"><svg class="i"><use href="../assets/icons.svg#i-check"></use></svg> تعليم الكل كمقروء</button>
+          <button class="btn btn-primary"><svg class="i"><use href="../assets/icons.svg#i-send"></use></svg> إرسال إشعار</button>
+        </div>
+      </div>
+
+      <div class="split" style="grid-template-columns:minmax(0,1fr) 380px">
+        <div class="card">
+          <div class="card-head" style="padding-bottom:0;border-bottom:0">
+            <div class="tabs" style="border:0">
+              <div class="tab active">الكل <span class="count">18</span></div>
+              <div class="tab">غير مقروء <span class="count">6</span></div>
+              <div class="tab">الحضور</div>
+              <div class="tab">الإجازات</div>
+            </div>
+          </div>
+          <div style="border-top:1px solid var(--line)">
+
+            <div class="row" style="padding:16px 20px;border-bottom:1px solid var(--ink-100);background:var(--brand-50);align-items:flex-start">
+              <div class="stat-icon" style="width:38px;height:38px;flex:none"><svg class="i i-sm"><use href="../assets/icons.svg#i-map-pin"></use></svg></div>
+              <div style="flex:1">
+                <div style="font-size:13.5px;font-weight:600">6 محاولات تسجيل خارج النطاق الجغرافي اليوم</div>
+                <div class="small muted">3 منها بانتظار المراجعة · منذ 12 دقيقة</div>
+              </div>
+              <span style="width:8px;height:8px;border-radius:50%;background:var(--brand-500);margin-top:8px"></span>
+            </div>
+
+            <div class="row" style="padding:16px 20px;border-bottom:1px solid var(--ink-100);background:var(--brand-50);align-items:flex-start">
+              <div class="stat-icon green" style="width:38px;height:38px;flex:none"><svg class="i i-sm"><use href="../assets/icons.svg#i-calendar-check"></use></svg></div>
+              <div style="flex:1">
+                <div style="font-size:13.5px;font-weight:600">طلب إجازة جديد — أحمد سالم الورفلي</div>
+                <div class="small muted">إجازة سنوية · 5 أيام · منذ 34 دقيقة</div>
+              </div>
+              <span style="width:8px;height:8px;border-radius:50%;background:var(--brand-500);margin-top:8px"></span>
+            </div>
+
+            <div class="row" style="padding:16px 20px;border-bottom:1px solid var(--ink-100);align-items:flex-start">
+              <div class="stat-icon amber" style="width:38px;height:38px;flex:none"><svg class="i i-sm"><use href="../assets/icons.svg#i-timer"></use></svg></div>
+              <div style="flex:1">
+                <div style="font-size:13.5px;font-weight:600">تأخر 4 موظفين في فرع طرابلس</div>
+                <div class="small muted">تجاوز فترة السماح 15 دقيقة · منذ ساعة</div>
+              </div>
+            </div>
+
+            <div class="row" style="padding:16px 20px;border-bottom:1px solid var(--ink-100);align-items:flex-start">
+              <div class="stat-icon blue" style="width:38px;height:38px;flex:none"><svg class="i i-sm"><use href="../assets/icons.svg#i-wallet"></use></svg></div>
+              <div style="flex:1">
+                <div style="font-size:13.5px;font-weight:600">شحن رصيد 5 أيام — أحمد سالم الورفلي</div>
+                <div class="small muted">إجازة سنوية · بواسطة سارة المهدي · منذ 3 ساعات</div>
+              </div>
+            </div>
+
+            <div class="row" style="padding:16px 20px;border-bottom:1px solid var(--ink-100);align-items:flex-start">
+              <div class="stat-icon red" style="width:38px;height:38px;flex:none"><svg class="i i-sm"><use href="../assets/icons.svg#i-alert"></use></svg></div>
+              <div style="flex:1">
+                <div style="font-size:13.5px;font-weight:600">8 موظفين رصيدهم ≤ 3 أيام</div>
+                <div class="small muted">تنبيه قبل انتهاء الرصيد · أمس 18:00</div>
+              </div>
+            </div>
+
+            <div class="row" style="padding:16px 20px;align-items:flex-start">
+              <div class="stat-icon" style="width:38px;height:38px;flex:none"><svg class="i i-sm"><use href="../assets/icons.svg#i-user-check"></use></svg></div>
+              <div style="flex:1">
+                <div style="font-size:13.5px;font-weight:600">اعتماد طلب إجازة — فاطمة الشريف</div>
+                <div class="small muted">3 أيام · تم الخصم من الرصيد · أمس 14:22</div>
+              </div>
+            </div>
+
+          </div>
+          <div class="between" style="padding:12px 20px;border-top:1px solid var(--line)">
+            <span class="small muted">عرض 1 – 6 من 18</span>
+            <button class="btn btn-ghost btn-sm">تحميل المزيد</button>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="card-head"><div class="card-title" style="font-size:14px">قنوات الإرسال</div></div>
+            <div class="card-body" style="padding:14px 18px">
+              <div class="kpi-row" style="padding:9px 0"><span class="row small"><svg class="i i-sm muted"><use href="../assets/icons.svg#i-bell"></use></svg> Push (تطبيق الموظف)</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox" checked><span class="track"></span></span></div>
+              <div class="kpi-row" style="padding:9px 0"><span class="row small"><svg class="i i-sm muted"><use href="../assets/icons.svg#i-mail"></use></svg> البريد الإلكتروني</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox" checked><span class="track"></span></span></div>
+              <div class="kpi-row" style="padding:9px 0"><span class="row small"><svg class="i i-sm muted"><use href="../assets/icons.svg#i-phone"></use></svg> SMS</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox"><span class="track"></span></span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div class="card-title" style="font-size:14px">أحداث التنبيه</div></div>
+            <div class="card-body" style="padding:14px 18px">
+              <div class="kpi-row" style="padding:8px 0"><span class="small">تسجيل الحضور / الانصراف</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox" checked><span class="track"></span></span></div>
+              <div class="kpi-row" style="padding:8px 0"><span class="small">التأخر عن الدوام</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox" checked><span class="track"></span></span></div>
+              <div class="kpi-row" style="padding:8px 0"><span class="small">طلب إجازة جديد</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox" checked><span class="track"></span></span></div>
+              <div class="kpi-row" style="padding:8px 0"><span class="small">اعتماد / رفض إجازة</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox" checked><span class="track"></span></span></div>
+              <div class="kpi-row" style="padding:8px 0"><span class="small">إضافة رصيد إجازة</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox" checked><span class="track"></span></span></div>
+              <div class="kpi-row" style="padding:8px 0"><span class="small">غياب موظف (للإدارة)</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox" checked><span class="track"></span></span></div>
+              <div class="kpi-row" style="padding:8px 0"><span class="small">رصيد منخفض</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox" checked><span class="track"></span></span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div class="card-title" style="font-size:14px">قوالب الرسائل</div></div>
+            <div class="card-body" style="padding:14px 18px">
+              <div class="rep-link"><svg class="i"><use href="../assets/icons.svg#i-file-text"></use></svg><span class="small">قالب الحضور</span><span class="cnt">AR/EN</span></div>
+              <div class="rep-link"><svg class="i"><use href="../assets/icons.svg#i-file-text"></use></svg><span class="small">قالب الإجازات</span><span class="cnt">AR/EN</span></div>
+              <div class="rep-link"><svg class="i"><use href="../assets/icons.svg#i-file-text"></use></svg><span class="small">قالب التنبيهات</span><span class="cnt">AR/EN</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+<script src="../assets/shell.js"></script>
+</body>
+</html>

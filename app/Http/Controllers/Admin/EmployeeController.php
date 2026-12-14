@@ -1,0 +1,149 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Enums\EmployeeStatus;
+use App\Models\AttendanceRecord;
+use App\Models\Department;
+use App\Models\Employee;
+use App\Models\EmployeeLeaveBalance;
+use App\Models\JobPosition;
+use App\Models\WorkLocation;
+use App\Models\WorkSchedule;
+use App\Services\Audit\AuditLogger;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class EmployeeController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $query = Employee::query()->with(['department', 'jobPosition', 'workLocation']);
+
+        if ($request->filled('q')) {
+            $query->search($request->string('q'));
+        }
+        if ($request->filled('department')) {
+            $query->where('department_id', $request->integer('department'));
+        }
+        if ($request->filled('location')) {
+            $query->where('work_location_id', $request->integer('location'));
+        }
+        if ($request->filled('status')) {
+            $query->where('status', $request->string('status'));
+        }
+
+        return view('admin.employees.index', [
+            'employees' => $query->orderBy('employee_number')->paginate(15)->withQueryString(),
+            'departments' => Department::query()->orderBy('name_ar')->get(),
+            'locations' => WorkLocation::query()->orderBy('name_ar')->get(),
+            'statuses' => EmployeeStatus::cases(),
+            'counts' => [
+                'total' => Employee::query()->count(),
+                'active' => Employee::query()->where('status', EmployeeStatus::Active)->count(),
+                'suspended' => Employee::query()->where('status', EmployeeStatus::Suspended)->count(),
+                'terminated' => Employee::query()->where('status', EmployeeStatus::Terminated)->count(),
+            ],
+        ]);
+    }
+
+    public function create(): View
+    {
+        return view('admin.employees.create', [
+            'departments' => Department::query()->orderBy('name_ar')->get(),
+            'positions' => JobPosition::query()->orderBy('title_ar')->get(),
+            'locations' => WorkLocation::query()->orderBy('name_ar')->get(),
+            'schedules' => WorkSchedule::query()->orderBy('name')->get(),
+            'managers' => Employee::query()->orderBy('full_name_ar')->get(),
+            'statuses' => EmployeeStatus::cases(),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        abort_unless($request->user()->can('employees.create'), 403);
+
+        $employee = Employee::query()->create($this->validated($request));
+
+        AuditLogger::log('employee.created', __('إضافة موظف: ').$employee->full_name_ar, $employee);
+
+        return redirect()
+            ->route('admin.employees.show', $employee)
+            ->with('status', __('تمت إضافة الموظف ').$employee->full_name_ar.'.');
+    }
+
+    public function show(Employee $employee): View
+    {
+        $employee->load(['department', 'jobPosition', 'workLocation', 'workSchedule', 'manager']);
+
+        return view('admin.employees.show', [
+            'employee' => $employee,
+            'records' => AttendanceRecord::query()
+                ->where('employee_id', $employee->id)
+                ->orderByDesc('work_date')
+                ->limit(10)
+                ->get(),
+            'balances' => EmployeeLeaveBalance::query()
+                ->with('leaveType')
+                ->where('employee_id', $employee->id)
+                ->orderByDesc('year')
+                ->get(),
+            'transfers' => $employee->transfers()->with(['fromLocation', 'toLocation'])->latest('transferred_at')->limit(10)->get(),
+        ]);
+    }
+
+    public function edit(Employee $employee): View
+    {
+        return view('admin.employees.edit', [
+            'employee' => $employee->load(['department', 'jobPosition', 'workLocation', 'manager']),
+            'departments' => Department::query()->orderBy('name_ar')->get(),
+            'positions' => JobPosition::query()->orderBy('title_ar')->get(),
+            'locations' => WorkLocation::query()->orderBy('name_ar')->get(),
+            'schedules' => WorkSchedule::query()->orderBy('name')->get(),
+            'managers' => Employee::query()->whereKeyNot($employee->id)->orderBy('full_name_ar')->get(),
+            'statuses' => EmployeeStatus::cases(),
+        ]);
+    }
+
+    public function update(Request $request, Employee $employee): RedirectResponse
+    {
+        abort_unless($request->user()->can('employees.update'), 403);
+
+        $employee->update($this->validated($request, $employee));
+
+        AuditLogger::log('employee.updated', __('تعديل بيانات الموظف: ').$employee->full_name_ar, $employee);
+
+        return redirect()
+            ->route('admin.employees.show', $employee)
+            ->with('status', __('تم تحديث بيانات الموظف ').$employee->full_name_ar.'.');
+    }
+
+    private function validated(Request $request, ?Employee $employee = null): array
+    {
+        return $request->validate([
+            'employee_number' => ['required', 'string', 'max:20', 'unique:employees,employee_number,'.($employee?->id ?? 'NULL')],
+            'full_name_ar' => ['required', 'string', 'max:255'],
+            'full_name_en' => ['nullable', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'email' => ['nullable', 'email', 'max:255'],
+            'national_id' => ['nullable', 'string', 'max:30'],
+            'gender' => ['nullable', 'in:male,female'],
+            'birth_date' => ['nullable', 'date'],
+            'department_id' => ['nullable', 'exists:departments,id'],
+            'job_position_id' => ['nullable', 'exists:job_positions,id'],
+            'work_location_id' => ['nullable', 'exists:work_locations,id'],
+            'work_schedule_id' => ['nullable', 'exists:work_schedules,id'],
+            'manager_id' => ['nullable', 'exists:employees,id', 'not_in:'.($employee?->id ?? 0)],
+            'employment_type' => ['required', 'in:full_time,part_time,contract,remote'],
+            'daily_hours' => ['required', 'numeric', 'min:1', 'max:24'],
+            'start_time' => ['required', 'date_format:H:i'],
+            'end_time' => ['required', 'date_format:H:i'],
+            'grace_minutes' => ['required', 'integer', 'min:0', 'max:120'],
+            'status' => ['required', 'in:active,suspended,resigned,terminated'],
+            'hire_date' => ['required', 'date'],
+            'termination_date' => ['nullable', 'date', 'after_or_equal:hire_date'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+    }
+}

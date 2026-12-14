@@ -1,0 +1,106 @@
+# Maggadit HR — Attendance & Leave Management System
+
+Custom Blade admin (Arabic RTL, design-faithful) + REST API for a Flutter employee app. Filament is installed but **no longer used** — do not add Filament resources/pages.
+
+## Stack / runtime
+- Laravel 12, Filament v4.17, MySQL (`maggadit_hr`), Sanctum, Spatie Permission.
+- Admin panel at `/admin` served by `App\Http\Controllers\Admin\*` + `resources/views/admin/**`; login at `/login` (email + password).
+- Design source of truth: `design/admin/*.html`, `design/assets/*`; served copies live in `public/ui/assets/` (do **not** put assets in `public/admin/` — that path collides with the `/admin` route under `php artisan serve`).
+- Local server: `php artisan serve --host=0.0.0.0 --port=12000` (public host proxies to 12000).
+- `php artisan serve` serves any real file/dir under `public/` before routing, so new top-level public folders must not shadow routes.
+- `bootstrap/app.php` trusts all proxies (`$middleware->trustProxies(at: '*')`) so assets resolve behind the public host.
+
+## Architecture conventions
+- Business logic lives in `app/Services/**` (Attendance, Leave), never in controllers or Blade views.
+- `AttendanceService`: geofence (Haversine via `App\Support\Geo`), mock-location guard, late/overtime recalculation, manual entry with adjustment log. Server clock is the source of truth (`Carbon::now()`); rejections are logged in `attendance_events` with reason codes.
+- `LeaveBalanceService`: balances are stored in **minutes**; days/hours/half-day conversions use `employee.daily_hours`. Every mutation writes a `leave_balance_transactions` row (before/after).
+- `LeaveRequestService`: working-day counting honours schedule working days, weekends and `OfficialHoliday` records (per leave-type flags), blocks overlapping requests, deducts on approval and restores on cancellation.
+- `HolidayService` caches active holidays per request.
+
+## Custom admin notes
+- Layout: `resources/views/admin/layout.blade.php` (sidebar/topbar, RTL, `@section('page')` highlights nav). Views are `@extends('admin.layout')` and set `title`/`crumb`/`page`.
+- Nav counters come from a `View::composer('admin.*')` in `AppServiceProvider` (`$navEmployeeCount`, `$navPendingLeaves`, `$navRejectedCount`).
+- Guards: `redirectGuestsTo(fn () => route('admin.login'))` in `bootstrap/app.php`; `Gate::before` grants `super_admin` every ability.
+- Pagination markup: `@include('admin.partials.pagination', ['paginator' => $paginator])`.
+- Job positions use `title_ar`/`title_en` (not `name_ar`); attendance events use `rejection_reason` + `event_at`; balance transactions expose `createdBy()`.
+
+## Admin page pattern: one page per action
+Every module uses dedicated pages — index pages are list-only (KPIs + table + action links) and never embed create/edit forms:
+- `GET /admin/{module}/create` → `{module}.create` (form partial `admin/{module}/_form.blade.php`)
+- `POST /admin/{module}` → `store`, then redirect to `show`
+- `GET /admin/{module}/{id}` → `show` (details + related tables + actions)
+- `GET /admin/{module}/{id}/edit` → `edit` (same `_form` partial, `PUT` update), redirect to `show`
+- Sub-actions have their own pages too: `schedules/{id}/edit`, `shifts/create|{id}/edit`, `attendance/{id}/justify`, `leave-balances/charge` (+ `leave-balances/{employee}`), `leave-requests/{id}/reject`, `transfers/create`.
+Never reintroduce query-string editing (`?edit=`, `?justify=`, `?edit_shift=`); row actions link to `show`/`edit` routes. Guard: `tests/Feature/AdminPanelTest::test_dedicated_create_edit_and_show_pages_render` asserts every page returns 200.
+Blade gotcha: `@php ... @endphp` must span multiple lines; a single-line block compiles to a literal `@php` and breaks the view. Use `@php($x = ...)` per statement instead.
+
+## Filament notes (v4, legacy — unused)
+- Navigation group property must be typed `protected static string|\UnitEnum|null $navigationGroup` (no leading backslash on `UnitEnum`), otherwise fatal error.
+- New resources use inline `form()`/`table()` in the resource class (no separate Schemas/Tables classes) for the Leave/Holiday modules; older HR resources use `Schemas/` + `Tables/` subfolders.
+- Resource actions that mutate balances/status call the services via `app(...)` inside `->action()`.
+
+## API (v1)
+- `POST /api/v1/auth/login` (employee_number + password) returns Sanctum token; all other routes behind `auth:sanctum`.
+- Attendance: `GET attendance/today`, `POST attendance/check-in|check-out` (422 with `reason` = `outside_geofence` / `already_checked_in` / `mock_location`).
+- Leaves: `GET leaves/balances`, `GET|POST leaves`, `POST leaves/{id}/cancel`. Holidays: `GET holidays`.
+
+## Tests
+- `php artisan test` — 23 tests (attendance geofence/late/duplicate, leave balance charge/approve/reject/overlap, API login & check-in, admin panel pages render). Uses SQLite in-memory (`RefreshDatabase`).
+- Carbon 3 gotcha: `diffInMinutes` is signed — use `$allowed->diffInMinutes($at)` for positive lateness.
+
+## Seeders
+`RolesAndPermissionsSeeder` → `DemoDataSeeder` → `LeaveTypeSeeder` (6 types + balances) → `OfficialHolidaySeeder` → `AttendanceDemoSeeder` (5 working days of check-in/out for 6 employees via `Carbon::setTestNow`).
+
+## Flutter employee app (`mobile/`)
+- Flutter 3.50.3 SDK lives at `/workspace/flutter` (`export PATH=/workspace/flutter/bin:$PATH`).
+- Architecture: `core/` (api, storage, theme, location, widgets, utils) → `models/hr_models.dart` → `repositories/hr_repository.dart` → `state/*_state.dart` (ChangeNotifier + provider) → `features/*` screens.
+- API base: same-origin `/api/v1` on web (`Uri.base.origin`); native builds default to `https://attendance.maggadit-projects.com/api/v1` (`mobile/lib/core/api/api_config.dart`). Override with `--dart-define=API_BASE_URL=http://10.0.2.2:12000/api/v1` for an emulator or staging.
+- GPS: `LocationService` (geolocator). Web preview defaults to a demo point ~25 m from the work location; the server remains the authority.
+- Deep link: `?tab=0..4` selects the initial bottom-nav tab.
+- Preview auto-login (build-time only): `--dart-define=PREVIEW_EMPLOYEE=MGD-0001 --dart-define=PREVIEW_PASSWORD=password`.
+- Build + publish: `flutter build web --release --base-href=/app/` then copy `build/web` → `public/app` (served by Laravel at `/app/`, so no CORS).
+- Tests: `flutter test` (models, formatters, haversine geofence math).
+- Seeded demo logins: employees `MGD-0001..` with password `password` (admin web login uses `admin@maggadit.ly` / `password`).
+
+## Design fidelity notes
+- Source of truth: `design/admin/*.html` + `design/assets/{tokens,app}.css` (RTL mockups). Served admin CSS is a copy at `public/ui/assets/`.
+- Dashboard mirrors the mockup: 5 KPI cards with day-over-day trends, weekly SVG bar chart, SVG donut (attendance distribution), locations map with geofence rings, pending-approval list with inline approve/reject.
+- Shared partials: `admin.partials.charts` (weekly + donut), `admin.partials.locations-map` (map, optional `showManageLink` / `mapHeight`), `admin.partials.pagination`.
+- Admin nav mirrors the mockup groups: الرئيسية / الموظفون (+التنقلات) / الحضور والانصراف / الإجازات / العمليات (+الإشعارات) / النظام (+سجل التدقيق).
+- Audit trail: `audit_logs` table + `App\Services\Audit\AuditLogger::log()` wired into leave approve/reject, manual attendance and balance charges; view at `/admin/audit-log`.
+- Demo data: `AttendanceDemoSeeder` (7 days, all employees), `LeaveRequestDemoSeeder` (4 pending requests). Both are idempotent.
+
+## Org structure (departments)
+- `/admin/departments` mirrors `design/admin/departments.html`: org-chart card (root "الإدارة العامة" → departments → sub-departments), departments table (manager / employee count / status), job-positions table (department / employee count).
+- CRUD lives in `Admin\DepartmentController` (index/store/update/destroy) and `Admin\JobPositionController` (store/update/destroy); validation inside the controllers, permission checks `departments.*` / `job-positions.*`, every write goes through `AuditLogger`.
+- Editing is query-string driven: `?edit={id}` opens the department form, `?edit_position={id}` opens the position form (both anchored with `#department-form` / `#position-form`).
+- Departments with employees or sub-departments cannot be deleted; positions linked to employees cannot be deleted.
+- Tests: `tests/Feature/OrgStructureTest.php`.
+
+## Work schedules & attendance timings
+- `/admin/schedules` (nav «جداول وأنواع الدوام») manages **schedule types** (fixed / shift / flexible) and the **weekly table**: each weekday can have its own start/end, grace, break, and punch-in/punch-out windows. Editing is query-string driven: `?edit={id}` (form anchored `#schedule-form`), `?edit_shift={id}` (`#shift-form`).
+- `/admin/schedules/assign` bulk-assigns employees to a schedule with `effective_from`; the previous open assignment is closed (`effective_to = from - 1 day`) and history is kept in `employee_schedule_assignments`.
+- Tables: `work_schedule_days` (per-weekday rules, unique on schedule+weekday) and `employee_schedule_assignments`; `work_schedules` gained `code`, `name_en`, punch windows, `early_leave_grace_minutes`, `overtime_minimum_minutes`, `crosses_midnight`.
+- Resolution: `App\Services\Schedule\WorkScheduleResolver::for(Employee, date)` → `App\DTOs\ScheduleRule` (dated assignment → employee schedule → system default; day row overrides schedule defaults; overnight shifts roll `end` to next day).
+- `AttendanceService::checkIn` now rejects with `not_working_day`, `punch_too_early`, `punch_window_closed`; `checkOut` rejects after `punch_out_to`. `late_minutes` is computed from `start + grace`; `recalculate()` derives `worked`, `early_leave_minutes` (minus grace), `overtime_minutes` (only above `overtime_minimum_minutes`).
+- Absence/overtime/justification: `AttendanceService::markAbsences(date)` (skips holidays, marks approved leaves as `leave`), `justifyLate(record, minutes, reason)` stores `raw_late_minutes` + `justified_minutes`, writes `attendance_adjustments` and an audit entry. UI: «رصد غياب اليوم» button + «تبرير» per row on `/admin/attendance`.
+- Permissions: `work-schedules.{view,create,update,delete,assign}`, `work-shifts.{view,create,update,delete}` (branch manager gets view only).
+- API: `GET /api/v1/attendance/today` returns a `schedule` block (`start_time`, `end_time`, punch windows, `can_check_in`, `can_check_out`, `late_after`); records expose `raw_late_minutes` / `justified_minutes`.
+- Seeders: `WorkScheduleSeeder` (morning 08–16, evening 16–00, alternating Sun/Tue/Thu morning + Mon/Wed evening, shifts صباحي/مسائي/ليلي, employees split 6/3/3, backfills day rows for legacy schedules). `AttendanceDemoSeeder` follows each employee's resolved rule.
+- Tests: `tests/Feature/WorkScheduleTest.php` (resolver per-day rules, punch windows, grace/late, overtime threshold, early leave, absences vs holidays, justification, admin CRUD + assignment, permission gates).
+
+## Local environment (resets outside /workspace)
+- Only `/workspace` survives between sessions: PHP/MariaDB packages and `/var/lib/mysql` are gone after a reset. MariaDB data dir is kept at `.runtime/mysql`; logs in `.runtime/logs`.
+- Bootstrap: `sudo apt-get install -y php-cli php-mbstring php-xml php-curl php-zip php-bcmath php-mysql php-intl php-gd php-sqlite3 mariadb-server`; `sudo -u mysql /usr/sbin/mariadbd --datadir=/workspace/project/.runtime/mysql --socket=/tmp/mysqld.sock --port=3306 --bind-address=127.0.0.1 --skip-log-bin &`; `php artisan migrate --force && php artisan db:seed --force`; `php artisan serve --host=0.0.0.0 --port=12000`.
+- `phpunit.xml` uses `<server>` entries (not `<env>`): the shell exports `APP_ENV=local` / `DB_CONNECTION=mysql`, and Laravel's immutable env repository reads `$_SERVER` first — `<env>` alone would run tests against the dev MySQL DB.
+
+## Theme (dark / light) & bilingual UI (ar / en)
+- Theme lives on `<html data-theme="light|dark">`. Server renders it from the `theme` cookie (default `light`), the inline `<head>` script re-applies `localStorage['maggadit-theme']` before paint to avoid a flash, and `#theme-toggle` in the topbar (and on the login page) flips `data-theme`, writes `localStorage` **and** the `theme` cookie so the next request renders correctly.
+- All colours come from CSS tokens in `public/ui/assets/app.css`; the dark palette is the `html[data-theme="dark"]` block that redefines `--bg`, `--surface`, `--line`, `--ink-*` and brand tones. Never hard-code hex values in views — add or reuse a token. The stylesheet link carries `?v={{ filemtime(...) }}` so edits are picked up without a hard reload.
+- `theme` and `locale` cookies are exempt from `EncryptCookies` (`bootstrap/app.php`) because JavaScript writes them; without the exemption the server would ignore them and fall back to the defaults.
+- Locale: `/locale/{ar|en}` (`route('locale.switch')`) stores the choice in session + a forever cookie; `App\Http\Middleware\SetLocale` (appended to the `web` group in `bootstrap/app.php`) calls `app()->setLocale()` and ignores unsupported values.
+- `<html lang dir>` and the sidebar role label are driven by `app()->getLocale()`; `ar` → `rtl`, `en` → `ltr`. Layouts use logical CSS properties (`margin-inline-start`, `inset-inline-end`) so both directions work.
+- Translation convention: views call `__('<arabic text>')` and the Arabic string itself is the key. `lang/en.json` maps every key to English (single flat dictionary, ~800 entries). Arabic needs no file — a missing locale file falls back to the key.
+- Structured strings (enum labels, role names, theme/language labels) live in `lang/{ar,en}/ui.php` under `ui.*`. Enum `getLabel()` methods return `__("ui.enums.<group>.{$this->value}")`, so statuses translate everywhere (badges, filters, API-free UI) without touching call sites.
+- When adding UI text: wrap it in `__()`, then add the English entry to `lang/en.json` (or `ui.php` for structured data). `tests/Feature/LocalizationTest.php` fails the suite if any `__()` key used in a view is missing from `en.json`, so the dictionary cannot silently drift.
+- Flash messages and validation strings in `app/Http/Controllers/Admin/*` are also `__()`-wrapped with entries in `en.json`.

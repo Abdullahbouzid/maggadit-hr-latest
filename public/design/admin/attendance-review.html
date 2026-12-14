@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مراجعة محاولات التسجيل — Maggadit HR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<body data-page="attendance-review">
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">مراجعة محاولات التسجيل</h1>
+          <p class="page-desc">محاولات الحضور والانصراف المرفوضة أو المشبوهة — اليوم</p>
+        </div>
+        <div class="page-actions">
+          <select class="select" style="width:170px"><option>كل الأسباب</option><option>خارج النطاق</option><option>Mock Location</option><option>دقة منخفضة</option></select>
+          <button class="btn btn-outline"><svg class="i"><use href="../assets/icons.svg#i-download"></use></svg> تصدير</button>
+        </div>
+      </div>
+
+      <div class="note mb-16">
+        <svg class="i"><use href="../assets/icons.svg#i-shield-check"></use></svg>
+        <div><b>سياسة الموقع: كلاهما (Both)</b> — يُشترط وجود الموظف داخل النطاق الجغرافي عند تسجيل الحضور <b>والانصراف</b>. المحاولات المرفوضة تُحفظ للمراجعة ولا تُنشئ سجل حضور.</div>
+      </div>
+
+      <div class="grid g3 mb-16">
+        <div class="stat"><div class="row" style="gap:12px"><span class="stat-icon amber"><svg class="i"><use href="../assets/icons.svg#i-map-pin"></use></svg></span><div><div class="stat-label">خارج النطاق</div><div class="stat-value" style="font-size:22px">4</div></div></div></div>
+        <div class="stat"><div class="row" style="gap:12px"><span class="stat-icon red"><svg class="i"><use href="../assets/icons.svg#i-alert"></use></svg></span><div><div class="stat-label">Mock Location</div><div class="stat-value" style="font-size:22px">1</div></div></div></div>
+        <div class="stat"><div class="row" style="gap:12px"><span class="stat-icon blue"><svg class="i"><use href="../assets/icons.svg#i-crosshair"></use></svg></span><div><div class="stat-label">دقة GPS منخفضة</div><div class="stat-value" style="font-size:22px">1</div></div></div></div>
+      </div>
+
+      <div class="stack">
+
+        <div class="card">
+          <div class="card-body">
+            <div class="between wrap" style="align-items:flex-start">
+              <div class="row" style="align-items:flex-start">
+                <div class="avatar red" style="width:46px;height:46px">ه</div>
+                <div>
+                  <div style="font-weight:700;font-size:15px">هشام بن عامر <span class="small muted mono">EMP-1156</span></div>
+                  <div class="small muted">المقر الرئيسي · محاولة تسجيل حضور</div>
+                  <div class="row wrap mt-8" style="gap:6px">
+                    <span class="badge b-danger">خارج النطاق</span>
+                    <span class="badge b-warning">Mock Location</span>
+                    <span class="badge b-neutral no-dot">Android 14 · Samsung A54</span>
+                  </div>
+                </div>
+              </div>
+              <div style="text-align:end">
+                <div class="small muted">الوقت</div>
+                <div style="font-weight:700" class="mono">07:52:18</div>
+                <div class="small muted mt-8">المسافة الفعلية</div>
+                <div style="font-weight:800;font-size:19px;color:var(--danger-600)">312 م <span class="small muted" style="font-weight:500">/ 100 م</span></div>
+              </div>
+            </div>
+            <div class="divider"></div>
+            <div class="row wrap" style="gap:24px">
+              <div><div class="small muted">إحداثيات المحاولة</div><div class="small mono">32.8901, 13.1872</div></div>
+              <div><div class="small muted">دقة GPS</div><div class="small mono">± 14 م</div></div>
+              <div><div class="small muted">عنوان IP</div><div class="small mono">197.245.xx.xx</div></div>
+              <div><div class="small muted">الموقع المعتمد</div><div class="small">المقر الرئيسي (32.8872, 13.1913)</div></div>
+              <div style="margin-inline-start:auto" class="row">
+                <button class="btn btn-outline btn-sm"><svg class="i"><use href="../assets/icons.svg#i-map"></use></svg> عرض على الخريطة</button>
+                <button class="btn btn-outline btn-sm" style="color:var(--danger-600)"><svg class="i"><use href="../assets/icons.svg#i-x"></use></svg> رفض</button>
+                <button class="btn btn-primary btn-sm"><svg class="i"><use href="../assets/icons.svg#i-check"></use></svg> اعتماد كحضور يدوي</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-body">
+            <div class="between wrap" style="align-items:flex-start">
+              <div class="row" style="align-items:flex-start">
+                <div class="avatar amber" style="width:46px;height:46px">س</div>
+                <div>
+                  <div style="font-weight:700;font-size:15px">سامي عبد الرحيم <span class="small muted mono">EMP-1102</span></div>
+                  <div class="small muted">مخزن مصراتة · محاولة تسجيل انصراف</div>
+                  <div class="row wrap mt-8" style="gap:6px">
+                    <span class="badge b-danger">خارج النطاق</span>
+                    <span class="badge b-neutral no-dot">Android 13 · Xiaomi 12</span>
+                  </div>
+                </div>
+              </div>
+              <div style="text-align:end">
+                <div class="small muted">الوقت</div>
+                <div style="font-weight:700" class="mono">16:02:07</div>
+                <div class="small muted mt-8">المسافة الفعلية</div>
+                <div style="font-weight:800;font-size:19px;color:var(--danger-600)">248 م <span class="small muted" style="font-weight:500">/ 150 م</span></div>
+              </div>
+            </div>
+            <div class="divider"></div>
+            <div class="row wrap" style="gap:24px">
+              <div><div class="small muted">إحداثيات المحاولة</div><div class="small mono">32.3752, 15.0921</div></div>
+              <div><div class="small muted">دقة GPS</div><div class="small mono">± 6 م</div></div>
+              <div><div class="small muted">ملاحظة الموظف</div><div class="small">«كنت في الطريق إلى المخزن»</div></div>
+              <div style="margin-inline-start:auto" class="row">
+                <button class="btn btn-outline btn-sm"><svg class="i"><use href="../assets/icons.svg#i-map"></use></svg> عرض على الخريطة</button>
+                <button class="btn btn-outline btn-sm" style="color:var(--danger-600)"><svg class="i"><use href="../assets/icons.svg#i-x"></use></svg> رفض</button>
+                <button class="btn btn-primary btn-sm"><svg class="i"><use href="../assets/icons.svg#i-check"></use></svg> اعتماد</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-body">
+            <div class="between wrap" style="align-items:flex-start">
+              <div class="row" style="align-items:flex-start">
+                <div class="avatar blue" style="width:46px;height:46px">ي</div>
+                <div>
+                  <div style="font-weight:700;font-size:15px">ياسين القذافي <span class="small muted mono">EMP-1179</span></div>
+                  <div class="small muted">مخزن مصراتة · محاولة تسجيل حضور</div>
+                  <div class="row wrap mt-8" style="gap:6px">
+                    <span class="badge b-info">دقة GPS منخفضة</span>
+                    <span class="badge b-neutral no-dot">iPhone 12 · iOS 17.6</span>
+                  </div>
+                </div>
+              </div>
+              <div style="text-align:end">
+                <div class="small muted">الوقت</div>
+                <div style="font-weight:700" class="mono">06:41:55</div>
+                <div class="small muted mt-8">المسافة الفعلية</div>
+                <div style="font-weight:800;font-size:19px;color:var(--warning-600)">94 م <span class="small muted" style="font-weight:500">/ 150 م</span></div>
+              </div>
+            </div>
+            <div class="divider"></div>
+            <div class="row wrap" style="gap:24px">
+              <div><div class="small muted">دقة GPS</div><div class="small mono">± 85 م</div></div>
+              <div><div class="small muted">السبب</div><div class="small">دقة منخفضة تتجاوز الحد المسموح (30م)</div></div>
+              <div style="margin-inline-start:auto" class="row">
+                <button class="btn btn-outline btn-sm"><svg class="i"><use href="../assets/icons.svg#i-map"></use></svg> عرض على الخريطة</button>
+                <button class="btn btn-outline btn-sm" style="color:var(--danger-600)">رفض</button>
+                <button class="btn btn-primary btn-sm">اعتماد</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="note warn mt-16">
+        <svg class="i"><use href="../assets/icons.svg#i-alert"></use></svg>
+        <div><b>تنبيه:</b> GPS وحده لا يضمن إثبات الوجود الفعلي. يُنصح بتفعيل صورة سيلفي عشوائية أو ربط الجهاز المسجّل (Device Binding) كطبقة تحقق إضافية.</div>
+      </div>
+
+    </main>
+  </div>
+</div>
+<script src="../assets/shell.js"></script>
+</body>
+</html>

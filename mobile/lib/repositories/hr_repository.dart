@@ -1,0 +1,149 @@
+import '../core/api/api_client.dart';
+import '../models/hr_models.dart';
+
+class LoginResult {
+  const LoginResult({required this.token, required this.employee});
+
+  final String token;
+  final Employee employee;
+}
+
+class HrRepository {
+  HrRepository(this._api);
+
+  final ApiClient _api;
+
+  ApiClient get client => _api;
+
+  Future<LoginResult> login({required String employeeNumber, required String password, String? deviceName}) async {
+    final body = await _api.post('/auth/login', body: {
+      'employee_number': employeeNumber,
+      'password': password,
+      'device_name': deviceName ?? 'flutter-app',
+    });
+    return LoginResult(
+      token: body['token'] as String,
+      employee: Employee.fromJson(body['employee'] as Map<String, dynamic>),
+    );
+  }
+
+  Future<void> logout() => _api.post('/auth/logout');
+
+  Future<Employee> me() async {
+    final body = await _api.get('/me');
+    return Employee.fromJson(body['data'] as Map<String, dynamic>);
+  }
+
+  Future<DashboardSummary> dashboard() async {
+    final body = await _api.get('/dashboard');
+    return DashboardSummary.fromJson(body['data'] as Map<String, dynamic>);
+  }
+
+  Future<AttendanceToday> attendanceToday() async {
+    final body = await _api.get('/attendance/today');
+    return AttendanceToday.fromJson(body['data'] as Map<String, dynamic>);
+  }
+
+  Future<List<AttendanceRecord>> attendanceHistory({String? month}) async {
+    final body = await _api.get('/attendance', query: month == null ? null : {'month': month});
+    return (body['data'] as List<dynamic>)
+        .whereType<Map<String, dynamic>>()
+        .map(AttendanceRecord.fromJson)
+        .toList();
+  }
+
+  Future<AttendanceRecord> checkIn({
+    required double latitude,
+    required double longitude,
+    required double accuracy,
+    required bool isMock,
+  }) async {
+    final body = await _api.post('/attendance/check-in', body: {
+      'latitude': latitude,
+      'longitude': longitude,
+      'accuracy': accuracy,
+      'is_mock': isMock,
+    });
+    return AttendanceRecord.fromJson(body['data'] as Map<String, dynamic>);
+  }
+
+  Future<AttendanceRecord> checkOut({
+    required double latitude,
+    required double longitude,
+    required double accuracy,
+    required bool isMock,
+  }) async {
+    final body = await _api.post('/attendance/check-out', body: {
+      'latitude': latitude,
+      'longitude': longitude,
+      'accuracy': accuracy,
+      'is_mock': isMock,
+    });
+    return AttendanceRecord.fromJson(body['data'] as Map<String, dynamic>);
+  }
+
+  Future<List<LeaveBalance>> balances() async {
+    final body = await _api.get('/leaves/balances');
+    return (body['data'] as List<dynamic>)
+        .whereType<Map<String, dynamic>>()
+        .map(LeaveBalance.fromJson)
+        .toList();
+  }
+
+  Future<List<LeaveTypeOption>> leaveTypes() async {
+    final body = await _api.get('/leaves/types');
+    return (body['data'] as List<dynamic>)
+        .whereType<Map<String, dynamic>>()
+        .map(LeaveTypeOption.fromJson)
+        .toList();
+  }
+
+  Future<List<LeaveRequestItem>> leaves() async {
+    final body = await _api.get('/leaves');
+    return (body['data'] as List<dynamic>)
+        .whereType<Map<String, dynamic>>()
+        .map(LeaveRequestItem.fromJson)
+        .toList();
+  }
+
+  Future<LeaveRequestItem> submitLeave({
+    required int leaveTypeId,
+    required String startDate,
+    required String endDate,
+    required String unit,
+    String? reason,
+    double? hours,
+  }) async {
+    final body = await _api.post('/leaves', body: {
+      'leave_type_id': leaveTypeId,
+      'start_date': startDate,
+      'end_date': endDate,
+      'unit': unit,
+      if (hours != null) 'hours': hours,
+      if (reason != null && reason.isNotEmpty) 'reason': reason,
+    });
+    return LeaveRequestItem.fromJson(body['data'] as Map<String, dynamic>);
+  }
+
+  Future<void> cancelLeave(int id) => _api.post('/leaves/$id/cancel');
+
+  Future<List<Holiday>> holidays() async {
+    final body = await _api.get('/holidays');
+    return (body['data'] as List<dynamic>)
+        .whereType<Map<String, dynamic>>()
+        .map(Holiday.fromJson)
+        .toList();
+  }
+
+  Future<({List<AppNotification> items, int unread})> notifications() async {
+    final body = await _api.get('/notifications');
+    final items = (body['data'] as List<dynamic>)
+        .whereType<Map<String, dynamic>>()
+        .map(AppNotification.fromJson)
+        .toList();
+    final meta = body['meta'] as Map<String, dynamic>? ?? const {};
+    return (items: items, unread: (meta['unread'] as num?)?.toInt() ?? 0);
+  }
+
+  Future<void> markAllNotificationsRead() => _api.post('/notifications/read-all');
+}

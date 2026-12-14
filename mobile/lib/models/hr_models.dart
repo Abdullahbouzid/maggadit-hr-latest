@@ -1,0 +1,396 @@
+DateTime? _parseDate(dynamic value) {
+  if (value == null) return null;
+  return DateTime.tryParse(value.toString())?.toLocal();
+}
+
+double _toDouble(dynamic value, [double fallback = 0]) {
+  if (value is num) return value.toDouble();
+  return double.tryParse('${value ?? ''}') ?? fallback;
+}
+
+int _toInt(dynamic value, [int fallback = 0]) {
+  if (value is num) return value.toInt();
+  return int.tryParse('${value ?? ''}') ?? fallback;
+}
+
+class WorkLocationInfo {
+  const WorkLocationInfo({
+    required this.id,
+    required this.name,
+    required this.latitude,
+    required this.longitude,
+    required this.radiusM,
+  });
+
+  final int id;
+  final String name;
+  final double latitude;
+  final double longitude;
+  final int radiusM;
+
+  factory WorkLocationInfo.fromJson(Map<String, dynamic> json) => WorkLocationInfo(
+        id: _toInt(json['id']),
+        name: json['name'] as String? ?? '',
+        latitude: _toDouble(json['latitude']),
+        longitude: _toDouble(json['longitude']),
+        radiusM: _toInt(json['radius_m'], 100),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'latitude': latitude,
+        'longitude': longitude,
+        'radius_m': radiusM,
+      };
+}
+
+class Employee {
+  const Employee({
+    required this.id,
+    required this.employeeNumber,
+    required this.name,
+    this.email,
+    this.phone,
+    this.department,
+    this.jobPosition,
+    this.workLocation,
+    this.dailyHours = 8,
+    this.scheduleStart,
+    this.scheduleEnd,
+  });
+
+  final int id;
+  final String employeeNumber;
+  final String name;
+  final String? email;
+  final String? phone;
+  final String? department;
+  final String? jobPosition;
+  final WorkLocationInfo? workLocation;
+  final double dailyHours;
+  final String? scheduleStart;
+  final String? scheduleEnd;
+
+  String get firstName => name.split(' ').first;
+  String get initial => name.isEmpty ? 'م' : name.substring(0, 1);
+
+  factory Employee.fromJson(Map<String, dynamic> json) {
+    final schedule = json['schedule'];
+    return Employee(
+      id: _toInt(json['id']),
+      employeeNumber: json['employee_number'] as String? ?? '',
+      name: json['name'] as String? ?? '',
+      email: json['email'] as String?,
+      phone: json['phone'] as String?,
+      department: json['department'] as String?,
+      jobPosition: json['job_position'] as String?,
+      workLocation: json['work_location'] is Map<String, dynamic>
+          ? WorkLocationInfo.fromJson(json['work_location'] as Map<String, dynamic>)
+          : null,
+      dailyHours: _toDouble(json['daily_hours'], 8),
+      scheduleStart: schedule is Map ? schedule['start_time']?.toString() : null,
+      scheduleEnd: schedule is Map ? schedule['end_time']?.toString() : null,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'employee_number': employeeNumber,
+        'name': name,
+        'email': email,
+        'phone': phone,
+        'department': department,
+        'job_position': jobPosition,
+        'work_location': workLocation?.toJson(),
+        'daily_hours': dailyHours,
+        'schedule': scheduleStart == null && scheduleEnd == null
+            ? null
+            : {'start_time': scheduleStart, 'end_time': scheduleEnd},
+      };
+}
+
+class AttendanceRecord {
+  const AttendanceRecord({
+    required this.id,
+    required this.workDate,
+    this.checkIn,
+    this.checkOut,
+    this.checkInDistanceM,
+    this.checkOutDistanceM,
+    this.workedMinutes = 0,
+    this.lateMinutes = 0,
+    this.overtimeMinutes = 0,
+    this.earlyLeaveMinutes = 0,
+    this.status = 'present',
+    this.statusLabel = 'حاضر',
+    this.isManual = false,
+    this.notes,
+  });
+
+  final int id;
+  final DateTime workDate;
+  final DateTime? checkIn;
+  final DateTime? checkOut;
+  final int? checkInDistanceM;
+  final int? checkOutDistanceM;
+  final int workedMinutes;
+  final int lateMinutes;
+  final int overtimeMinutes;
+  final int earlyLeaveMinutes;
+  final String status;
+  final String statusLabel;
+  final bool isManual;
+  final String? notes;
+
+  bool get isOpen => checkIn != null && checkOut == null;
+
+  factory AttendanceRecord.fromJson(Map<String, dynamic> json) => AttendanceRecord(
+        id: _toInt(json['id']),
+        workDate: _parseDate(json['work_date']) ?? DateTime.now(),
+        checkIn: _parseDate(json['check_in_at']),
+        checkOut: _parseDate(json['check_out_at']),
+        checkInDistanceM: json['check_in_distance_m'] == null ? null : _toInt(json['check_in_distance_m']),
+        checkOutDistanceM: json['check_out_distance_m'] == null ? null : _toInt(json['check_out_distance_m']),
+        workedMinutes: _toInt(json['worked_minutes']),
+        lateMinutes: _toInt(json['late_minutes']),
+        overtimeMinutes: _toInt(json['overtime_minutes']),
+        earlyLeaveMinutes: _toInt(json['early_leave_minutes']),
+        status: json['status'] as String? ?? 'present',
+        statusLabel: json['status_label'] as String? ?? 'حاضر',
+        isManual: json['is_manual'] == true,
+        notes: json['notes'] as String?,
+      );
+}
+
+class AttendanceToday {
+  const AttendanceToday({
+    this.record,
+    this.isCheckedIn = false,
+    this.workLocation,
+    this.serverTime,
+    this.requiresGeofenceCheckout = true,
+  });
+
+  final AttendanceRecord? record;
+  final bool isCheckedIn;
+  final WorkLocationInfo? workLocation;
+  final DateTime? serverTime;
+  final bool requiresGeofenceCheckout;
+
+  factory AttendanceToday.fromJson(Map<String, dynamic> json) {
+    final record = json['record'];
+    final location = json['work_location'];
+    return AttendanceToday(
+      record: record is Map<String, dynamic> ? AttendanceRecord.fromJson(record) : null,
+      isCheckedIn: json['is_checked_in'] == true,
+      workLocation: location is Map<String, dynamic> ? WorkLocationInfo.fromJson(location) : null,
+      serverTime: _parseDate(json['server_time']),
+      requiresGeofenceCheckout: json['requires_geofence_checkout'] != false,
+    );
+  }
+}
+
+class LeaveBalance {
+  const LeaveBalance({
+    required this.typeId,
+    required this.type,
+    this.year = 0,
+    this.balanceDays = 0,
+    this.balanceHours = 0,
+    this.usedDays = 0,
+    this.annualDays = 0,
+  });
+
+  final int typeId;
+  final String type;
+  final int year;
+  final double balanceDays;
+  final double balanceHours;
+  final double usedDays;
+  final double annualDays;
+
+  double get usedRatio => annualDays <= 0 ? 0 : (usedDays / annualDays).clamp(0, 1).toDouble();
+
+  factory LeaveBalance.fromJson(Map<String, dynamic> json) => LeaveBalance(
+        typeId: _toInt(json['leave_type_id']),
+        type: json['leave_type'] as String? ?? '',
+        year: _toInt(json['year']),
+        balanceDays: _toDouble(json['balance_days']),
+        balanceHours: _toDouble(json['balance_hours']),
+        usedDays: _toDouble(json['used_days']),
+        annualDays: _toDouble(json['annual_days']),
+      );
+}
+
+class LeaveTypeOption {
+  const LeaveTypeOption({
+    required this.id,
+    required this.name,
+    this.annualDays = 0,
+    this.requiresApproval = true,
+    this.deductsBalance = true,
+  });
+
+  final int id;
+  final String name;
+  final double annualDays;
+  final bool requiresApproval;
+  final bool deductsBalance;
+
+  factory LeaveTypeOption.fromJson(Map<String, dynamic> json) => LeaveTypeOption(
+        id: _toInt(json['id']),
+        name: json['name'] as String? ?? '',
+        annualDays: _toDouble(json['annual_days']),
+        requiresApproval: json['requires_approval'] != false,
+        deductsBalance: json['deducts_balance'] != false,
+      );
+}
+
+class LeaveRequestItem {
+  const LeaveRequestItem({
+    required this.id,
+    required this.type,
+    required this.startDate,
+    required this.endDate,
+    this.unit = 'days',
+    this.days = 0,
+    this.hours,
+    this.reason,
+    this.status = 'pending',
+    this.statusLabel = 'قيد الانتظار',
+    this.decisionNotes,
+    this.submittedAt,
+  });
+
+  final int id;
+  final String type;
+  final DateTime startDate;
+  final DateTime endDate;
+  final String unit;
+  final double days;
+  final double? hours;
+  final String? reason;
+  final String status;
+  final String statusLabel;
+  final String? decisionNotes;
+  final DateTime? submittedAt;
+
+  bool get isPending => status == 'pending';
+  bool get isApproved => status == 'approved';
+  bool get canCancel => status == 'pending' || status == 'approved';
+
+  String get durationLabel {
+    if (unit == 'hours' && hours != null) {
+      return '${hours!.toStringAsFixed(hours! % 1 == 0 ? 0 : 1)} ساعة';
+    }
+    if (unit == 'half_day') return 'نصف يوم';
+    final value = days.toStringAsFixed(days % 1 == 0 ? 0 : 1);
+    return '$value ${days == 1 ? 'يوم' : 'أيام'}';
+  }
+
+  factory LeaveRequestItem.fromJson(Map<String, dynamic> json) => LeaveRequestItem(
+        id: _toInt(json['id']),
+        type: json['leave_type'] as String? ?? '',
+        startDate: _parseDate(json['start_date']) ?? DateTime.now(),
+        endDate: _parseDate(json['end_date']) ?? DateTime.now(),
+        unit: json['unit'] as String? ?? 'days',
+        days: _toDouble(json['days']),
+        hours: json['hours'] == null ? null : _toDouble(json['hours']),
+        reason: json['reason'] as String?,
+        status: json['status'] as String? ?? 'pending',
+        statusLabel: json['status_label'] as String? ?? 'قيد الانتظار',
+        decisionNotes: json['decision_notes'] as String?,
+        submittedAt: _parseDate(json['submitted_at']),
+      );
+}
+
+class Holiday {
+  const Holiday({required this.name, required this.startDate, required this.endDate});
+
+  final String name;
+  final DateTime startDate;
+  final DateTime endDate;
+
+  int get days => endDate.difference(startDate).inDays + 1;
+
+  factory Holiday.fromJson(Map<String, dynamic> json) => Holiday(
+        name: json['name'] as String? ?? '',
+        startDate: _parseDate(json['start_date']) ?? DateTime.now(),
+        endDate: _parseDate(json['end_date']) ?? DateTime.now(),
+      );
+}
+
+class AppNotification {
+  const AppNotification({
+    required this.id,
+    required this.title,
+    required this.body,
+    this.type = 'info',
+    this.readAt,
+    this.createdAt,
+  });
+
+  final String id;
+  final String title;
+  final String body;
+  final String type;
+  final DateTime? readAt;
+  final DateTime? createdAt;
+
+  bool get isUnread => readAt == null;
+
+  factory AppNotification.fromJson(Map<String, dynamic> json) => AppNotification(
+        id: json['id'].toString(),
+        title: json['title'] as String? ?? 'إشعار',
+        body: json['body'] as String? ?? '',
+        type: json['type'] as String? ?? 'info',
+        readAt: _parseDate(json['read_at']),
+        createdAt: _parseDate(json['created_at']),
+      );
+}
+
+class DashboardSummary {
+  const DashboardSummary({
+    this.today,
+    this.presentDays = 0,
+    this.lateMinutes = 0,
+    this.overtimeMinutes = 0,
+    this.workedHours = 0,
+    this.pendingLeaves = 0,
+    this.balances = const [],
+    this.upcomingHolidays = const [],
+  });
+
+  final AttendanceRecord? today;
+  final int presentDays;
+  final int lateMinutes;
+  final int overtimeMinutes;
+  final double workedHours;
+  final int pendingLeaves;
+  final List<LeaveBalance> balances;
+  final List<Holiday> upcomingHolidays;
+
+  factory DashboardSummary.fromJson(Map<String, dynamic> json) {
+    final today = json['today'];
+    final month = json['month'] is Map<String, dynamic> ? json['month'] as Map<String, dynamic> : const {};
+    return DashboardSummary(
+      today: today is Map<String, dynamic>
+          ? AttendanceRecord.fromJson({...today, 'id': 0, 'work_date': today['check_in_at']})
+          : null,
+      presentDays: _toInt(month['present_days']),
+      lateMinutes: _toInt(month['late_minutes']),
+      overtimeMinutes: _toInt(month['overtime_minutes']),
+      workedHours: _toDouble(month['worked_hours']),
+      pendingLeaves: _toInt(json['pending_leave_requests']),
+      balances: (json['balances'] as List<dynamic>? ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(LeaveBalance.fromJson)
+          .toList(),
+      upcomingHolidays: (json['upcoming_holidays'] as List<dynamic>? ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(Holiday.fromJson)
+          .toList(),
+    );
+  }
+}

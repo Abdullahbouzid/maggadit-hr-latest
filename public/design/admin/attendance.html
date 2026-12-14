@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سجلات الحضور — Maggadit HR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<body data-page="attendance">
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">سجلات الحضور والانصراف</h1>
+          <p class="page-desc">الأحد، 13 ديسمبر 2026 · جميع المواقع</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-outline"><svg class="i"><use href="../assets/icons.svg#i-plus"></use></svg> تسجيل يدوي</button>
+          <button class="btn btn-outline"><svg class="i"><use href="../assets/icons.svg#i-download"></use></svg> تصدير</button>
+          <button class="btn btn-primary"><svg class="i"><use href="../assets/icons.svg#i-filter"></use></svg> تطبيق الفلاتر</button>
+        </div>
+      </div>
+
+      <div class="card mb-16">
+        <div class="card-body" style="padding:16px 20px">
+          <div class="row wrap" style="gap:10px">
+            <div class="field" style="width:170px"><label>من تاريخ</label><input class="input mono" type="date" value="2026-12-13"></div>
+            <div class="field" style="width:170px"><label>إلى تاريخ</label><input class="input mono" type="date" value="2026-12-13"></div>
+            <div class="field" style="width:180px"><label>الموقع</label><select class="select"><option>كل المواقع</option><option>المقر الرئيسي</option><option>فرع طرابلس</option></select></div>
+            <div class="field" style="width:170px"><label>القسم</label><select class="select"><option>كل الأقسام</option><option>الإنتاج</option><option>المالية</option></select></div>
+            <div class="field" style="width:160px"><label>الحالة</label><select class="select"><option>كل الحالات</option><option>حاضر</option><option>متأخر</option><option>غائب</option><option>إجازة</option></select></div>
+            <div class="field" style="flex:1;min-width:200px"><label>بحث</label>
+              <div class="input-group"><svg class="i"><use href="../assets/icons.svg#i-search"></use></svg><input class="input" placeholder="اسم الموظف أو الرقم الوظيفي…"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid g5 mb-16">
+        <div class="stat" style="padding:14px"><div class="row" style="gap:10px"><span class="stat-icon green" style="width:36px;height:36px"><svg class="i i-sm"><use href="../assets/icons.svg#i-check"></use></svg></span><div><div class="stat-label">حاضر</div><div class="stat-value" style="font-size:20px">198</div></div></div></div>
+        <div class="stat" style="padding:14px"><div class="row" style="gap:10px"><span class="stat-icon amber" style="width:36px;height:36px"><svg class="i i-sm"><use href="../assets/icons.svg#i-timer"></use></svg></span><div><div class="stat-label">متأخر</div><div class="stat-value" style="font-size:20px">14</div></div></div></div>
+        <div class="stat" style="padding:14px"><div class="row" style="gap:10px"><span class="stat-icon red" style="width:36px;height:36px"><svg class="i i-sm"><use href="../assets/icons.svg#i-x"></use></svg></span><div><div class="stat-label">غائب</div><div class="stat-value" style="font-size:20px">22</div></div></div></div>
+        <div class="stat" style="padding:14px"><div class="row" style="gap:10px"><span class="stat-icon blue" style="width:36px;height:36px"><svg class="i i-sm"><use href="../assets/icons.svg#i-calendar"></use></svg></span><div><div class="stat-label">إجازة</div><div class="stat-value" style="font-size:20px">14</div></div></div></div>
+        <div class="stat" style="padding:14px"><div class="row" style="gap:10px"><span class="stat-icon" style="width:36px;height:36px"><svg class="i i-sm"><use href="../assets/icons.svg#i-alert"></use></svg></span><div><div class="stat-label">بدون انصراف</div><div class="stat-value" style="font-size:20px">7</div></div></div></div>
+      </div>
+
+      <div class="card mb-16">
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr>
+              <th>الموظف</th><th>الموقع</th><th>التاريخ</th><th>الحضور</th><th>الانصراف</th><th>ساعات العمل</th><th>التأخير</th><th>إضافي</th><th>الحالة</th><th></th>
+            </tr></thead>
+            <tbody>
+              <tr>
+                <td><div class="person"><div class="avatar">ع</div><div><div class="p-name">علي محمد الزوي</div><div class="p-meta">EMP-1024</div></div></div></td>
+                <td><div class="small">المقر الرئيسي</div><div class="sub">داخل النطاق · 24م</div></td>
+                <td class="num">13/12</td><td class="num">07:58</td><td class="num muted">—</td>
+                <td class="num">—</td><td class="num">—</td><td class="num">—</td>
+                <td><span class="badge b-success">حاضر</span></td>
+                <td><button class="btn btn-ghost btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-more"></use></svg></button></td>
+              </tr>
+              <tr style="background:var(--brand-50)">
+                <td><div class="person"><div class="avatar green">ن</div><div><div class="p-name">نورا الفيتوري</div><div class="p-meta">EMP-1088</div></div></div></td>
+                <td><div class="small">فرع طرابلس</div><div class="sub">داخل النطاق · 61م</div></td>
+                <td class="num">13/12</td><td class="num">08:12</td><td class="num">16:05</td>
+                <td class="num">7س 53د</td><td class="num" style="color:var(--warning-600)">12د</td><td class="num">—</td>
+                <td><span class="badge b-warning">متأخر</span></td>
+                <td><button class="btn btn-ghost btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-more"></use></svg></button></td>
+              </tr>
+              <tr>
+                <td><div class="person"><div class="avatar blue">س</div><div><div class="p-name">سامي عبد الرحيم</div><div class="p-meta">EMP-1102</div></div></div></td>
+                <td><div class="small">مخزن مصراتة</div><div class="sub">داخل النطاق · 88م</div></td>
+                <td class="num">13/12</td><td class="num">07:45</td><td class="num">15:50</td>
+                <td class="num">8س 05د</td><td class="num">—</td><td class="num">—</td>
+                <td><span class="badge b-info">نصف يوم</span></td>
+                <td><button class="btn btn-ghost btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-more"></use></svg></button></td>
+              </tr>
+              <tr>
+                <td><div class="person"><div class="avatar red">ه</div><div><div class="p-name">هشام بن عامر</div><div class="p-meta">EMP-1156</div></div></div></td>
+                <td><div class="small">المقر الرئيسي</div><div class="sub">لم يسجل حضوراً</div></td>
+                <td class="num">13/12</td><td class="num muted">—</td><td class="num muted">—</td>
+                <td class="num">—</td><td class="num">—</td><td class="num">—</td>
+                <td><span class="badge b-danger">غائب</span></td>
+                <td><button class="btn btn-ghost btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-more"></use></svg></button></td>
+              </tr>
+              <tr>
+                <td><div class="person"><div class="avatar">ف</div><div><div class="p-name">فاطمة الشريف</div><div class="p-meta">EMP-1043</div></div></div></td>
+                <td><div class="small">فرع طرابلس</div><div class="sub">داخل النطاق · 37م</div></td>
+                <td class="num">13/12</td><td class="num">07:55</td><td class="num">16:10</td>
+                <td class="num">8س 15د</td><td class="num">—</td><td class="num" style="color:var(--success-600)">10د</td>
+                <td><span class="badge b-success">حاضر</span></td>
+                <td><button class="btn btn-ghost btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-more"></use></svg></button></td>
+              </tr>
+              <tr>
+                <td><div class="person"><div class="avatar green">م</div><div><div class="p-name">مريم عبد الله</div><div class="p-meta">EMP-1067</div></div></div></td>
+                <td><div class="small">مخزن بنغازي</div><div class="sub">إجازة مرضية معتمدة</div></td>
+                <td class="num">13/12</td><td class="num muted">—</td><td class="num muted">—</td>
+                <td class="num">—</td><td class="num">—</td><td class="num">—</td>
+                <td><span class="badge b-info">إجازة</span></td>
+                <td><button class="btn btn-ghost btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-more"></use></svg></button></td>
+              </tr>
+              <tr>
+                <td><div class="person"><div class="avatar blue">ي</div><div><div class="p-name">ياسين القذافي</div><div class="p-meta">EMP-1179</div></div></div></td>
+                <td><div class="small">مخزن مصراتة</div><div class="sub">داخل النطاق · 132م</div></td>
+                <td class="num">13/12</td><td class="num">06:58</td><td class="num">19:20</td>
+                <td class="num">12س 22د</td><td class="num">—</td><td class="num" style="color:var(--success-600)">4س 22د</td>
+                <td><span class="badge b-brand">عمل إضافي</span></td>
+                <td><button class="btn btn-ghost btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-more"></use></svg></button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="between" style="padding:14px 20px;border-top:1px solid var(--line)">
+          <span class="small muted">عرض 1 – 7 من 248 سجل</span>
+          <div class="row" style="gap:4px">
+            <button class="btn btn-outline btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-chevron-right"></use></svg></button>
+            <button class="btn btn-primary btn-icon">1</button>
+            <button class="btn btn-ghost btn-icon">2</button>
+            <button class="btn btn-ghost btn-icon">3</button>
+            <button class="btn btn-outline btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-chevron-left"></use></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Record detail -->
+      <div class="card">
+        <div class="card-head">
+          <div class="stat-icon green" style="width:38px;height:38px"><svg class="i i-sm"><use href="../assets/icons.svg#i-map-pin"></use></svg></div>
+          <div>
+            <div class="card-title">تفاصيل السجل — نورا الفيتوري</div>
+            <div class="card-sub">13 ديسمبر 2026 · فرع طرابلس</div>
+          </div>
+          <div class="right">
+            <span class="badge b-success"><svg class="i"><use href="../assets/icons.svg#i-shield-check"></use></svg> تم التحقق على الخادم</span>
+            <button class="btn btn-outline btn-sm">تعديل السجل</button>
+          </div>
+        </div>
+        <div class="split-even">
+          <div class="card-body" style="padding:0">
+            <div class="map-canvas" style="min-height:280px;border-radius:0">
+              <svg class="map-bg" viewBox="0 0 600 280" preserveAspectRatio="xMidYMid slice">
+                <rect width="600" height="280" fill="#ECEAEF"/>
+                <path d="M0 200 L600 180" stroke="#fff" stroke-width="10"/>
+                <path d="M200 0 L240 280" stroke="#fff" stroke-width="8"/>
+                <path d="M420 0 L450 280" stroke="#fff" stroke-width="6"/>
+                <rect x="260" y="60" width="100" height="70" rx="6" fill="#E4E0EC"/>
+                <rect x="60" y="210" width="90" height="50" rx="6" fill="#DDE7DC"/>
+              </svg>
+              <div class="geofence" style="width:180px;height:180px;left:50%;top:46%"></div>
+              <div class="map-pin" style="left:50%;top:46%"><div class="pin" style="width:38px;height:38px"><svg class="i"><use href="../assets/icons.svg#i-building"></use></svg></div><div class="pin-label">فرع طرابلس</div></div>
+              <div class="map-pin" style="left:58%;top:38%"><div class="pin green" style="width:26px;height:26px;border-radius:50%"><svg class="i" style="width:13px;height:13px"><use href="../assets/icons.svg#i-user"></use></svg></div><div class="pin-label">نورا · 61م</div></div>
+              <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">
+                <line x1="50%" y1="46%" x2="58%" y2="38%" stroke="#17A06D" stroke-width="2" stroke-dasharray="5 4"/>
+              </svg>
+              <div class="map-legend"><span><i style="background:rgba(138,107,174,.6)"></i>نطاق 200م</span><span><i style="background:#17A06D"></i>موقع الموظف</span></div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="grid g2" style="gap:12px">
+              <div><div class="small muted">وقت الحضور</div><div style="font-weight:700" class="mono">08:12:44</div></div>
+              <div><div class="small muted">وقت الانصراف</div><div style="font-weight:700" class="mono">16:05:10</div></div>
+              <div><div class="small muted">إحداثيات الحضور</div><div style="font-weight:600" class="mono small">32.8872, 13.1913</div></div>
+              <div><div class="small muted">إحداثيات الانصراف</div><div style="font-weight:600" class="mono small">32.8875, 13.1918</div></div>
+              <div><div class="small muted">المسافة عن الموقع</div><div style="font-weight:700">61 متر</div></div>
+              <div><div class="small muted">دقة GPS</div><div style="font-weight:700">± 8 متر</div></div>
+              <div><div class="small muted">الجهاز</div><div style="font-weight:600" class="small">iPhone 14 · iOS 18.2</div></div>
+              <div><div class="small muted">عنوان IP</div><div style="font-weight:600" class="mono small">197.245.xx.xx</div></div>
+            </div>
+            <div class="divider"></div>
+            <div class="row wrap" style="gap:8px">
+              <span class="badge b-success">داخل النطاق</span>
+              <span class="badge b-success">Mock Location: لا</span>
+              <span class="badge b-neutral no-dot">GPS دقة عالية</span>
+              <span class="badge b-warning">تأخير 12 دقيقة</span>
+            </div>
+            <div class="note mt-16" style="font-size:11.5px">
+              <svg class="i i-sm"><use href="../assets/icons.svg#i-info"></use></svg>
+              <div>الوقت المعتمد هو توقيت الخادم (UTC+2)، وأي فرق في توقيت الجهاز لا يؤثر على السجل.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+<script src="../assets/shell.js"></script>
+</body>
+</html>

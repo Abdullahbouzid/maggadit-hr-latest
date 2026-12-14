@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أنواع الإجازات — Maggadit HR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<body data-page="leave-types">
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">أنواع الإجازات</h1>
+          <p class="page-desc">إعداد الرصيد السنوي وقواعد الاحتساب لكل نوع</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-primary"><svg class="i"><use href="../assets/icons.svg#i-plus"></use></svg> نوع إجازة جديد</button>
+        </div>
+      </div>
+
+      <div class="grid g3">
+
+        <div class="card">
+          <div class="card-head">
+            <div class="stat-icon"><svg class="i"><use href="../assets/icons.svg#i-sun"></use></svg></div>
+            <div><div class="card-title">إجازة سنوية</div><div class="card-sub mono">ANNUAL</div></div>
+            <div class="right"><span class="badge b-success">مفعّل</span></div>
+          </div>
+          <div class="card-body">
+            <div class="between mb-8"><span class="small muted">الرصيد السنوي</span><span style="font-weight:800">21 يوم</span></div>
+            <div class="divider" style="margin:12px 0"></div>
+            <div class="kpi-row" style="padding:6px 0"><span class="k-label small">يتطلب موافقة</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox" checked><span class="track"></span></span></div>
+            <div class="kpi-row" style="padding:6px 0"><span class="k-label small">يخصم من الرصيد</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox" checked><span class="track"></span></span></div>
+            <div class="kpi-row" style="padding:6px 0"><span class="k-label small">ترحيل الرصيد</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox" checked><span class="track"></span></span></div>
+            <div class="kpi-row" style="padding:6px 0"><span class="k-label small">يحتسب العطلات الرسمية</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox"><span class="track"></span></span></div>
+            <div class="kpi-row" style="padding:6px 0"><span class="k-label small">يحتسب أيام الراحة</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox"><span class="track"></span></span></div>
+            <div class="note mt-16" style="padding:9px 12px;font-size:11.5px"><svg class="i i-sm"><use href="../assets/icons.svg#i-info"></use></svg><div>الحد الأقصى للترحيل: 5 أيام</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="stat-icon blue"><svg class="i"><use href="../assets/icons.svg#i-heart"></use></svg></div>
+            <div><div class="card-title">إجازة مرضية</div><div class="card-sub mono">SICK</div></div>
+            <div class="right"><span class="badge b-success">مفعّل</span></div>
+          </div>
+          <div class="card-body">
+            <div class="between mb-8"><span class="small muted">الرصيد السنوي</span><span style="font-weight:800">30 يوم</span></div>
+            <div class="divider" style="margin:12px 0"></div>
+            <div class="kpi-row" style="padding:6px 0"><span class="k-label small">يتطلب موافقة</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox" checked><span class="track"></span></span></div>
+            <div class="kpi-row" style="padding:6px 0"><span class="k-label small">يخصم من الرصيد</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox" checked><span class="track"></span></span></div>
+            <div class="kpi-row" style="padding:6px 0"><span class="k-label small">ترحيل الرصيد</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox"><span class="track"></span></span></div>
+            <div class="kpi-row" style="padding:6px 0"><span class="k-label small">يحتسب العطلات الرسمية</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox" checked><span class="track"></span></span></div>
+            <div class="kpi-row" style="padding:6px 0"><span class="k-label small">يحتسب أيام الراحة</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox" checked><span class="track"></span></span></div>
+            <div class="note mt-16" style="padding:9px 12px;font-size:11.5px"><svg class="i i-sm"><use href="../assets/icons.svg#i-paperclip"></use></svg><div>يتطلب إرفاق تقرير طبي</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="stat-icon amber"><svg class="i"><use href="../assets/icons.svg#i-alert"></use></svg></div>
+            <div><div class="card-title">إجازة طارئة</div><div class="card-sub mono">EMERGENCY</div></div>
+            <div class="right"><span class="badge b-success">مفعّل</span></div>
+          </div>
+          <div class="card-body">
+            <div class="between mb-8"><span class="small muted">الرصيد السنوي</span><span style="font-weight:800">5 أيام</span></div>
+            <div class="divider" style="margin:12px 0"></div>
+            <div class="kpi-row" style="padding:6px 0"><span class="k-label small">يتطلب موافقة</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox" checked><span class="track"></span></span></div>
+            <div class="kpi-row" style="padding:6px 0"><span class="k-label small">يخصم من الرصيد</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox" checked><span class="track"></span></span></div>
+            <div class="kpi-row" style="padding:6px 0"><span class="k-label small">ترحيل الرصيد</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox"><span class="track"></span></span></div>
+            <div class="kpi-row" style="padding:6px 0"><span class="k-label small">يحتسب العطلات الرسمية</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox"><span class="track"></span></span></div>
+            <div class="kpi-row" style="padding:6px 0"><span class="k-label small">يحتسب أيام الراحة</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox"><span class="track"></span></span></div>
+            <div class="note mt-16" style="padding:9px 12px;font-size:11.5px"><svg class="i i-sm"><use href="../assets/icons.svg#i-timer"></use></svg><div>حد أقصى متصل: يومان</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="stat-icon red"><svg class="i"><use href="../assets/icons.svg#i-minus"></use></svg></div>
+            <div><div class="card-title">بدون راتب</div><div class="card-sub mono">UNPAID</div></div>
+            <div class="right"><span class="badge b-success">مفعّل</span></div>
+          </div>
+          <div class="card-body">
+            <div class="between mb-8"><span class="small muted">الرصيد السنوي</span><span style="font-weight:800">غير محدود</span></div>
+            <div class="divider" style="margin:12px 0"></div>
+            <div class="kpi-row" style="padding:6px 0"><span class="k-label small">يتطلب موافقة</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox" checked><span class="track"></span></span></div>
+            <div class="kpi-row" style="padding:6px 0"><span class="k-label small">يخصم من الرصيد</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox"><span class="track"></span></span></div>
+            <div class="kpi-row" style="padding:6px 0"><span class="k-label small">ترحيل الرصيد</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox"><span class="track"></span></span></div>
+            <div class="kpi-row" style="padding:6px 0"><span class="k-label small">يحتسب العطلات الرسمية</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox" checked><span class="track"></span></span></div>
+            <div class="kpi-row" style="padding:6px 0"><span class="k-label small">يحتسب أيام الراحة</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox"><span class="track"></span></span></div>
+            <div class="note mt-16" style="padding:9px 12px;font-size:11.5px"><svg class="i i-sm"><use href="../assets/icons.svg#i-info"></use></svg><div>يؤثر على احتساب الراتب</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="stat-icon"><svg class="i"><use href="../assets/icons.svg#i-award"></use></svg></div>
+            <div><div class="card-title">إجازة خاصة</div><div class="card-sub mono">SPECIAL</div></div>
+            <div class="right"><span class="badge b-success">مفعّل</span></div>
+          </div>
+          <div class="card-body">
+            <div class="between mb-8"><span class="small muted">الرصيد السنوي</span><span style="font-weight:800">3 أيام</span></div>
+            <div class="divider" style="margin:12px 0"></div>
+            <div class="kpi-row" style="padding:6px 0"><span class="k-label small">يتطلب موافقة</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox" checked><span class="track"></span></span></div>
+            <div class="kpi-row" style="padding:6px 0"><span class="k-label small">يخصم من الرصيد</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox" checked><span class="track"></span></span></div>
+            <div class="kpi-row" style="padding:6px 0"><span class="k-label small">ترحيل الرصيد</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox"><span class="track"></span></span></div>
+            <div class="kpi-row" style="padding:6px 0"><span class="k-label small">يحتسب العطلات الرسمية</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox"><span class="track"></span></span></div>
+            <div class="kpi-row" style="padding:6px 0"><span class="k-label small">يحتسب أيام الراحة</span><span class="switch" style="margin-inline-start:auto"><input type="checkbox"><span class="track"></span></span></div>
+            <div class="note mt-16" style="padding:9px 12px;font-size:11.5px"><svg class="i i-sm"><use href="../assets/icons.svg#i-info"></use></svg><div>زواج، مولود، وفاة قريب</div></div>
+          </div>
+        </div>
+
+        <div class="card" style="border-style:dashed;box-shadow:none;background:transparent;display:grid;place-items:center;min-height:340px;cursor:pointer">
+          <div style="text-align:center;color:var(--ink-400)">
+            <div style="width:54px;height:54px;border-radius:16px;background:var(--brand-50);color:var(--brand-500);display:grid;place-items:center;margin:0 auto 12px"><svg class="i i-lg"><use href="../assets/icons.svg#i-plus"></use></svg></div>
+            <div style="font-weight:700;color:var(--ink-600)">إضافة نوع إجازة</div>
+            <div class="small">حدد الرصيد وقواعد الاحتساب</div>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+<script src="../assets/shell.js"></script>
+</body>
+</html>

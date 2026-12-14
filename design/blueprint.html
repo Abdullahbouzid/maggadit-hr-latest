@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الهيكل التقني وERD — Maggadit HR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+  .wrap { max-width: 1300px; margin: 0 auto; padding: 0 28px; }
+  .topnav { position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.88); backdrop-filter: saturate(180%) blur(14px); border-bottom: 1px solid var(--line); }
+  .topnav .wrap { height: 68px; display: flex; align-items: center; gap: 14px; }
+  .topnav img { width: 38px; height: 38px; }
+  .topnav .tn-name { font-weight: 800; font-size: 15px; }
+  .topnav .tn-sub { font-size: 10px; color: var(--ink-400); }
+  .topnav nav { margin-inline-start: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+  .topnav nav a { font-size: 12.5px; font-weight: 600; color: var(--ink-500); padding: 7px 11px; border-radius: 8px; }
+  .topnav nav a:hover { background: var(--brand-50); color: var(--brand-600); }
+
+  .bp-hero { padding: 46px 0 10px; }
+  .bp-hero h1 { font-size: 38px; letter-spacing: -.03em; line-height: 1.2; margin: 12px 0 10px; }
+  .bp-hero p { color: var(--ink-500); font-size: 14.5px; max-width: 760px; line-height: 1.9; }
+  .sec { padding: 40px 0 6px; }
+  .sec-head { display: flex; align-items: flex-end; gap: 14px; margin-bottom: 18px; }
+  .sec-num { font-family: var(--font-en); font-size: 11.5px; font-weight: 700; color: var(--brand-400); letter-spacing: .12em; }
+  .sec-title { font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
+  .sec-desc { font-size: 12.5px; color: var(--ink-500); margin-top: 3px; }
+
+  /* architecture */
+  .arch { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 14px; align-items: stretch; }
+  .arch-col { display: flex; flex-direction: column; gap: 10px; }
+  .arch-label { font-size: 10.5px; font-weight: 700; color: var(--ink-400); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 2px; }
+  .arch-box { background: #fff; border: 1px solid var(--line); border-radius: 13px; padding: 13px 14px; box-shadow: var(--shadow-xs); }
+  .arch-box .t { font-size: 12.5px; font-weight: 700; }
+  .arch-box .s { font-size: 10.5px; color: var(--ink-400); margin-top: 2px; line-height: 1.5; }
+  .arch-box.brand { background: var(--brand-900); border-color: var(--brand-900); color: #fff; }
+  .arch-box.brand .s { color: rgba(255,255,255,.55); }
+  .arch-box.soft { background: var(--brand-50); border-color: var(--brand-200); }
+  .arch-box.green { background: #F0FAF6; border-color: #C9EDDD; }
+  .arch-arrow { text-align: center; color: var(--ink-300); font-size: 18px; }
+
+  /* ERD */
+  .erd { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 12px; align-items: start; }
+  .erd-col-title { font-size: 10.5px; font-weight: 800; color: #fff; background: var(--brand-600); border-radius: 8px; padding: 5px 10px; text-align: center; margin-bottom: 8px; letter-spacing: .04em; }
+  .erd-col-title.g { background: #2E7D5B; }
+  .erd-col-title.a { background: #A86A0C; }
+  .erd-col-title.b { background: #2C6FA8; }
+  .erd-col-title.k { background: var(--ink-700); }
+  .ent { background: #fff; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; overflow: hidden; box-shadow: var(--shadow-xs); }
+  .ent .en { font-size: 11.5px; font-weight: 800; padding: 7px 10px; background: var(--ink-50); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 6px; }
+  .ent .en .mono { font-weight: 600; font-size: 10px; color: var(--ink-400); margin-inline-start: auto; }
+  .ent ul { margin: 0; padding: 7px 10px; list-style: none; }
+  .ent li { font-size: 10.5px; color: var(--ink-600); padding: 1.5px 0; font-family: var(--font-en); display: flex; gap: 6px; }
+  .ent li b { font-weight: 600; color: var(--ink-800); font-family: var(--font-ar); }
+  .ent li .k { font-size: 8.5px; font-weight: 800; border-radius: 3px; padding: 0 3px; flex: none; }
+  .ent li .pk { background: #FFF3CF; color: #8A5A08; }
+  .ent li .fk { background: #E1EFFA; color: #2C6FA8; }
+
+  .rel-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; }
+  .rel { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--ink-600); padding: 4px 0; border-bottom: 1px dashed var(--ink-150); }
+  .rel code { font-family: var(--font-en); font-size: 10.5px; background: var(--ink-50); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; color: var(--ink-800); }
+  .rel .card-n { margin-inline-start: auto; font-family: var(--font-en); font-size: 9.5px; color: var(--brand-600); font-weight: 700; white-space: nowrap; }
+
+  .tree { background: #221F29; color: #D8D3E2; border-radius: 14px; padding: 18px 20px; font-family: var(--font-en); font-size: 11.5px; line-height: 1.85; overflow-x: auto; direction: ltr; text-align: left; }
+  .tree .c { color: #7C8A9A; }
+  .tree .d { color: #A98FC8; }
+  .tree .f { color: #8FE3C0; }
+  .tree .t { color: #FFD28A; }
+
+  .phase { display: flex; gap: 14px; }
+  .phase-n { width: 34px; height: 34px; border-radius: 10px; background: var(--brand-100); color: var(--brand-700); display: grid; place-items: center; font-weight: 800; font-size: 13px; flex: none; }
+  .phase-n.done { background: var(--brand-500); color: #fff; }
+  .phase-body { flex: 1; padding-bottom: 16px; border-bottom: 1px dashed var(--ink-150); }
+  .phase:last-child .phase-body { border-bottom: 0; padding-bottom: 0; }
+  .phase-body .pt { font-size: 13.5px; font-weight: 700; }
+  .phase-body .pd { font-size: 11.5px; color: var(--ink-500); margin-top: 2px; line-height: 1.7; }
+
+  @media (max-width: 1100px) {
+    .arch { grid-template-columns: 1fr 1fr; }
+    .erd { grid-template-columns: 1fr 1fr; }
+    .rel-list { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .arch, .erd { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topnav">
+  <div class="wrap">
+    <img src="assets/logo-mark-brand.svg" alt="Maggadit">
+    <div><div class="tn-name">Maggadit HR</div><div class="tn-sub">الهيكل التقني</div></div>
+    <nav>
+      <a href="index.html">دليل التصميم</a>
+      <a href="admin/dashboard.html">لوحة التحكم</a>
+      <a href="mobile/index.html">تطبيق الموظف</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="bp-hero">
+    <span class="badge b-brand no-dot">Laravel 12 · Filament 4 · Flutter · MySQL</span>
+    <h1>التصميم التقني وقاعدة البيانات</h1>
+    <p>هيكل قابل للتوسع: طبقات خدمة مستقلة، تحقق جغرافي على الخادم، أرصدة إجازات كحركات مالية غير قابلة للتعديل المباشر، وصلاحيات مقيدة بنطاق موقع العمل. هذا الملف يوثّق المعمارية وERD وهيكل المشروع قبل بدء التنفيذ.</p>
+  </section>
+
+  <!-- ARCHITECTURE -->
+  <section class="sec">
+    <div class="sec-head"><div><div class="sec-num">01 — ARCHITECTURE</div><div class="sec-title">معمارية النظام</div></div></div>
+    <div class="arch">
+      <div class="arch-col">
+        <div class="arch-label">العملاء</div>
+        <div class="arch-box"><div class="t">لوحة التحكم — Filament 4</div><div class="s">Livewire · RTL · Widgets · Resources</div></div>
+        <div class="arch-box"><div class="t">تطبيق الموظف — Flutter</div><div class="s">Android / iOS · GPS · Push · Secure Storage</div></div>
+        <div class="arch-box soft"><div class="t">المصادقة</div><div class="s">Sanctum Tokens · Device Binding</div></div>
+      </div>
+      <div class="arch-col">
+        <div class="arch-label">واجهة الخدمة</div>
+        <div class="arch-box brand"><div class="t">REST API v1</div><div class="s">/api/v1 · Form Requests · API Resources</div></div>
+        <div class="arch-box"><div class="t">Policies + Spatie</div><div class="s">Role & Permission + Location Scope</div></div>
+        <div class="arch-box"><div class="t">Rate Limiting</div><div class="s">Per user / per device / per IP</div></div>
+      </div>
+      <div class="arch-col">
+        <div class="arch-label">منطق الأعمال</div>
+        <div class="arch-box"><div class="t">Actions</div><div class="s">CheckInAction · ApproveLeave · AdjustBalance</div></div>
+        <div class="arch-box"><div class="t">Services</div><div class="s">Geofence · AttendanceCalculator · Holiday · Report</div></div>
+        <div class="arch-box"><div class="t">Events / Jobs</div><div class="s">Notifications · Daily absence scan · Reports</div></div>
+      </div>
+      <div class="arch-col">
+        <div class="arch-label">البيانات والبنية</div>
+        <div class="arch-box green"><div class="t">MySQL 8</div><div class="s">FK · Indexes · Soft Deletes · Transactions</div></div>
+        <div class="arch-box green"><div class="t">Redis</div><div class="s">Queue · Cache · Rate limit</div></div>
+        <div class="arch-box green"><div class="t">Storage + FCM</div><div class="s">Avatars / attachments · Push notifications</div></div>
+      </div>
+    </div>
+    <div class="note mt-16">
+      <svg class="i"><use href="assets/icons.svg#i-shield-check"></use></svg>
+      <div><b>قاعدة ذهبية:</b> كل قرار حساس (احتساب المسافة، التأخير، خصم الرصيد، اعتماد الطلب) يُنفّذ داخل Action/Service على الخادم ضمن <code>DB::transaction</code> — الواجهة تعرض فقط.</div>
+    </div>
+  </section>
+
+  <!-- ERD -->
+  <section class="sec">
+    <div class="sec-head"><div><div class="sec-num">02 — ERD</div><div class="sec-title">خريطة الكيانات والعلاقات</div>
+      <div class="sec-desc">24 جدولاً أساسياً موزعة على 5 نطاقات. <span class="badge b-warning no-dot" style="height:18px;font-size:9px">PK</span> مفتاح أساسي · <span class="badge b-info no-dot" style="height:18px;font-size:9px">FK</span> مفتاح خارجي.</div></div></div>
+
+    <div class="erd">
+      <div>
+        <div class="erd-col-title">الهوية والصلاحيات</div>
+        <div class="ent"><div class="en">users <span class="mono">auth</span></div><ul>
+          <li><span class="k pk">PK</span> id</li><li><b>employee_id</b> <span class="k fk">FK</span></li><li>email / phone</li><li>password</li><li>is_active</li><li>last_login_at</li>
+        </ul></div>
+        <div class="ent"><div class="en">roles <span class="mono">spatie</span></div><ul><li><span class="k pk">PK</span> id</li><li>name</li><li>guard_name</li></ul></div>
+        <div class="ent"><div class="en">permissions</div><ul><li><span class="k pk">PK</span> id</li><li>name</li><li>guard_name</li></ul></div>
+        <div class="ent"><div class="en">model_has_roles</div><ul><li>role_id <span class="k fk">FK</span></li><li>model_type / model_id</li></ul></div>
+        <div class="ent"><div class="en">user_location_scope</div><ul><li>user_id <span class="k fk">FK</span></li><li>work_location_id <span class="k fk">FK</span></li></ul></div>
+      </div>
+
+      <div>
+        <div class="erd-col-title g">التنظيم والموظفون</div>
+        <div class="ent"><div class="en">employees</div><ul>
+          <li><span class="k pk">PK</span> id</li><li>employee_number <b>UQ</b></li><li>full_name_ar / full_name_en</li><li>phone / email / national_id</li><li>gender / birth_date / hire_date</li>
+          <li>department_id <span class="k fk">FK</span></li><li>job_position_id <span class="k fk">FK</span></li><li>work_location_id <span class="k fk">FK</span></li><li>manager_id <span class="k fk">FK</span> self</li>
+          <li>employment_type / status</li><li>daily_hours / grace_minutes</li><li>deleted_at</li>
+        </ul></div>
+        <div class="ent"><div class="en">departments</div><ul><li><span class="k pk">PK</span> id</li><li>name_ar / name_en</li><li>parent_id <span class="k fk">FK</span></li><li>manager_id <span class="k fk">FK</span></li></ul></div>
+        <div class="ent"><div class="en">job_positions</div><ul><li><span class="k pk">PK</span> id</li><li>title_ar / title_en</li><li>department_id <span class="k fk">FK</span></li></ul></div>
+        <div class="ent"><div class="en">work_locations</div><ul><li><span class="k pk">PK</span> id</li><li>code <b>UQ</b> / name</li><li>city / address</li><li>latitude / longitude</li><li>geofence_radius_m</li><li>manager_id <span class="k fk">FK</span></li><li>is_active</li></ul></div>
+        <div class="ent"><div class="en">employee_work_locations</div><ul><li>employee_id <span class="k fk">FK</span></li><li>work_location_id <span class="k fk">FK</span></li><li>is_primary / valid_from / valid_to</li></ul></div>
+        <div class="ent"><div class="en">employee_transfers</div><ul><li>employee_id <span class="k fk">FK</span></li><li>from_location_id <span class="k fk">FK</span></li><li>to_location_id <span class="k fk">FK</span></li><li>transferred_at / reason</li></ul></div>
+      </div>
+
+      <div>
+        <div class="erd-col-title a">الحضور والانصراف</div>
+        <div class="ent"><div class="en">work_schedules</div><ul><li><span class="k pk">PK</span> id</li><li>name / type (fixed, shift, flexible)</li><li>daily_hours / work_days (json)</li><li>start_time / end_time</li><li>grace_minutes / break_minutes</li></ul></div>
+        <div class="ent"><div class="en">work_shifts</div><ul><li><span class="k pk">PK</span> id</li><li>schedule_id <span class="k fk">FK</span></li><li>name / start_time / end_time</li><li>crosses_midnight</li></ul></div>
+        <div class="ent"><div class="en">employee_shift_assignments</div><ul><li>employee_id <span class="k fk">FK</span></li><li>shift_id <span class="k fk">FK</span></li><li>effective_from / effective_to</li></ul></div>
+        <div class="ent"><div class="en">attendance_records</div><ul>
+          <li><span class="k pk">PK</span> id</li><li>employee_id <span class="k fk">FK</span></li><li>work_location_id <span class="k fk">FK</span></li><li>shift_id <span class="k fk">FK</span></li>
+          <li>work_date <b>UQ*</b></li><li>check_in_at / check_out_at</li><li>check_in_lat/lng · check_out_lat/lng</li><li>check_in_distance_m</li><li>worked_minutes / late_minutes</li><li>overtime_minutes / status</li><li>is_manual / notes</li>
+        </ul></div>
+        <div class="ent"><div class="en">attendance_events</div><ul><li>attendance_record_id <span class="k fk">FK</span></li><li>type (in/out) / occurred_at</li><li>lat / lng / accuracy_m</li><li>distance_m / device_info</li><li>ip_address / is_mock_location</li></ul></div>
+        <div class="ent"><div class="en">attendance_attempts</div><ul><li>employee_id <span class="k fk">FK</span></li><li>type / attempted_at</li><li>distance_m / radius_m</li><li>reject_reason / payload</li><li>reviewed_by <span class="k fk">FK</span></li></ul></div>
+        <div class="ent"><div class="en">attendance_adjustments</div><ul><li>attendance_record_id <span class="k fk">FK</span></li><li>adjusted_by <span class="k fk">FK</span></li><li>old_values / new_values (json)</li><li>reason / created_at</li></ul></div>
+      </div>
+
+      <div>
+        <div class="erd-col-title b">الإجازات</div>
+        <div class="ent"><div class="en">leave_types</div><ul><li><span class="k pk">PK</span> id</li><li>name_ar / name_en / code</li><li>annual_quota / unit</li><li>carry_over / max_carry</li><li>requires_approval / deducts_balance</li><li>counts_holidays / counts_weekends</li><li>requires_attachment</li></ul></div>
+        <div class="ent"><div class="en">employee_leave_balances</div><ul><li><span class="k pk">PK</span> id</li><li>employee_id <span class="k fk">FK</span></li><li>leave_type_id <span class="k fk">FK</span></li><li>year <b>UQ*</b></li><li>opening_days / used_days</li><li>available_days / carried_days</li></ul></div>
+        <div class="ent"><div class="en">leave_balance_transactions</div><ul><li><span class="k pk">PK</span> id</li><li>balance_id <span class="k fk">FK</span></li><li>leave_request_id <span class="k fk">FK</span> null</li><li>operation (add, deduct, adjust)</li><li>quantity / unit (day,hour,half_day)</li><li>quantity_in_days</li><li>balance_before / balance_after</li><li>reason / created_by <span class="k fk">FK</span></li></ul></div>
+        <div class="ent"><div class="en">leave_requests</div><ul><li><span class="k pk">PK</span> id</li><li>employee_id <span class="k fk">FK</span></li><li>leave_type_id <span class="k fk">FK</span></li><li>start_date / end_date</li><li>is_half_day / hours</li><li>total_days / reason / attachment</li><li>status / current_step</li></ul></div>
+        <div class="ent"><div class="en">leave_approvals</div><ul><li>leave_request_id <span class="k fk">FK</span></li><li>step / approver_id <span class="k fk">FK</span></li><li>decision / decided_at / note</li></ul></div>
+        <div class="ent"><div class="en">official_holidays</div><ul><li><span class="k pk">PK</span> id</li><li>name_ar / name_en</li><li>start_date / end_date</li><li>type / is_recurring</li><li>all_locations / notes</li></ul></div>
+        <div class="ent"><div class="en">holiday_work_location</div><ul><li>holiday_id <span class="k fk">FK</span></li><li>work_location_id <span class="k fk">FK</span></li></ul></div>
+      </div>
+
+      <div>
+        <div class="erd-col-title k">النظام والتقارير</div>
+        <div class="ent"><div class="en">system_settings</div><ul><li><span class="k pk">PK</span> id</li><li>group / key <b>UQ*</b></li><li>value (json)</li><li>scope_type / scope_id</li></ul></div>
+        <div class="ent"><div class="en">notifications</div><ul><li><span class="k pk">PK</span> id</li><li>user_id <span class="k fk">FK</span></li><li>type / title / body</li><li>data (json) / read_at</li></ul></div>
+        <div class="ent"><div class="en">device_tokens</div><ul><li>user_id <span class="k fk">FK</span></li><li>token <b>UQ</b> / platform</li><li>device_id / last_used_at</li></ul></div>
+        <div class="ent"><div class="en">audit_logs</div><ul><li>user_id <span class="k fk">FK</span></li><li>action / module / subject</li><li>old_values / new_values</li><li>ip / user_agent / created_at</li></ul></div>
+        <div class="ent"><div class="en">media</div><ul><li>model_type / model_id</li><li>collection / path / mime</li></ul></div>
+        <div class="ent"><div class="en">report_exports</div><ul><li>user_id <span class="k fk">FK</span></li><li>type / filters (json)</li><li>file_path / status</li></ul></div>
+      </div>
+    </div>
+
+    <div class="card mt-16"><div class="card-head"><div class="card-title">العلاقات الأساسية</div><div class="right"><span class="badge b-neutral no-dot">FK + Indexes</span></div></div>
+      <div class="card-body">
+        <div class="rel-list">
+          <div class="rel"><code>users 1—1 employees</code><span class="card-n">1:1</span></div>
+          <div class="rel"><code>employees N—1 departments</code><span class="card-n">N:1</span></div>
+          <div class="rel"><code>employees N—1 work_locations (primary)</code><span class="card-n">N:1</span></div>
+          <div class="rel"><code>employees N—N work_locations</code><span class="card-n">via pivot</span></div>
+          <div class="rel"><code>employees N—1 employees (manager)</code><span class="card-n">self</span></div>
+          <div class="rel"><code>attendance_records 1—N attendance_events</code><span class="card-n">1:N</span></div>
+          <div class="rel"><code>attendance_records N—1 employees / locations / shifts</code><span class="card-n">N:1</span></div>
+          <div class="rel"><code>leave_requests 1—N leave_approvals</code><span class="card-n">1:N</span></div>
+          <div class="rel"><code>leave_balances 1—N balance_transactions</code><span class="card-n">1:N</span></div>
+          <div class="rel"><code>leave_balances N—1 employees / leave_types</code><span class="card-n">N:1</span></div>
+          <div class="rel"><code>leave_requests N—1 employees / leave_types</code><span class="card-n">N:1</span></div>
+          <div class="rel"><code>official_holidays N—N work_locations</code><span class="card-n">pivot</span></div>
+          <div class="rel"><code>user_location_scope N—N users / locations</code><span class="card-n">pivot</span></div>
+          <div class="rel"><code>attendance_attempts N—1 employees</code><span class="card-n">N:1</span></div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="grid g3" style="gap:12px">
+          <div class="note" style="padding:10px 12px;font-size:11px"><svg class="i i-sm"><use href="assets/icons.svg#i-key"></use></svg><div><b>قيود التفرّد:</b> <span class="mono small">attendance_records(employee_id, work_date)</span> · <span class="mono small">leave_balances(employee_id, leave_type_id, year)</span></div></div>
+          <div class="note" style="padding:10px 12px;font-size:11px"><svg class="i i-sm"><use href="assets/icons.svg#i-activity"></use></svg><div><b>فهارس التقارير:</b> <span class="mono small">(work_location_id, work_date)</span> · <span class="mono small">(employee_id, work_date)</span> · <span class="mono small">(status, start_date)</span></div></div>
+          <div class="note" style="padding:10px 12px;font-size:11px"><svg class="i i-sm"><use href="assets/icons.svg#i-trash"></use></svg><div><b>Soft Deletes:</b> employees · leave_types · work_locations · official_holidays. السجلات المالية للحضور والرصيد لا تُحذف.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STRUCTURE -->
+  <section class="sec">
+    <div class="sec-head"><div><div class="sec-num">03 — STRUCTURE</div><div class="sec-title">هيكل المشروع</div></div></div>
+    <div class="split-even">
+      <div class="tree">
+<span class="d">app/</span>
+├── <span class="d">Actions/</span>              <span class="c">// عمليات ذرية</span>
+│   ├── Attendance/CheckInAction.php
+│   ├── Attendance/CheckOutAction.php
+│   ├── Leave/ApproveLeaveRequest.php
+│   └── Leave/AdjustLeaveBalance.php
+├── <span class="d">Services/</span>
+│   ├── GeofenceService.php        <span class="c">// Haversine + policy</span>
+│   ├── AttendanceCalculator.php   <span class="c">// late / overtime / night</span>
+│   ├── LeaveBalanceService.php    <span class="c">// day ⇄ hour ⇄ half</span>
+│   ├── HolidayService.php
+│   ├── ReportService.php
+│   └── NotificationService.php
+├── <span class="d">Models/</span>                  <span class="c">// 24 model + relations</span>
+├── <span class="d">Enums/</span>                   <span class="c">// AttendanceStatus, LeaveStatus…</span>
+├── <span class="d">Policies/</span>                <span class="c">// location-scoped authorization</span>
+├── <span class="d">Http/</span>
+│   ├── Controllers/Api/V1/    <span class="c">// thin controllers</span>
+│   ├── Requests/              <span class="c">// validation</span>
+│   └── Resources/             <span class="c">// API shape</span>
+├── <span class="d">Filament/</span>
+│   ├── Resources/             <span class="c">// 12 resources</span>
+│   ├── Widgets/               <span class="c">// stats, charts, map</span>
+│   └── Pages/                 <span class="c">// settings, reports</span>
+├── <span class="d">Events/</span> <span class="d">Listeners/</span> <span class="d">Jobs/</span>
+└── <span class="d">Exceptions/</span>
+      </div>
+      <div class="tree">
+<span class="d">database/</span>
+├── migrations/          <span class="c">// 24+ tables, FK & indexes</span>
+├── seeders/             <span class="c">// roles, permissions, demo</span>
+└── factories/
+<span class="d">routes/</span>
+├── api.php              <span class="c">// /api/v1 (Sanctum)</span>
+└── web.php
+<span class="d">lang/</span>
+├── ar/                  <span class="c">// العربية (افتراضي)</span>
+└── en/                  <span class="c">// English</span>
+<span class="d">tests/</span>
+├── Unit/                <span class="c">// Geofence, Calculator, Balance</span>
+└── Feature/             <span class="c">// API + Policies + Approval</span>
+
+<span class="d">mobile/ (Flutter)</span>
+├── lib/core/            <span class="c">// theme, api, storage, l10n</span>
+├── lib/features/
+│   ├── auth/  attendance/  leaves/
+│   ├── holidays/  notifications/  profile/
+└── lib/shared/widgets/  <span class="c">// design system</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- API -->
+  <section class="sec">
+    <div class="sec-head"><div><div class="sec-num">04 — API</div><div class="sec-title">واجهات تطبيق الموظف</div>
+      <div class="sec-desc">جميع المسارات محمية بـ Sanctum، ومقيدة بصلاحيات المستخدم وموقعه.</div></div></div>
+    <div class="card">
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Method</th><th>Endpoint</th><th>الوظيفة</th><th>ملاحظات</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge b-success no-dot">POST</span></td><td class="mono small">/api/v1/auth/login</td><td>دخول بالرقم الوظيفي</td><td class="small muted">rate limit + device binding</td></tr>
+            <tr><td><span class="badge b-danger no-dot">POST</span></td><td class="mono small">/api/v1/auth/logout</td><td>إنهاء الجلسة</td><td class="small muted">revoke current token</td></tr>
+            <tr><td><span class="badge b-info no-dot">GET</span></td><td class="mono small">/api/v1/me</td><td>الملف والحالة</td><td class="small muted">employee + location + shift</td></tr>
+            <tr><td><span class="badge b-info no-dot">GET</span></td><td class="mono small">/api/v1/dashboard</td><td>ملخص الشهر والحالة</td><td class="small muted">cached 60s</td></tr>
+            <tr><td><span class="badge b-success no-dot">POST</span></td><td class="mono small">/api/v1/attendance/check-in</td><td>تسجيل الحضور</td><td class="small muted">server geofence check</td></tr>
+            <tr><td><span class="badge b-success no-dot">POST</span></td><td class="mono small">/api/v1/attendance/check-out</td><td>تسجيل الانصراف</td><td class="small muted">policy = both</td></tr>
+            <tr><td><span class="badge b-info no-dot">GET</span></td><td class="mono small">/api/v1/attendance/today</td><td>حالة الدوام الحالية</td><td class="small muted">record + events</td></tr>
+            <tr><td><span class="badge b-info no-dot">GET</span></td><td class="mono small">/api/v1/attendance/history</td><td>سجل الحضور</td><td class="small muted">month filter + pagination</td></tr>
+            <tr><td><span class="badge b-info no-dot">GET</span></td><td class="mono small">/api/v1/leave-balances</td><td>الأرصدة</td><td class="small muted">days + hours + half</td></tr>
+            <tr><td><span class="badge b-success no-dot">POST</span></td><td class="mono small">/api/v1/leave-requests</td><td>تقديم طلب</td><td class="small muted">overlap + balance check</td></tr>
+            <tr><td><span class="badge b-info no-dot">GET</span></td><td class="mono small">/api/v1/leave-requests</td><td>طلباتي</td><td class="small muted">status filter</td></tr>
+            <tr><td><span class="badge b-warning no-dot">PATCH</span></td><td class="mono small">/api/v1/leave-requests/{id}/cancel</td><td>إلغاء طلب</td><td class="small muted">pending only</td></tr>
+            <tr><td><span class="badge b-info no-dot">GET</span></td><td class="mono small">/api/v1/holidays</td><td>العطلات الرسمية</td><td class="small muted">location-aware</td></tr>
+            <tr><td><span class="badge b-info no-dot">GET</span></td><td class="mono small">/api/v1/notifications</td><td>الإشعارات</td><td class="small muted">read/unread</td></tr>
+            <tr><td><span class="badge b-success no-dot">POST</span></td><td class="mono small">/api/v1/device-tokens</td><td>تسجيل جهاز Push</td><td class="small muted">FCM token</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PHASES -->
+  <section class="sec">
+    <div class="sec-head"><div><div class="sec-num">05 — ROADMAP</div><div class="sec-title">مراحل التنفيذ</div>
+      <div class="sec-desc">كل مرحلة تُسلّم مع اختباراتها قبل الانتقال للتالية.</div></div></div>
+    <div class="split-even">
+      <div class="card"><div class="card-body" style="padding:20px 22px">
+        <div class="phase"><div class="phase-n done">1</div><div class="phase-body"><div class="pt">الأساس</div><div class="pd">Laravel 12 · Filament 4 · Sanctum · Spatie · Migrations · Roles & Permissions</div></div></div>
+        <div class="phase"><div class="phase-n done">2</div><div class="phase-body"><div class="pt">الموظفون والمواقع</div><div class="pd">CRUD · الأقسام والمسميات · Geofence · الجداول والورديات · التنقلات</div></div></div>
+        <div class="phase"><div class="phase-n done">3</div><div class="phase-body"><div class="pt">الحضور</div><div class="pd">CheckIn/Out Actions · Haversine · التأخير والإضافي · المحاولات المرفوضة · التعديل اليدوي</div></div></div>
+        <div class="phase"><div class="phase-n done">4</div><div class="phase-body"><div class="pt">الإجازات</div><div class="pd">أنواع · أرصدة · حركات (أيام/ساعات/نصف) · طلبات وموافقات متعددة المستويات</div></div></div>
+        <div class="phase"><div class="phase-n done">5</div><div class="phase-body"><div class="pt">العطلات والتقارير</div><div class="pd">العطلات الرسمية · احتساب الإجازات · تقارير Excel/PDF/CSV</div></div></div>
+      </div></div>
+      <div class="card"><div class="card-body" style="padding:20px 22px">
+        <div class="phase"><div class="phase-n">6</div><div class="phase-body"><div class="pt">API وتطبيق Flutter</div><div class="pd">Auth · Attendance GPS · Leaves · Notifications · OpenAPI/Swagger</div></div></div>
+        <div class="phase"><div class="phase-n">7</div><div class="phase-body"><div class="pt">الجودة والنشر</div><div class="pd">Unit/Feature tests · Policy tests · حساب الأوقات · أمان · تحسين الأداء · Production hardening</div></div></div>
+        <div class="divider"></div>
+        <div class="small muted mb-8">تعريف «مكتمل» لكل مرحلة</div>
+        <div class="kpi-row" style="padding:7px 0"><span class="badge b-success no-dot"><svg class="i"><use href="assets/icons.svg#i-check"></use></svg></span><span class="k-label small">اختبارات ناجحة + بيانات تجريبية</span></div>
+        <div class="kpi-row" style="padding:7px 0"><span class="badge b-success no-dot"><svg class="i"><use href="assets/icons.svg#i-check"></use></svg></span><span class="k-label small">صلاحيات مطبقة على الخادم</span></div>
+        <div class="kpi-row" style="padding:7px 0"><span class="badge b-success no-dot"><svg class="i"><use href="assets/icons.svg#i-check"></use></svg></span><span class="k-label small">واجهة RTL متجاوبة</span></div>
+      </div></div>
+    </div>
+  </section>
+
+  <footer class="foot" style="border-top:1px solid var(--line);margin-top:46px;padding:24px 0 44px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <img src="assets/logo-mark-brand.svg" width="30" height="30" alt="">
+    <div class="small muted">Maggadit HR · التصميم التقني v1.0</div>
+    <div style="margin-inline-start:auto;display:flex;gap:8px">
+      <a class="btn btn-outline btn-sm" href="index.html">دليل التصميم</a>
+      <a class="btn btn-primary btn-sm" href="admin/dashboard.html">معاينة الواجهات</a>
+    </div>
+  </footer>
+
+</main>
+</body>
+</html>

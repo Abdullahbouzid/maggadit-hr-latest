@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الأدوار والصلاحيات — Maggadit HR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/app.css">
+<style>
+  .perm { width:18px; height:18px; accent-color: var(--brand-500); }
+  .matrix th, .matrix td { text-align:center; }
+  .matrix th:first-child, .matrix td:first-child { text-align:start; }
+</style>
+</head>
+<body data-page="roles">
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">الأدوار والصلاحيات</h1>
+          <p class="page-desc">6 أدوار · صلاحيات دقيقة قابلة للتخصيص حسب الموقع والفرع</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-primary"><svg class="i"><use href="../assets/icons.svg#i-plus"></use></svg> دور جديد</button>
+        </div>
+      </div>
+
+      <div class="grid g3 mb-16">
+        <div class="card" style="border-color:var(--brand-300);box-shadow:0 0 0 3px var(--brand-100)">
+          <div class="card-body">
+            <div class="between">
+              <div class="row">
+                <div class="stat-icon" style="background:var(--brand-900);color:#fff"><svg class="i"><use href="../assets/icons.svg#i-shield-check"></use></svg></div>
+                <div><div style="font-weight:700">Super Admin</div><div class="small muted">مدير النظام بالكامل</div></div>
+              </div>
+              <span class="badge b-brand">محدد</span>
+            </div>
+            <div class="between mt-16"><span class="small muted">المستخدمون</span><span style="font-weight:700">2</span></div>
+            <div class="between mt-8"><span class="small muted">النطاق</span><span class="small">كل المواقع</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <div class="between">
+              <div class="row">
+                <div class="stat-icon"><svg class="i"><use href="../assets/icons.svg#i-user-check"></use></svg></div>
+                <div><div style="font-weight:700">Admin</div><div class="small muted">مدير الموارد البشرية</div></div>
+              </div>
+              
+            </div>
+            <div class="between mt-16"><span class="small muted">المستخدمون</span><span style="font-weight:700">3</span></div>
+            <div class="between mt-8"><span class="small muted">النطاق</span><span class="small">كل المواقع</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <div class="between">
+              <div class="row">
+                <div class="stat-icon blue"><svg class="i"><use href="../assets/icons.svg#i-briefcase"></use></svg></div>
+                <div><div style="font-weight:700">HR Manager</div><div class="small muted">مسؤول شؤون الموظفين</div></div>
+              </div>
+              
+            </div>
+            <div class="between mt-16"><span class="small muted">المستخدمون</span><span style="font-weight:700">5</span></div>
+            <div class="between mt-8"><span class="small muted">النطاق</span><span class="small">كل المواقع</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <div class="between">
+              <div class="row">
+                <div class="stat-icon green"><svg class="i"><use href="../assets/icons.svg#i-building"></use></svg></div>
+                <div><div style="font-weight:700">Branch Manager</div><div class="small muted">مدير موقع العمل</div></div>
+              </div>
+              
+            </div>
+            <div class="between mt-16"><span class="small muted">المستخدمون</span><span style="font-weight:700">4</span></div>
+            <div class="between mt-8"><span class="small muted">النطاق</span><span class="small">موقعه فقط</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <div class="between">
+              <div class="row">
+                <div class="stat-icon amber"><svg class="i"><use href="../assets/icons.svg#i-users"></use></svg></div>
+                <div><div style="font-weight:700">Supervisor</div><div class="small muted">المشرف المباشر</div></div>
+              </div>
+              
+            </div>
+            <div class="between mt-16"><span class="small muted">المستخدمون</span><span style="font-weight:700">18</span></div>
+            <div class="between mt-8"><span class="small muted">النطاق</span><span class="small">فريقه فقط</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <div class="between">
+              <div class="row">
+                <div class="stat-icon red"><svg class="i"><use href="../assets/icons.svg#i-user"></use></svg></div>
+                <div><div style="font-weight:700">Employee</div><div class="small muted">الموظف</div></div>
+              </div>
+              
+            </div>
+            <div class="between mt-16"><span class="small muted">المستخدمون</span><span style="font-weight:700">216</span></div>
+            <div class="between mt-8"><span class="small muted">النطاق</span><span class="small">بياناته فقط</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">مصفوفة صلاحيات — Admin (مدير الموارد البشرية)</div>
+            <div class="card-sub">تُطبّق الصلاحيات على نطاق المواقع المسندة للمستخدم</div>
+          </div>
+          <div class="right">
+            <button class="btn btn-outline btn-sm">تحديد الكل</button>
+            <button class="btn btn-primary btn-sm"><svg class="i"><use href="../assets/icons.svg#i-check"></use></svg> حفظ</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl matrix">
+            <thead><tr>
+              <th style="min-width:190px">الوحدة</th><th>عرض</th><th>إضافة</th><th>تعديل</th><th>حذف</th><th>اعتماد</th><th>تصدير</th>
+            </tr></thead>
+            <tbody>
+              <tr><td><b>الموظفون</b></td><td><input class="perm" type="checkbox" checked></td><td><input class="perm" type="checkbox" checked></td><td><input class="perm" type="checkbox" checked></td><td><input class="perm" type="checkbox"></td><td>—</td><td><input class="perm" type="checkbox" checked></td></tr>
+              <tr><td><b>مواقع العمل</b></td><td><input class="perm" type="checkbox" checked></td><td><input class="perm" type="checkbox" checked></td><td><input class="perm" type="checkbox" checked></td><td><input class="perm" type="checkbox"></td><td>—</td><td>—</td></tr>
+              <tr><td><b>الحضور والانصراف</b></td><td><input class="perm" type="checkbox" checked></td><td><input class="perm" type="checkbox" checked></td><td><input class="perm" type="checkbox" checked></td><td><input class="perm" type="checkbox"></td><td><input class="perm" type="checkbox" checked></td><td><input class="perm" type="checkbox" checked></td></tr>
+              <tr><td><b>اعتماد الحضور اليدوي</b></td><td><input class="perm" type="checkbox" checked></td><td>—</td><td>—</td><td>—</td><td><input class="perm" type="checkbox" checked></td><td>—</td></tr>
+              <tr><td><b>طلبات الإجازات</b></td><td><input class="perm" type="checkbox" checked></td><td><input class="perm" type="checkbox" checked></td><td><input class="perm" type="checkbox" checked></td><td><input class="perm" type="checkbox"></td><td><input class="perm" type="checkbox" checked></td><td><input class="perm" type="checkbox" checked></td></tr>
+              <tr><td><b>أرصدة الإجازات</b></td><td><input class="perm" type="checkbox" checked></td><td><input class="perm" type="checkbox" checked></td><td><input class="perm" type="checkbox" checked></td><td>—</td><td>—</td><td><input class="perm" type="checkbox" checked></td></tr>
+              <tr><td><b>العطلات الرسمية</b></td><td><input class="perm" type="checkbox" checked></td><td><input class="perm" type="checkbox" checked></td><td><input class="perm" type="checkbox" checked></td><td><input class="perm" type="checkbox"></td><td>—</td><td>—</td></tr>
+              <tr><td><b>التقارير</b></td><td><input class="perm" type="checkbox" checked></td><td>—</td><td>—</td><td>—</td><td>—</td><td><input class="perm" type="checkbox" checked></td></tr>
+              <tr><td><b>إعدادات النظام</b></td><td><input class="perm" type="checkbox" checked></td><td>—</td><td><input class="perm" type="checkbox"></td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><td><b>الأدوار والصلاحيات</b></td><td><input class="perm" type="checkbox" checked></td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-body" style="border-top:1px solid var(--line)">
+          <div class="note">
+            <svg class="i"><use href="../assets/icons.svg#i-map-pin"></use></svg>
+            <div><b>نطاق المواقع:</b> يمكن تقييد أي مستخدم بمواقع محددة. مدير الفرع يرى بيانات موقعه فقط، والمشرف يرى فريقه فقط — ويُطبَّق القيد على الخادم في كل طلب.</div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+<script src="../assets/shell.js"></script>
+</body>
+</html>

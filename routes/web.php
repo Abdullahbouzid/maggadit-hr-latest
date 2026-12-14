@@ -1,0 +1,139 @@
+<?php
+
+use App\Http\Controllers\Admin\AttendanceController;
+use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DepartmentController;
+use App\Http\Controllers\Admin\EmployeeController;
+use App\Http\Controllers\Admin\HolidayController;
+use App\Http\Controllers\Admin\JobPositionController;
+use App\Http\Controllers\Admin\WorkScheduleController;
+use App\Http\Controllers\Admin\WorkShiftController;
+use App\Http\Controllers\Admin\LeaveBalanceController;
+use App\Http\Controllers\Admin\NotificationController;
+use App\Http\Controllers\Admin\LeaveRequestController;
+use App\Http\Controllers\Admin\LeaveTypeController;
+use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\TransferController;
+use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\WorkLocationController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', fn () => redirect()->route('admin.dashboard'));
+
+Route::get('/locale/{locale}', function (string $locale) {
+    abort_unless(in_array($locale, \App\Http\Middleware\SetLocale::SUPPORTED, true), 404);
+    session(['locale' => $locale]);
+
+    return redirect()->back()->withCookie(cookie()->forever('locale', $locale));
+})->name('locale.switch');
+
+Route::get('/login', [AuthController::class, 'showLogin'])->name('admin.login');
+Route::post('/login', [AuthController::class, 'login'])->name('admin.login.attempt');
+
+Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    Route::get('/', DashboardController::class)->name('dashboard');
+
+    Route::get('/employees', [EmployeeController::class, 'index'])->name('employees.index');
+    Route::get('/employees/create', [EmployeeController::class, 'create'])->name('employees.create');
+    Route::post('/employees', [EmployeeController::class, 'store'])->name('employees.store');
+    Route::get('/employees/{employee}', [EmployeeController::class, 'show'])->name('employees.show');
+    Route::get('/employees/{employee}/edit', [EmployeeController::class, 'edit'])->name('employees.edit');
+    Route::put('/employees/{employee}', [EmployeeController::class, 'update'])->name('employees.update');
+
+    Route::get('/schedules', [WorkScheduleController::class, 'index'])->name('schedules.index');
+    Route::get('/schedules/create', [WorkScheduleController::class, 'create'])->name('schedules.create');
+    Route::post('/schedules', [WorkScheduleController::class, 'store'])->name('schedules.store');
+    Route::get('/schedules/assign', [WorkScheduleController::class, 'assign'])->name('schedules.assign');
+    Route::post('/schedules/assign', [WorkScheduleController::class, 'assignStore'])->name('schedules.assign.store');
+    Route::get('/schedules/{schedule}', [WorkScheduleController::class, 'show'])->name('schedules.show');
+    Route::get('/schedules/{schedule}/edit', [WorkScheduleController::class, 'edit'])->name('schedules.edit');
+    Route::put('/schedules/{schedule}', [WorkScheduleController::class, 'update'])->name('schedules.update');
+    Route::delete('/schedules/{schedule}', [WorkScheduleController::class, 'destroy'])->name('schedules.destroy');
+
+    Route::get('/shifts/create', [WorkShiftController::class, 'create'])->name('shifts.create');
+    Route::post('/shifts', [WorkShiftController::class, 'store'])->name('shifts.store');
+    Route::get('/shifts/{shift}/edit', [WorkShiftController::class, 'edit'])->name('shifts.edit');
+    Route::put('/shifts/{shift}', [WorkShiftController::class, 'update'])->name('shifts.update');
+    Route::delete('/shifts/{shift}', [WorkShiftController::class, 'destroy'])->name('shifts.destroy');
+
+    Route::get('/departments', [DepartmentController::class, 'index'])->name('departments.index');
+    Route::get('/departments/create', [DepartmentController::class, 'create'])->name('departments.create');
+    Route::post('/departments', [DepartmentController::class, 'store'])->name('departments.store');
+    Route::get('/departments/{department}', [DepartmentController::class, 'show'])->name('departments.show');
+    Route::get('/departments/{department}/edit', [DepartmentController::class, 'edit'])->name('departments.edit');
+    Route::put('/departments/{department}', [DepartmentController::class, 'update'])->name('departments.update');
+    Route::delete('/departments/{department}', [DepartmentController::class, 'destroy'])->name('departments.destroy');
+
+    Route::get('/job-positions', [JobPositionController::class, 'index'])->name('job-positions.index');
+    Route::get('/job-positions/create', [JobPositionController::class, 'create'])->name('job-positions.create');
+    Route::post('/job-positions', [JobPositionController::class, 'store'])->name('job-positions.store');
+    Route::get('/job-positions/{position}', [JobPositionController::class, 'show'])->name('job-positions.show');
+    Route::get('/job-positions/{position}/edit', [JobPositionController::class, 'edit'])->name('job-positions.edit');
+    Route::put('/job-positions/{position}', [JobPositionController::class, 'update'])->name('job-positions.update');
+    Route::delete('/job-positions/{position}', [JobPositionController::class, 'destroy'])->name('job-positions.destroy');
+
+    Route::get('/attendance', [AttendanceController::class, 'index'])->name('attendance.index');
+    Route::get('/attendance/review', [AttendanceController::class, 'review'])->name('attendance.review');
+    Route::get('/attendance/manual', [AttendanceController::class, 'create'])->name('attendance.create');
+    Route::post('/attendance/manual', [AttendanceController::class, 'store'])->name('attendance.store');
+    Route::post('/attendance/mark-absences', [AttendanceController::class, 'markAbsences'])->name('attendance.mark-absences');
+    Route::get('/attendance/{record}', [AttendanceController::class, 'show'])->name('attendance.show');
+    Route::get('/attendance/{record}/justify', [AttendanceController::class, 'justifyForm'])->name('attendance.justify.form');
+    Route::post('/attendance/{record}/justify', [AttendanceController::class, 'justify'])->name('attendance.justify');
+
+    Route::get('/leave-requests', [LeaveRequestController::class, 'index'])->name('leave-requests.index');
+    Route::get('/leave-requests/{leave}', [LeaveRequestController::class, 'show'])->name('leave-requests.show');
+    Route::get('/leave-requests/{leave}/reject', [LeaveRequestController::class, 'rejectForm'])->name('leave-requests.reject.form');
+    Route::post('/leave-requests/{leave}/approve', [LeaveRequestController::class, 'approve'])->name('leave-requests.approve');
+    Route::post('/leave-requests/{leave}/reject', [LeaveRequestController::class, 'reject'])->name('leave-requests.reject');
+
+    Route::get('/leave-balances', [LeaveBalanceController::class, 'index'])->name('leave-balances.index');
+    Route::get('/leave-balances/charge', [LeaveBalanceController::class, 'chargeForm'])->name('leave-balances.charge.form');
+    Route::post('/leave-balances/charge', [LeaveBalanceController::class, 'charge'])->name('leave-balances.charge');
+    Route::get('/leave-balances/{employee}', [LeaveBalanceController::class, 'show'])->name('leave-balances.show');
+
+    Route::get('/leave-types', [LeaveTypeController::class, 'index'])->name('leave-types.index');
+    Route::get('/leave-types/create', [LeaveTypeController::class, 'create'])->name('leave-types.create');
+    Route::post('/leave-types', [LeaveTypeController::class, 'store'])->name('leave-types.store');
+    Route::get('/leave-types/{leaveType}', [LeaveTypeController::class, 'show'])->name('leave-types.show');
+    Route::get('/leave-types/{leaveType}/edit', [LeaveTypeController::class, 'edit'])->name('leave-types.edit');
+    Route::put('/leave-types/{leaveType}', [LeaveTypeController::class, 'update'])->name('leave-types.update');
+
+    Route::get('/holidays', [HolidayController::class, 'index'])->name('holidays.index');
+    Route::get('/holidays/create', [HolidayController::class, 'create'])->name('holidays.create');
+    Route::post('/holidays', [HolidayController::class, 'store'])->name('holidays.store');
+    Route::get('/holidays/{holiday}', [HolidayController::class, 'show'])->name('holidays.show');
+    Route::get('/holidays/{holiday}/edit', [HolidayController::class, 'edit'])->name('holidays.edit');
+    Route::put('/holidays/{holiday}', [HolidayController::class, 'update'])->name('holidays.update');
+
+    Route::get('/locations', [WorkLocationController::class, 'index'])->name('locations.index');
+    Route::get('/locations/create', [WorkLocationController::class, 'create'])->name('locations.create');
+    Route::post('/locations', [WorkLocationController::class, 'store'])->name('locations.store');
+    Route::get('/locations/{location}', [WorkLocationController::class, 'show'])->name('locations.show');
+    Route::get('/locations/{location}/edit', [WorkLocationController::class, 'edit'])->name('locations.edit');
+    Route::put('/locations/{location}', [WorkLocationController::class, 'update'])->name('locations.update');
+
+    Route::get('/transfers', [TransferController::class, 'index'])->name('transfers.index');
+    Route::get('/transfers/create', [TransferController::class, 'create'])->name('transfers.create');
+    Route::post('/transfers', [TransferController::class, 'store'])->name('transfers.store');
+    Route::get('/transfers/{transfer}', [TransferController::class, 'show'])->name('transfers.show');
+
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/export', [ReportController::class, 'export'])->name('reports.export');
+
+    Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::get('/users/create', [UserController::class, 'create'])->name('users.create');
+    Route::post('/users', [UserController::class, 'store'])->name('users.store');
+    Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show');
+    Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
+    Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
+    Route::get('/audit-log', [AuditLogController::class, 'index'])->name('audit.index');
+    Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
+});

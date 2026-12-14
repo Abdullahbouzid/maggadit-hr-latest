@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مركز التقارير — Maggadit HR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/app.css">
+<style>
+  .rep-link { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px dashed var(--ink-150); font-size:13px; color:var(--ink-700); }
+  .rep-link:last-child { border-bottom:0; }
+  .rep-link:hover { color:var(--brand-600); }
+  .rep-link .i { width:16px; height:16px; color:var(--ink-300); }
+  .rep-link .cnt { margin-inline-start:auto; font-size:11px; color:var(--ink-400); }
+</style>
+</head>
+<body data-page="reports">
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">مركز التقارير</h1>
+          <p class="page-desc">تقارير الحضور والإجازات والإحصائيات — قابلة للتصدير</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-outline"><svg class="i"><use href="../assets/icons.svg#i-file-text"></use></svg> Excel</button>
+          <button class="btn btn-outline"><svg class="i"><use href="../assets/icons.svg#i-file-text"></use></svg> PDF</button>
+          <button class="btn btn-outline"><svg class="i"><use href="../assets/icons.svg#i-download"></use></svg> CSV</button>
+        </div>
+      </div>
+
+      <div class="grid g4 mb-16">
+        <div class="card">
+          <div class="card-head" style="padding:14px 16px">
+            <div class="stat-icon green" style="width:34px;height:34px"><svg class="i i-sm"><use href="../assets/icons.svg#i-clock"></use></svg></div>
+            <div class="card-title" style="font-size:14px">تقارير الحضور</div>
+          </div>
+          <div class="card-body" style="padding:6px 16px 12px">
+            <a class="rep-link" href="#"><svg class="i"><use href="../assets/icons.svg#i-chevron-left"></use></svg> الحضور اليومي</a>
+            <a class="rep-link" href="#"><svg class="i"><use href="../assets/icons.svg#i-chevron-left"></use></svg> الحضور الشهري</a>
+            <a class="rep-link" href="#"><svg class="i"><use href="../assets/icons.svg#i-chevron-left"></use></svg> حضور موظف محدد</a>
+            <a class="rep-link" href="#"><svg class="i"><use href="../assets/icons.svg#i-chevron-left"></use></svg> حضور موقع عمل</a>
+            <a class="rep-link" href="#"><svg class="i"><use href="../assets/icons.svg#i-chevron-left"></use></svg> المتأخرون</a>
+            <a class="rep-link" href="#"><svg class="i"><use href="../assets/icons.svg#i-chevron-left"></use></svg> الغياب والانصراف المبكر</a>
+            <a class="rep-link" href="#"><svg class="i"><use href="../assets/icons.svg#i-chevron-left"></use></svg> بدون انصراف</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head" style="padding:14px 16px">
+            <div class="stat-icon blue" style="width:34px;height:34px"><svg class="i i-sm"><use href="../assets/icons.svg#i-calendar-check"></use></svg></div>
+            <div class="card-title" style="font-size:14px">تقارير الإجازات</div>
+          </div>
+          <div class="card-body" style="padding:6px 16px 12px">
+            <a class="rep-link" href="#"><svg class="i"><use href="../assets/icons.svg#i-chevron-left"></use></svg> أرصدة الموظفين</a>
+            <a class="rep-link" href="#"><svg class="i"><use href="../assets/icons.svg#i-chevron-left"></use></svg> الإجازات المستخدمة</a>
+            <a class="rep-link" href="#"><svg class="i"><use href="../assets/icons.svg#i-chevron-left"></use></svg> الإجازات المتبقية</a>
+            <a class="rep-link" href="#"><svg class="i"><use href="../assets/icons.svg#i-chevron-left"></use></svg> طلبات الإجازات</a>
+            <a class="rep-link" href="#"><svg class="i"><use href="../assets/icons.svg#i-chevron-left"></use></svg> الإجازات حسب النوع</a>
+            <a class="rep-link" href="#"><svg class="i"><use href="../assets/icons.svg#i-chevron-left"></use></svg> سجل شحن الأرصدة</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head" style="padding:14px 16px">
+            <div class="stat-icon amber" style="width:34px;height:34px"><svg class="i i-sm"><use href="../assets/icons.svg#i-pie"></use></svg></div>
+            <div class="card-title" style="font-size:14px">التقارير الإجمالية</div>
+          </div>
+          <div class="card-body" style="padding:6px 16px 12px">
+            <a class="rep-link" href="#"><svg class="i"><use href="../assets/icons.svg#i-chevron-left"></use></svg> ملخص اليوم</a>
+            <a class="rep-link" href="#"><svg class="i"><use href="../assets/icons.svg#i-chevron-left"></use></svg> إحصائيات كل موقع</a>
+            <a class="rep-link" href="#"><svg class="i"><use href="../assets/icons.svg#i-chevron-left"></use></svg> إجمالي ساعات العمل</a>
+            <a class="rep-link" href="#"><svg class="i"><use href="../assets/icons.svg#i-chevron-left"></use></svg> إجمالي التأخير</a>
+            <a class="rep-link" href="#"><svg class="i"><use href="../assets/icons.svg#i-chevron-left"></use></svg> العمل الإضافي</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head" style="padding:14px 16px">
+            <div class="stat-icon" style="width:34px;height:34px"><svg class="i i-sm"><use href="../assets/icons.svg#i-sliders"></use></svg></div>
+            <div class="card-title" style="font-size:14px">تقارير مخصصة</div>
+          </div>
+          <div class="card-body" style="padding:6px 16px 12px">
+            <a class="rep-link" href="#"><svg class="i"><use href="../assets/icons.svg#i-chevron-left"></use></svg> منشئ التقارير</a>
+            <a class="rep-link" href="#"><svg class="i"><use href="../assets/icons.svg#i-chevron-left"></use></svg> التقارير المجدولة</a>
+            <a class="rep-link" href="#"><svg class="i"><use href="../assets/icons.svg#i-chevron-left"></use></svg> التقارير المحفوظة <span class="cnt">6</span></a>
+          </div>
+          <div class="card-body" style="padding:0 16px 14px">
+            <div class="note" style="padding:10px 12px;font-size:11px"><svg class="i i-sm"><use href="../assets/icons.svg#i-mail"></use></svg><div>أرسل التقرير تلقائياً إلى بريدك أسبوعياً.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">تقرير الحضور الشهري — ديسمبر 2026</div>
+            <div class="card-sub">جميع المواقع · 248 موظف</div>
+          </div>
+          <div class="right">
+            <div class="row" style="gap:6px">
+              <button class="btn btn-outline btn-sm"><svg class="i"><use href="../assets/icons.svg#i-filter"></use></svg> فلاتر</button>
+              <button class="btn btn-primary btn-sm"><svg class="i"><use href="../assets/icons.svg#i-download"></use></svg> تصدير</button>
+            </div>
+          </div>
+        </div>
+        <div class="card-body" style="border-bottom:1px solid var(--line);padding:14px 20px">
+          <div class="row wrap" style="gap:10px">
+            <select class="select" style="width:160px"><option>ديسمبر 2026</option><option>نوفمبر 2026</option></select>
+            <select class="select" style="width:170px"><option>كل المواقع</option><option>المقر الرئيسي</option></select>
+            <select class="select" style="width:160px"><option>كل الأقسام</option><option>الإنتاج</option></select>
+            <select class="select" style="width:160px"><option>كل الحالات</option><option>حاضر</option><option>متأخر</option></select>
+            <span class="small muted" style="margin-inline-start:auto">آخر تحديث: اليوم 08:00</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="grid g4 mb-16">
+            <div style="background:var(--ink-50);border-radius:12px;padding:14px"><div class="small muted">إجمالي أيام الحضور</div><div style="font-size:22px;font-weight:800">4,812</div></div>
+            <div style="background:var(--ink-50);border-radius:12px;padding:14px"><div class="small muted">إجمالي ساعات العمل</div><div style="font-size:22px;font-weight:800">38,420</div></div>
+            <div style="background:var(--ink-50);border-radius:12px;padding:14px"><div class="small muted">إجمالي التأخير</div><div style="font-size:22px;font-weight:800">142<small class="muted">س</small></div></div>
+            <div style="background:var(--ink-50);border-radius:12px;padding:14px"><div class="small muted">متوسط الحضور</div><div style="font-size:22px;font-weight:800;color:var(--success-600)">93.4%</div></div>
+          </div>
+
+          <svg viewBox="0 0 900 260" width="100%" height="260" role="img" aria-label="مخطط الحضور الشهري">
+            <g stroke="#EFEDF3"><line x1="30" y1="210" x2="880" y2="210"/><line x1="30" y1="165" x2="880" y2="165"/><line x1="30" y1="120" x2="880" y2="120"/><line x1="30" y1="75" x2="880" y2="75"/><line x1="30" y1="30" x2="880" y2="30"/></g>
+            <defs>
+              <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#8A6BAE" stop-opacity=".28"/>
+                <stop offset="1" stop-color="#8A6BAE" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M40 120 L150 96 L260 108 L370 70 L480 84 L590 62 L700 88 L810 55 L870 66 L870 210 L40 210 Z" fill="url(#area)"/>
+            <path d="M40 120 L150 96 L260 108 L370 70 L480 84 L590 62 L700 88 L810 55 L870 66" fill="none" stroke="#8A6BAE" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+            <g fill="#8A6BAE"><circle cx="40" cy="120" r="4"/><circle cx="150" cy="96" r="4"/><circle cx="260" cy="108" r="4"/><circle cx="370" cy="70" r="4"/><circle cx="480" cy="84" r="4"/><circle cx="590" cy="62" r="4"/><circle cx="700" cy="88" r="4"/><circle cx="810" cy="55" r="4"/><circle cx="870" cy="66" r="4"/></g>
+            <g font-family="Tajawal" font-size="10.5" fill="#8C8896" text-anchor="middle">
+              <text x="40" y="230">1</text><text x="150" y="230">4</text><text x="260" y="230">7</text><text x="370" y="230">10</text><text x="480" y="230">13</text><text x="590" y="230">16</text><text x="700" y="230">19</text><text x="810" y="230">22</text><text x="870" y="230">25</text>
+            </g>
+            <g font-family="Inter" font-size="9.5" fill="#ADA9B6" text-anchor="end"><text x="880" y="214">0</text><text x="880" y="169">25</text><text x="880" y="124">50</text><text x="880" y="79">75</text><text x="880" y="34">100</text></g>
+          </svg>
+
+          <div class="divider"></div>
+
+          <div class="table-wrap">
+            <table class="tbl">
+              <thead><tr><th>الموقع</th><th>الموظفون</th><th>أيام الحضور</th><th>ساعات العمل</th><th>التأخير</th><th>الغياب</th><th>نسبة الالتزام</th></tr></thead>
+              <tbody>
+                <tr><td><b>المقر الرئيسي</b></td><td class="num">96</td><td class="num">1,884</td><td class="num">14,920</td><td class="num">48س</td><td class="num">32</td><td><div class="row" style="gap:8px"><div class="bar thin green" style="width:80px"><span style="width:95%"></span></div><span class="small">95%</span></div></td></tr>
+                <tr><td><b>فرع طرابلس</b></td><td class="num">78</td><td class="num">1,540</td><td class="num">12,180</td><td class="num">52س</td><td class="num">41</td><td><div class="row" style="gap:8px"><div class="bar thin green" style="width:80px"><span style="width:92%"></span></div><span class="small">92%</span></div></td></tr>
+                <tr><td><b>مخزن مصراتة</b></td><td class="num">42</td><td class="num">812</td><td class="num">6,640</td><td class="num">26س</td><td class="num">18</td><td><div class="row" style="gap:8px"><div class="bar thin amber" style="width:80px"><span style="width:88%"></span></div><span class="small">88%</span></div></td></tr>
+                <tr><td><b>مخزن بنغازي</b></td><td class="num">32</td><td class="num">576</td><td class="num">4,680</td><td class="num">16س</td><td class="num">14</td><td><div class="row" style="gap:8px"><div class="bar thin amber" style="width:80px"><span style="width:86%"></span></div><span class="small">86%</span></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+<script src="../assets/shell.js"></script>
+</body>
+</html>

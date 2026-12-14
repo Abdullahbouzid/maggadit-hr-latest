@@ -1,0 +1,75 @@
+@extends('admin.layout')
+
+@section('title', __('مراجعة المحاولات'))
+@section('crumb', __('مراجعة المحاولات'))
+@section('page', 'attendance-review')
+
+@section('content')
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">{{ __('مراجعة محاولات التسجيل المرفوضة') }}</h1>
+      <p class="page-desc">{{ __('محاولات خارج النطاق الجغرافي أو بموقع وهمي — تُسجَّل تلقائياً على الخادم.') }}</p>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn-outline" href="{{ route('admin.attendance.index') }}">{{ __('سجلات الحضور') }}</a>
+    </div>
+  </div>
+
+  <div class="card mb-16">
+    <div class="card-body" style="padding:14px 20px">
+      <form method="GET" class="row wrap" style="gap:10px;align-items:flex-end">
+        <div class="field" style="width:240px">
+          <label>{{ __('سبب الرفض') }}</label>
+          <select class="select" name="reason">
+            <option value="">{{ __('كل الأسباب') }}</option>
+            @foreach ($reasons as $reason)
+              <option value="{{ $reason }}" @selected(request('reason') === $reason)>{{ $reason }}</option>
+            @endforeach
+          </select>
+        </div>
+        <button class="btn btn-primary" type="submit">{{ __('تصفية') }}</button>
+        <a class="btn btn-ghost" href="{{ route('admin.attendance.review') }}">{{ __('مسح') }}</a>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table class="tbl">
+        <thead>
+          <tr><th>{{ __('الموظف') }}</th><th>{{ __('العملية') }}</th><th>{{ __('السبب') }}</th><th>{{ __('المسافة') }}</th><th>{{ __('الموقع المرسل') }}</th><th>{{ __('الجهاز') }}</th><th>{{ __('الوقت') }}</th></tr>
+        </thead>
+        <tbody>
+          @forelse ($events as $event)
+            <tr>
+              <td>
+                <div class="person">
+                  <span class="avatar red">{{ mb_substr($event->employee?->full_name_ar ?? __('م'), 0, 1) }}</span>
+                  <div>
+                    <div class="p-name">{{ $event->employee?->full_name_ar }}</div>
+                    <div class="p-meta mono">{{ $event->employee?->employee_number }}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="small">{{ $event->type === 'check_in' ? __('حضور') : __('انصراف') }}</td>
+              <td><span class="badge b-danger">{{ $event->rejection_reason }}</span></td>
+              <td class="num">{{ $event->distance_m !== null ? $event->distance_m.__(' م') : '—' }}</td>
+              <td class="small mono">
+                @if ($event->latitude && $event->longitude)
+                  {{ number_format((float) $event->latitude, 5) }}, {{ number_format((float) $event->longitude, 5) }}
+                @else
+                  —
+                @endif
+              </td>
+              <td class="small">{{ $event->device ?? '—' }}</td>
+              <td class="num small">{{ $event->event_at?->format('Y-m-d H:i') }}</td>
+            </tr>
+          @empty
+            <tr><td colspan="7" class="muted" style="text-align:center;padding:30px">{{ __('لا توجد محاولات مرفوضة.') }}</td></tr>
+          @endforelse
+        </tbody>
+      </table>
+    </div>
+    @include('admin.partials.pagination', ['paginator' => $events])
+  </div>
+@endsection

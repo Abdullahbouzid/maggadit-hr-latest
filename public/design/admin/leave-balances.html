@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أرصدة الإجازات — Maggadit HR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/app.css">
+<style>
+  .seg { display:flex; gap:4px; background:var(--ink-50); border:1px solid var(--line); border-radius:10px; padding:3px; }
+  .seg > button { flex:1; height:34px; border:0; background:transparent; border-radius:8px; font-family:inherit; font-size:12.5px; font-weight:600; color:var(--ink-500); cursor:pointer; }
+  .seg > button.on { background:#fff; color:var(--brand-600); box-shadow:var(--shadow-sm); }
+</style>
+</head>
+<body data-page="leave-balances">
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">أرصدة الإجازات</h1>
+          <p class="page-desc">السنة الإدارية 2026 · جميع الموظفين</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-outline"><svg class="i"><use href="../assets/icons.svg#i-download"></use></svg> تصدير الأرصدة</button>
+          <button class="btn btn-outline"><svg class="i"><use href="../assets/icons.svg#i-refresh"></use></svg> ترحيل الأرصدة</button>
+        </div>
+      </div>
+
+      <div class="grid g4 mb-16">
+        <div class="stat"><div class="stat-top"><div class="stat-icon"><svg class="i"><use href="../assets/icons.svg#i-wallet"></use></svg></div><div><div class="stat-label">إجمالي الأرصدة المتاحة</div><div class="stat-value">1,240<small>يوم</small></div></div></div></div>
+        <div class="stat"><div class="stat-top"><div class="stat-icon blue"><svg class="i"><use href="../assets/icons.svg#i-calendar-check"></use></svg></div><div><div class="stat-label">مستخدم هذا العام</div><div class="stat-value">386<small>يوم</small></div></div></div></div>
+        <div class="stat"><div class="stat-top"><div class="stat-icon amber"><svg class="i"><use href="../assets/icons.svg#i-activity"></use></svg></div><div><div class="stat-label">حركات هذا الشهر</div><div class="stat-value">42</div></div></div></div>
+        <div class="stat"><div class="stat-top"><div class="stat-icon red"><svg class="i"><use href="../assets/icons.svg#i-alert"></use></svg></div><div><div class="stat-label">رصيد منخفض (≤ 3)</div><div class="stat-value">8<small>موظف</small></div></div></div></div>
+      </div>
+
+      <div class="split" style="grid-template-columns:minmax(0,1fr) 400px">
+
+        <div class="stack">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">أرصدة الموظفين</div>
+                <div class="card-sub">الرصيد المتاح لكل نوع إجازة</div>
+              </div>
+              <div class="right">
+                <div class="input-group" style="width:200px"><svg class="i"><use href="../assets/icons.svg#i-search"></use></svg><input class="input" placeholder="بحث…" style="height:36px"></div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="tbl">
+                <thead><tr><th>الموظف</th><th style="min-width:180px">إجازة سنوية</th><th>مرضية</th><th>طارئة</th><th>بدون راتب</th><th></th></tr></thead>
+                <tbody>
+                  <tr style="background:var(--brand-50)">
+                    <td><div class="person"><div class="avatar amber">أ</div><div><div class="p-name">أحمد سالم الورفلي</div><div class="p-meta">EMP-1091 · الإنتاج</div></div></div></td>
+                    <td><div class="between" style="font-size:11.5px"><span>9 / 21</span><span class="muted">43%</span></div><div class="bar thin mt-8"><span style="width:43%"></span></div></td>
+                    <td class="num">28 / 30</td><td class="num">4 / 5</td><td class="num">—</td>
+                    <td><button class="btn btn-outline btn-sm" style="white-space:nowrap"><svg class="i"><use href="../assets/icons.svg#i-plus"></use></svg> شحن</button></td>
+                  </tr>
+                  <tr>
+                    <td><div class="person"><div class="avatar green">ن</div><div><div class="p-name">نورا الفيتوري</div><div class="p-meta">EMP-1088 · المالية</div></div></div></td>
+                    <td><div class="between" style="font-size:11.5px"><span>14 / 21</span><span class="muted">67%</span></div><div class="bar thin mt-8"><span style="width:67%"></span></div></td>
+                    <td class="num">30 / 30</td><td class="num">5 / 5</td><td class="num">—</td>
+                    <td><button class="btn btn-outline btn-sm"><svg class="i"><use href="../assets/icons.svg#i-plus"></use></svg> شحن</button></td>
+                  </tr>
+                  <tr>
+                    <td><div class="person"><div class="avatar blue">س</div><div><div class="p-name">سامي عبد الرحيم</div><div class="p-meta">EMP-1102 · المبيعات</div></div></div></td>
+                    <td><div class="between" style="font-size:11.5px"><span>2 / 21</span><span class="muted" style="color:var(--danger-600)">10%</span></div><div class="bar thin red mt-8"><span style="width:10%"></span></div></td>
+                    <td class="num">26 / 30</td><td class="num">3 / 5</td><td class="num">2</td>
+                    <td><button class="btn btn-outline btn-sm"><svg class="i"><use href="../assets/icons.svg#i-plus"></use></svg> شحن</button></td>
+                  </tr>
+                  <tr>
+                    <td><div class="person"><div class="avatar">ف</div><div><div class="p-name">فاطمة الشريف</div><div class="p-meta">EMP-1043 · الموارد البشرية</div></div></div></td>
+                    <td><div class="between" style="font-size:11.5px"><span>17 / 21</span><span class="muted">81%</span></div><div class="bar thin mt-8"><span style="width:81%"></span></div></td>
+                    <td class="num">30 / 30</td><td class="num">5 / 5</td><td class="num">—</td>
+                    <td><button class="btn btn-outline btn-sm"><svg class="i"><use href="../assets/icons.svg#i-plus"></use></svg> شحن</button></td>
+                  </tr>
+                  <tr>
+                    <td><div class="person"><div class="avatar red">ه</div><div><div class="p-name">هشام بن عامر</div><div class="p-meta">EMP-1156 · الإنتاج</div></div></div></td>
+                    <td><div class="between" style="font-size:11.5px"><span>5 / 21</span><span class="muted">24%</span></div><div class="bar thin amber mt-8"><span style="width:24%"></span></div></td>
+                    <td class="num">12 / 30</td><td class="num">1 / 5</td><td class="num">7</td>
+                    <td><button class="btn btn-outline btn-sm"><svg class="i"><use href="../assets/icons.svg#i-plus"></use></svg> شحن</button></td>
+                  </tr>
+                  <tr>
+                    <td><div class="person"><div class="avatar green">م</div><div><div class="p-name">مريم عبد الله</div><div class="p-meta">EMP-1067 · الجودة</div></div></div></td>
+                    <td><div class="between" style="font-size:11.5px"><span>12 / 21</span><span class="muted">57%</span></div><div class="bar thin mt-8"><span style="width:57%"></span></div></td>
+                    <td class="num">28 / 30</td><td class="num">4 / 5</td><td class="num">—</td>
+                    <td><button class="btn btn-outline btn-sm"><svg class="i"><use href="../assets/icons.svg#i-plus"></use></svg> شحن</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="between" style="padding:12px 20px;border-top:1px solid var(--line)">
+              <span class="small muted">عرض 1 – 6 من 248</span>
+              <div class="row" style="gap:4px">
+                <button class="btn btn-outline btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-chevron-right"></use></svg></button>
+                <button class="btn btn-primary btn-icon">1</button>
+                <button class="btn btn-ghost btn-icon">2</button>
+                <button class="btn btn-ghost btn-icon">3</button>
+                <button class="btn btn-outline btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-chevron-left"></use></svg></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">سجل حركات الرصيد</div>
+                <div class="card-sub">لا يمكن تعديل أي رصيد دون إنشاء حركة مسجلة</div>
+              </div>
+              <div class="right"><button class="btn btn-ghost btn-sm">عرض الكل</button></div>
+            </div>
+            <div class="table-wrap">
+              <table class="tbl">
+                <thead><tr><th>التاريخ</th><th>الموظف</th><th>النوع</th><th>العملية</th><th>الكمية</th><th>الرصيد قبل → بعد</th><th>بواسطة</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="num small">13/12</td>
+                    <td class="small">أحمد الورفلي</td>
+                    <td><span class="badge b-brand no-dot">سنوية</span></td>
+                    <td><span class="badge b-success">إضافة</span></td>
+                    <td class="num"><b>5 أيام</b></td>
+                    <td class="num small">9 → 14</td>
+                    <td class="small">سارة المهدي</td>
+                  </tr>
+                  <tr>
+                    <td class="num small">12/12</td>
+                    <td class="small">مريم عبد الله</td>
+                    <td><span class="badge b-info no-dot">مرضية</span></td>
+                    <td><span class="badge b-danger">خصم</span></td>
+                    <td class="num"><b>8 ساعات</b></td>
+                    <td class="num small">29 → 28</td>
+                    <td class="small">النظام (اعتماد طلب)</td>
+                  </tr>
+                  <tr>
+                    <td class="num small">10/12</td>
+                    <td class="small">سامي عبد الرحيم</td>
+                    <td><span class="badge b-brand no-dot">سنوية</span></td>
+                    <td><span class="badge b-warning">تصحيح</span></td>
+                    <td class="num"><b>+2 أيام</b></td>
+                    <td class="num small">0 → 2</td>
+                    <td class="small">سارة المهدي</td>
+                  </tr>
+                  <tr>
+                    <td class="num small">08/12</td>
+                    <td class="small">هشام بن عامر</td>
+                    <td><span class="badge b-neutral no-dot">طارئة</span></td>
+                    <td><span class="badge b-success">إضافة</span></td>
+                    <td class="num"><b>نصف يوم</b></td>
+                    <td class="num small">0.5 → 1</td>
+                    <td class="small">خالد منصور</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charge form -->
+        <div class="card" style="position:sticky;top:88px">
+          <div class="card-head">
+            <div class="stat-icon" style="width:38px;height:38px"><svg class="i i-sm"><use href="../assets/icons.svg#i-wallet"></use></svg></div>
+            <div>
+              <div class="card-title">شحن / خصم رصيد</div>
+              <div class="card-sub">كل عملية تُسجل في سجل الحركات</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="field mb-16">
+              <label>الموظف</label>
+              <select class="select">
+                <option>أحمد سالم الورفلي — EMP-1091</option>
+                <option>نورا الفيتوري — EMP-1088</option>
+                <option>سامي عبد الرحيم — EMP-1102</option>
+              </select>
+            </div>
+            <div class="field mb-16">
+              <label>نوع الإجازة</label>
+              <select class="select"><option>إجازة سنوية</option><option>إجازة مرضية</option><option>إجازة طارئة</option><option>بدون راتب</option></select>
+            </div>
+
+            <div class="field mb-16">
+              <label>نوع العملية</label>
+              <div class="seg">
+                <button class="on">إضافة</button>
+                <button>خصم</button>
+                <button>تصحيح</button>
+              </div>
+            </div>
+
+            <div class="field mb-16">
+              <label>وحدة الرصيد</label>
+              <div class="seg">
+                <button class="on">أيام</button>
+                <button>ساعات</button>
+                <button>نصف يوم</button>
+              </div>
+              <div class="hint">التحويل: 8 ساعات = يوم واحد · نصف يوم = 4 ساعات (حسب دوام الموظف)</div>
+            </div>
+
+            <div class="field mb-16">
+              <label>الكمية</label>
+              <div class="input-group">
+                <input class="input mono" value="5" style="font-weight:700;font-size:16px">
+                <span class="small muted" style="position:absolute;inset-inline-end:14px">يوم</span>
+              </div>
+            </div>
+
+            <div class="field mb-16">
+              <label>سبب العملية</label>
+              <textarea class="input" placeholder="مثال: رصيد إضافي بموجب قرار إداري رقم 24/2026">رصيد إضافي بموجب قرار إداري رقم 24/2026</textarea>
+            </div>
+
+            <div style="background:var(--brand-50);border:1px solid var(--brand-200);border-radius:12px;padding:14px">
+              <div class="between">
+                <div><div class="small muted">الرصيد السابق</div><div style="font-weight:700;font-size:17px">9 أيام</div></div>
+                <svg class="i flip" style="color:var(--brand-400)"><use href="../assets/icons.svg#i-arrow-left"></use></svg>
+                <div style="text-align:end"><div class="small muted">الرصيد الجديد</div><div style="font-weight:800;font-size:17px;color:var(--brand-600)">14 يوم</div></div>
+              </div>
+            </div>
+
+            <button class="btn btn-primary btn-block mt-16"><svg class="i"><use href="../assets/icons.svg#i-check"></use></svg> تأكيد العملية</button>
+            <div class="small muted" style="text-align:center;margin-top:10px;font-size:11px">سيتم إشعار الموظف تلقائياً بعد تنفيذ العملية.</div>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+<script src="../assets/shell.js"></script>
+</body>
+</html>

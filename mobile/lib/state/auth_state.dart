@@ -1,0 +1,91 @@
+import 'package:flutter/foundation.dart';
+
+import '../core/api/api_exception.dart';
+import '../core/storage/session_store.dart';
+import '../models/hr_models.dart';
+import '../repositories/hr_repository.dart';
+
+enum AuthStatus { booting, signedOut, signedIn }
+
+class AuthState extends ChangeNotifier {
+  AuthState(this._repo, this._store);
+
+  final HrRepository _repo;
+  final SessionStore _store;
+
+  AuthStatus _status = AuthStatus.booting;
+  Employee? _employee;
+  String? _error;
+
+  AuthStatus get status => _status;
+  Employee? get employee => _employee;
+  String? get error => _error;
+  bool get isSignedIn => _status == AuthStatus.signedIn;
+
+  /// Build-time demo shortcut: `--dart-define=PREVIEW_EMPLOYEE=... --dart-define=PREVIEW_PASSWORD=...`
+  /// keeps the preview build signed in; release builds leave both empty.
+  static const _previewEmployee = String.fromEnvironment('PREVIEW_EMPLOYEE');
+  static const _previewPassword = String.fromEnvironment('PREVIEW_PASSWORD');
+
+  Future<void> bootstrap() async {
+    final token = await _store.readToken();
+    final cached = await _store.readEmployee();
+
+    if (token == null && _previewEmployee.isNotEmpty) {
+      await login(_previewEmployee, _previewPassword);
+      return;
+    }
+
+    if (token == null || cached == null) {
+      _status = AuthStatus.signedOut;
+      notifyListeners();
+      return;
+    }
+
+    _repo.client.token = token;
+    _employee = Employee.fromJson(cached);
+    _status = AuthStatus.signedIn;
+    notifyListeners();
+
+    try {
+      final fresh = await _repo.me();
+      _employee = fresh;
+      await _store.saveEmployee(fresh.toJson());
+      notifyListeners();
+    } on ApiException catch (e) {
+      if (e.isUnauthorized) {
+        await logout();
+      }
+    }
+  }
+
+  Future<bool> login(String employeeNumber, String password) async {
+    _error = null;
+    try {
+      final result = await _repo.login(employeeNumber: employeeNumber.trim(), password: password);
+      _repo.client.token = result.token;
+      _employee = result.employee;
+      await _store.save(result.token, result.employee.toJson());
+      _status = AuthStatus.signedIn;
+      notifyListeners();
+      return true;
+    } on ApiException catch (e) {
+      _error = e.message;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<void> logout() async {
+    try {
+      await _repo.logout();
+    } catch (_) {
+      // Token may already be revoked; local sign-out must still succeed.
+    }
+    _repo.client.token = null;
+    _employee = null;
+    _status = AuthStatus.signedOut;
+    await _store.clear();
+    notifyListeners();
+  }
+}

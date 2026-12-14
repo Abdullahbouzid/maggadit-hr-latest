@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>طلبات الإجازات — Maggadit HR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<body data-page="leave-requests">
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">طلبات الإجازات</h1>
+          <p class="page-desc">مراجعة واعتماد الطلبات وفق مسار الموافقات</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-outline"><svg class="i"><use href="../assets/icons.svg#i-download"></use></svg> تصدير</button>
+          <button class="btn btn-primary"><svg class="i"><use href="../assets/icons.svg#i-plus"></use></svg> طلب إجازة نيابة عن موظف</button>
+        </div>
+      </div>
+
+      <div class="split" style="grid-template-columns:minmax(0,1fr) 380px">
+
+        <div class="card">
+          <div class="card-head" style="padding-bottom:0;border-bottom:0;flex-wrap:wrap">
+            <div class="tabs" style="border:0">
+              <div class="tab active">قيد الانتظار <span class="count">5</span></div>
+              <div class="tab">معتمد <span class="count">132</span></div>
+              <div class="tab">مرفوض <span class="count">9</span></div>
+              <div class="tab">ملغي</div>
+            </div>
+            <div class="right">
+              <div class="input-group" style="width:230px"><svg class="i"><use href="../assets/icons.svg#i-search"></use></svg><input class="input" placeholder="بحث…" style="height:38px"></div>
+            </div>
+          </div>
+          <div class="table-wrap" style="border-top:1px solid var(--line)">
+            <table class="tbl">
+              <thead><tr>
+                <th>الموظف</th><th>نوع الإجازة</th><th>الفترة</th><th>المدة</th><th>أثر الرصيد</th><th>الحالة</th><th></th>
+              </tr></thead>
+              <tbody>
+                <tr style="background:var(--brand-50)">
+                  <td><div class="person"><div class="avatar amber">أ</div><div><div class="p-name">أحمد سالم الورفلي</div><div class="p-meta">EMP-1091 · الإنتاج</div></div></div></td>
+                  <td><span class="badge b-brand no-dot">إجازة سنوية</span></td>
+                  <td class="num small">18 – 22 ديسمبر</td>
+                  <td><b>5 أيام</b></td>
+                  <td class="small">14 → 9</td>
+                  <td><span class="badge b-warning">بانتظار المدير</span></td>
+                  <td><button class="btn btn-ghost btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-chevron-left"></use></svg></button></td>
+                </tr>
+                <tr>
+                  <td><div class="person"><div class="avatar blue">م</div><div><div class="p-name">مريم عبد الله</div><div class="p-meta">EMP-1067 · الجودة</div></div></div></td>
+                  <td><span class="badge b-info no-dot">إجازة مرضية</span></td>
+                  <td class="num small">15 – 16 ديسمبر</td>
+                  <td><b>يومان</b></td>
+                  <td class="small">30 → 28</td>
+                  <td><span class="badge b-warning">بانتظار HR</span></td>
+                  <td><button class="btn btn-ghost btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-chevron-left"></use></svg></button></td>
+                </tr>
+                <tr>
+                  <td><div class="person"><div class="avatar">خ</div><div><div class="p-name">خالد منصور</div><div class="p-meta">EMP-1075 · المبيعات</div></div></div></td>
+                  <td><span class="badge b-neutral no-dot">نصف يوم</span></td>
+                  <td class="num small">اليوم · 12:00 – 16:00</td>
+                  <td><b>4 ساعات</b></td>
+                  <td class="small">9 أيام → 8.5</td>
+                  <td><span class="badge b-warning">بانتظار المدير</span></td>
+                  <td><button class="btn btn-ghost btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-chevron-left"></use></svg></button></td>
+                </tr>
+                <tr>
+                  <td><div class="person"><div class="avatar green">ن</div><div><div class="p-name">نورا الفيتوري</div><div class="p-meta">EMP-1088 · المالية</div></div></div></td>
+                  <td><span class="badge b-warning no-dot">إجازة طارئة</span></td>
+                  <td class="num small">14 ديسمبر</td>
+                  <td><b>يوم</b></td>
+                  <td class="small">5 → 4</td>
+                  <td><span class="badge b-warning">بانتظار HR</span></td>
+                  <td><button class="btn btn-ghost btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-chevron-left"></use></svg></button></td>
+                </tr>
+                <tr>
+                  <td><div class="person"><div class="avatar red">ه</div><div><div class="p-name">هشام بن عامر</div><div class="p-meta">EMP-1156 · الإنتاج</div></div></div></td>
+                  <td><span class="badge b-neutral no-dot">بدون راتب</span></td>
+                  <td class="num small">20 – 27 ديسمبر</td>
+                  <td><b>7 أيام</b></td>
+                  <td class="small muted">لا يخصم</td>
+                  <td><span class="badge b-warning">بانتظار المدير</span></td>
+                  <td><button class="btn btn-ghost btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-chevron-left"></use></svg></button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="between" style="padding:14px 20px;border-top:1px solid var(--line)">
+            <span class="small muted">5 طلبات بانتظار إجراء</span>
+            <div class="row" style="gap:8px">
+              <button class="btn btn-outline btn-sm">رفض المحدد</button>
+              <button class="btn btn-primary btn-sm"><svg class="i"><use href="../assets/icons.svg#i-check"></use></svg> اعتماد المحدد</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">طلب أحمد سالم الورفلي</div>
+                <div class="card-sub">إجازة سنوية · 5 أيام</div>
+              </div>
+              <div class="right"><span class="badge b-warning">قيد الانتظار</span></div>
+            </div>
+            <div class="card-body">
+              <div class="grid g2" style="gap:10px">
+                <div style="background:var(--ink-50);border-radius:10px;padding:10px 12px"><div class="small muted">من</div><div style="font-weight:700" class="mono">18/12/2026</div></div>
+                <div style="background:var(--ink-50);border-radius:10px;padding:10px 12px"><div class="small muted">إلى</div><div style="font-weight:700" class="mono">22/12/2026</div></div>
+                <div style="background:var(--ink-50);border-radius:10px;padding:10px 12px"><div class="small muted">الرصيد الحالي</div><div style="font-weight:700">14 يوم</div></div>
+                <div style="background:var(--ink-50);border-radius:10px;padding:10px 12px"><div class="small muted">بعد الاعتماد</div><div style="font-weight:700;color:var(--brand-600)">9 أيام</div></div>
+              </div>
+
+              <div class="divider"></div>
+
+              <div class="small muted mb-8">مسار الموافقة</div>
+              <div class="timeline">
+                <div class="tl-item">
+                  <span class="tl-dot green"></span>
+                  <div class="tl-title">قدّم الطلب</div>
+                  <div class="tl-time">أحمد الورفلي · 12 ديسمبر 10:24</div>
+                </div>
+                <div class="tl-item">
+                  <span class="tl-dot amber"></span>
+                  <div class="tl-title">المدير المباشر — بانتظار الموافقة</div>
+                  <div class="tl-time">سالم بن سعيد</div>
+                </div>
+                <div class="tl-item">
+                  <span class="tl-dot gray"></span>
+                  <div class="tl-title">الموارد البشرية</div>
+                  <div class="tl-time">سارة المهدي · تُنفّذ بعد المدير</div>
+                </div>
+              </div>
+
+              <div class="divider"></div>
+              <div class="small muted mb-8">سبب الإجازة</div>
+              <p class="small">سفر عائلي إلى تونس، وسيتم تسليم المهام إلى المشرف المساعد خلال فترة الغياب.</p>
+
+              <div class="row mt-16" style="gap:8px">
+                <button class="btn btn-outline btn-block" style="color:var(--danger-600)"><svg class="i"><use href="../assets/icons.svg#i-x"></use></svg> رفض</button>
+                <button class="btn btn-primary btn-block"><svg class="i"><use href="../assets/icons.svg#i-check"></use></svg> اعتماد</button>
+              </div>
+              <button class="btn btn-ghost btn-sm btn-block mt-8">عرض ملف الموظف ورصيده</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div class="card-title" style="font-size:14px">تحقق تلقائي</div></div>
+            <div class="card-body" style="padding:14px 18px">
+              <div class="kpi-row" style="padding:8px 0"><span class="badge b-success no-dot"><svg class="i"><use href="../assets/icons.svg#i-check"></use></svg></span><span class="k-label">الرصيد كافٍ (14 ≥ 5)</span></div>
+              <div class="kpi-row" style="padding:8px 0"><span class="badge b-success no-dot"><svg class="i"><use href="../assets/icons.svg#i-check"></use></svg></span><span class="k-label">لا يوجد تداخل مع إجازة أخرى</span></div>
+              <div class="kpi-row" style="padding:8px 0"><span class="badge b-success no-dot"><svg class="i"><use href="../assets/icons.svg#i-check"></use></svg></span><span class="k-label">تغطية الوردية متاحة</span></div>
+              <div class="kpi-row" style="padding:8px 0"><span class="badge b-neutral no-dot"><svg class="i"><use href="../assets/icons.svg#i-info"></use></svg></span><span class="k-label">يتضمن يوم عطلة رسمية (1)</span></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+<script src="../assets/shell.js"></script>
+</body>
+</html>

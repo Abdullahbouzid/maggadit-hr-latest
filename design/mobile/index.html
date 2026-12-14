@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تطبيق الموظف — Maggadit HR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/mobile.css">
+</head>
+<body>
+
+<header class="gal-head">
+  <img src="../assets/logo-mark-brand.svg" alt="Maggadit">
+  <div>
+    <div class="gal-title">تطبيق الموظف — Maggadit HR</div>
+    <div class="gal-sub">Flutter · عربي RTL · 11 شاشة · تصميم v1.0</div>
+  </div>
+  <nav class="gal-nav">
+    <a href="../index.html"><svg><use href="../assets/icons.svg#i-grid"></use></svg> دليل التصميم</a>
+    <a href="../admin/dashboard.html"><svg><use href="../assets/icons.svg#i-monitor"></use></svg> لوحة التحكم</a>
+    <a href="../blueprint.html"><svg><use href="../assets/icons.svg#i-layers"></use></svg> الهيكل التقني</a>
+  </nav>
+</header>
+
+<main class="gal-wrap">
+<div class="gal-grid">
+
+  <!-- 01 LOGIN -->
+  <div class="gal-item">
+    <div class="gal-cap"><div class="n">01</div><div class="t">تسجيل الدخول</div><div class="d">الرقم الوظيفي + كلمة المرور · تسجيل الدخول عبر Sanctum</div></div>
+    <div class="phone">
+      <div class="screen" style="background:linear-gradient(165deg,#3C2F4D 0%,#2E2438 55%,#211A2C 100%)">
+        <div class="sbar on-dark"><span>9:41</span><div class="sicons"><svg><use href="../assets/icons.svg#i-signal"></use></svg><svg><use href="../assets/icons.svg#i-wifi"></use></svg><span class="batt"></span></div></div>
+        <div style="position:absolute;inset:0;opacity:.07;background-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22110%22 height=%22110%22 viewBox=%220 0 110 110%22><path d=%22M55 4 106 55 55 106 4 55Z%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222.5%22/><path d=%22M55 30 80 55 55 80 30 55Z%22 fill=%22none%22 stroke=%22white%22 stroke-width=%221.6%22/></svg>');background-size:110px 110px"></div>
+        <div style="padding:36px 26px 0;text-align:center;position:relative">
+          <img src="../assets/logo-mark-white.svg" width="72" height="72" alt="">
+          <div style="font-size:24px;font-weight:800;color:#fff;margin-top:10px;letter-spacing:-.01em">Maggadit HR</div>
+          <div style="font-size:12px;color:rgba(255,255,255,.55);margin-top:3px">ماغاديت للصناعات الغذائية</div>
+          <div style="margin-top:40px;font-size:17px;font-weight:700;line-height:1.65;color:#fff">حضورك وإجازاتك<br>في مكان واحد</div>
+          <div style="font-size:11px;color:rgba(255,255,255,.45);margin-top:7px">تحقق جغرافي · أرصدة دقيقة · إشعارات فورية</div>
+        </div>
+        <div style="margin-top:auto;background:#fff;border-radius:30px 30px 0 0;padding:24px 22px 26px;position:relative">
+          <div style="width:42px;height:4px;border-radius:99px;background:var(--ink-150);margin:0 auto 18px"></div>
+          <div class="m-title">تسجيل الدخول</div>
+          <div class="m-sub" style="margin:3px 0 18px">أدخل رقمك الوظيفي وكلمة المرور للمتابعة</div>
+          <div class="m-field">
+            <label>الرقم الوظيفي</label>
+            <div style="position:relative">
+              <svg class="ic" style="position:absolute;inset-inline-start:13px;top:14px;color:var(--ink-400)"><use href="../assets/icons.svg#i-id-card"></use></svg>
+              <input class="m-input" style="padding-inline-start:40px" value="EMP-1024">
+            </div>
+          </div>
+          <div class="m-field">
+            <label>كلمة المرور</label>
+            <div style="position:relative">
+              <svg class="ic" style="position:absolute;inset-inline-start:13px;top:14px;color:var(--ink-400)"><use href="../assets/icons.svg#i-lock"></use></svg>
+              <input class="m-input" type="password" style="padding-inline-start:40px;padding-inline-end:42px" value="••••••••">
+              <svg class="ic" style="position:absolute;inset-inline-end:13px;top:14px;color:var(--ink-400)"><use href="../assets/icons.svg#i-eye"></use></svg>
+            </div>
+          </div>
+          <div class="m-between" style="margin:2px 0 16px">
+            <span class="m-small m-muted">تذكرني على هذا الجهاز</span>
+            <span class="m-small" style="color:var(--brand-600);font-weight:600">نسيت كلمة المرور؟</span>
+          </div>
+          <button class="m-btn">دخول <svg class="ic" style="transform:scaleX(-1)"><use href="../assets/icons.svg#i-arrow-left"></use></svg></button>
+          <div class="m-small m-muted" style="text-align:center;margin-top:16px">الإصدار 1.0.0 · <span class="m-mono">Maggadit</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 02 HOME -->
+  <div class="gal-item">
+    <div class="gal-cap"><div class="n">02</div><div class="t">الرئيسية</div><div class="d">حالة الدوام · ملخص الشهر · اختصارات سريعة</div></div>
+    <div class="phone">
+      <div class="screen">
+        <div class="sbar on-dark" style="position:absolute;top:0;left:0;right:0"><span>9:41</span><div class="sicons"><svg><use href="../assets/icons.svg#i-signal"></use></svg><svg><use href="../assets/icons.svg#i-wifi"></use></svg><span class="batt"></span></div></div>
+        <div class="m-head" style="padding-top:46px;padding-bottom:14px">
+          <div class="m-head-row">
+            <div class="m-ava">ع</div>
+            <div>
+              <div class="m-hello">صباح الخير</div>
+              <div class="m-name">علي محمد الزوي</div>
+            </div>
+            <div class="m-icbtn" style="margin-inline-start:auto"><svg><use href="../assets/icons.svg#i-bell"></use></svg><span class="dot"></span></div>
+          </div>
+          <div style="font-size:11.5px;color:rgba(255,255,255,.6);margin-top:7px">الأحد، 13 ديسمبر 2026 · المقر الرئيسي</div>
+
+          <div class="m-card" style="margin-top:14px;padding:12px;box-shadow:0 10px 24px -12px rgba(0,0,0,.35)">
+            <div class="m-between">
+              <div class="m-row">
+                <div style="width:40px;height:40px;border-radius:12px;background:var(--warning-100);color:var(--warning-600);display:grid;place-items:center"><svg class="ic"><use href="../assets/icons.svg#i-clock"></use></svg></div>
+                <div>
+                  <div style="font-size:13px;font-weight:700">لم تسجل الحضور بعد</div>
+                  <div class="m-small m-muted">الوردية الصباحية · 07:00 – 15:00</div>
+                </div>
+              </div>
+              <span class="m-badge bg-warn">قيد الانتظار</span>
+            </div>
+            <div class="m-divider"></div>
+            <div class="m-between">
+              <div class="m-small m-muted">الوقت الحالي</div>
+              <div style="font-weight:800;font-size:16px" class="m-mono">08:04</div>
+              <div class="m-small" style="color:var(--warning-600)">تأخير 4 دقائق</div>
+            </div>
+            <button class="m-btn green" style="height:40px;margin-top:11px;font-size:13px">
+              <svg class="ic"><use href="../assets/icons.svg#i-fingerprint"></use></svg> تسجيل الحضور الآن
+            </button>
+          </div>
+        </div>
+
+        <div class="m-body">
+          <div class="m-scroll" style="padding:16px">
+            <div class="m-sec" style="margin-top:0"><div class="st">ملخص ديسمبر</div><div class="sl">عرض التفاصيل</div></div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px">
+              <div class="m-card" style="padding:9px 10px">
+                <div class="m-small m-muted">ساعات العمل</div>
+                <div style="font-size:17px;font-weight:800;margin-top:2px" class="m-mono">142<span style="font-size:10px;font-weight:600;color:var(--ink-400)">س</span></div>
+              </div>
+              <div class="m-card" style="padding:9px 10px">
+                <div class="m-small m-muted">التأخير</div>
+                <div style="font-size:17px;font-weight:800;margin-top:2px;color:var(--warning-600)" class="m-mono">1:20</div>
+              </div>
+              <div class="m-card" style="padding:9px 10px">
+                <div class="m-small m-muted">رصيد الإجازات</div>
+                <div style="font-size:17px;font-weight:800;margin-top:2px;color:var(--brand-600)" class="m-mono">14<span style="font-size:10px;font-weight:600;color:var(--ink-400)">يوم</span></div>
+              </div>
+            </div>
+
+            <div class="m-sec"><div class="st">اختصارات</div></div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:9px">
+              <div class="m-card" style="padding:9px 4px;text-align:center">
+                <div style="width:34px;height:34px;border-radius:10px;background:var(--brand-100);color:var(--brand-600);display:grid;place-items:center;margin:0 auto 6px"><svg class="ic"><use href="../assets/icons.svg#i-history"></use></svg></div>
+                <div style="font-size:10.5px;font-weight:600">سجلي</div>
+              </div>
+              <div class="m-card" style="padding:9px 4px;text-align:center">
+                <div style="width:34px;height:34px;border-radius:10px;background:var(--success-100);color:var(--success-600);display:grid;place-items:center;margin:0 auto 6px"><svg class="ic"><use href="../assets/icons.svg#i-calendar-check"></use></svg></div>
+                <div style="font-size:10.5px;font-weight:600">طلب إجازة</div>
+              </div>
+              <div class="m-card" style="padding:9px 4px;text-align:center">
+                <div style="width:34px;height:34px;border-radius:10px;background:var(--warning-100);color:var(--warning-600);display:grid;place-items:center;margin:0 auto 6px"><svg class="ic"><use href="../assets/icons.svg#i-calendar"></use></svg></div>
+                <div style="font-size:10.5px;font-weight:600">العطلات</div>
+              </div>
+              <div class="m-card" style="padding:9px 4px;text-align:center">
+                <div style="width:34px;height:34px;border-radius:10px;background:var(--info-100);color:var(--info-600);display:grid;place-items:center;margin:0 auto 6px"><svg class="ic"><use href="../assets/icons.svg#i-wallet"></use></svg></div>
+                <div style="font-size:10.5px;font-weight:600">رصيدي</div>
+              </div>
+            </div>
+
+            <div class="m-sec"><div class="st">دوام اليوم</div></div>
+            <div class="m-card" style="padding:12px 14px">
+              <div class="m-between">
+                <div class="m-row"><span style="width:8px;height:8px;border-radius:50%;background:var(--brand-500)"></span><span style="font-size:12.5px;font-weight:600">الوردية الصباحية</span></div>
+                <span class="m-small m-muted">8 ساعات</span>
+              </div>
+              <div class="m-divider" style="margin:9px 0"></div>
+              <div style="display:flex;align-items:center;gap:10px">
+                <div style="text-align:center;flex:1"><div class="m-small m-muted">الحضور</div><div style="font-weight:800" class="m-mono">07:00</div></div>
+                <div style="flex:2;height:3px;background:var(--ink-100);border-radius:9px;position:relative"><span style="position:absolute;inset-inline-start:0;width:26%;height:100%;background:var(--brand-400);border-radius:9px"></span></div>
+                <div style="text-align:center;flex:1"><div class="m-small m-muted">الانصراف</div><div style="font-weight:800" class="m-mono">15:00</div></div>
+              </div>
+              <div class="m-small m-muted" style="text-align:center;margin-top:6px;font-size:10px">فترة السماح 15 دقيقة · استراحة 30 دقيقة</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tabbar">
+          <div class="tab on"><svg><use href="../assets/icons.svg#i-home"></use></svg>الرئيسية</div>
+          <div class="tab"><svg><use href="../assets/icons.svg#i-history"></use></svg>سجلي</div>
+          <div class="tab mid"><div class="fab"><svg><use href="../assets/icons.svg#i-fingerprint"></use></svg></div></div>
+          <div class="tab"><svg><use href="../assets/icons.svg#i-calendar-check"></use></svg>الإجازات</div>
+          <div class="tab"><svg><use href="../assets/icons.svg#i-user"></use></svg>ملفي</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 03 ATTENDANCE INSIDE -->
+  <div class="gal-item">
+    <div class="gal-cap"><div class="n">03</div><div class="t">تسجيل الحضور — داخل النطاق</div><div class="d">خريطة + مسافة + نطاق · التحقق النهائي على الخادم</div></div>
+    <div class="phone">
+      <div class="screen">
+        <div class="sbar on-dark" style="position:absolute;top:0;left:0;right:0"><span>9:41</span><div class="sicons"><svg><use href="../assets/icons.svg#i-signal"></use></svg><svg><use href="../assets/icons.svg#i-wifi"></use></svg><span class="batt"></span></div></div>
+        <div class="m-head" style="padding-top:48px;padding-bottom:16px">
+          <div class="m-head-row" style="padding-top:0">
+            <div class="m-icbtn"><svg><use href="../assets/icons.svg#i-chevron-right"></use></svg></div>
+            <div>
+              <div class="m-name" style="font-size:15px">تسجيل الحضور</div>
+              <div class="m-hello">الأحد · 13 ديسمبر 2026</div>
+            </div>
+            <span class="m-badge bg-ok" style="margin-inline-start:auto">داخل النطاق</span>
+          </div>
+        </div>
+
+        <div class="m-body">
+          <div class="m-scroll" style="padding:0 0 96px">
+            <div class="m-map" style="height:200px;border-radius:0 0 22px 22px">
+              <svg class="bg" viewBox="0 0 390 200" preserveAspectRatio="xMidYMid slice">
+                <rect width="390" height="255" fill="#ECEAEF"/>
+                <path d="M0 180 L390 160" stroke="#fff" stroke-width="10"/>
+                <path d="M120 0 L150 255" stroke="#fff" stroke-width="8"/>
+                <path d="M280 0 L300 255" stroke="#fff" stroke-width="6"/>
+                <rect x="170" y="40" width="80" height="55" rx="6" fill="#E4E0EC"/>
+                <rect x="30" y="190" width="70" height="45" rx="6" fill="#DDE7DC"/>
+                <text x="210" y="150" text-anchor="middle" font-family="Tajawal" font-size="9" fill="#B4B0BD">شارع الجمهورية</text>
+              </svg>
+              <div class="m-geo" style="width:150px;height:150px;left:44%;top:50%;transform:translate(-50%,-50%)"></div>
+              <div class="m-pin" style="left:44%;top:50%"><div class="p"><svg><use href="../assets/icons.svg#i-building"></use></svg></div></div>
+              <div class="m-me" style="left:49%;top:56%"></div>
+              <div style="position:absolute;inset-inline-start:12px;top:12px;background:rgba(255,255,255,.95);border-radius:11px;padding:8px 11px;box-shadow:var(--shadow-sm)">
+                <div class="m-small" style="font-weight:700;color:var(--success-600)">أنت داخل النطاق</div>
+                <div class="m-small m-muted" style="font-size:10.5px">المسافة 24م · النطاق 100م</div>
+              </div>
+              <div style="position:absolute;inset-inline-end:12px;top:12px;background:rgba(255,255,255,.95);border-radius:10px;width:34px;height:34px;display:grid;place-items:center;box-shadow:var(--shadow-sm);color:var(--ink-600)"><svg class="ic"><use href="../assets/icons.svg#i-crosshair"></use></svg></div>
+            </div>
+
+            <div style="padding:12px 16px 0">
+              <div class="m-card pad" style="padding:13px">
+                <div class="m-between">
+                  <div class="m-row">
+                    <div style="width:36px;height:36px;border-radius:11px;background:var(--brand-100);color:var(--brand-600);display:grid;place-items:center"><svg class="ic"><use href="../assets/icons.svg#i-map-pin"></use></svg></div>
+                    <div>
+                      <div style="font-size:13px;font-weight:700">المقر الرئيسي</div>
+                      <div class="m-small m-muted">طرابلس، حي الأندلس</div>
+                    </div>
+                  </div>
+                  <div style="text-align:end">
+                    <div class="m-small m-muted">المسافة</div>
+                    <div style="font-weight:800;font-size:15px;color:var(--success-600)" class="m-mono">24 م</div>
+                  </div>
+                </div>
+                <div class="m-divider"></div>
+                <div class="m-between">
+                  <div><div class="m-small m-muted">دقة GPS</div><div style="font-size:12.5px;font-weight:700" class="m-mono">± 8 م</div></div>
+                  <div><div class="m-small m-muted">الوردية</div><div style="font-size:12.5px;font-weight:700">07:00 – 15:00</div></div>
+                  <div style="text-align:end"><div class="m-small m-muted">التأخير</div><div style="font-size:12.5px;font-weight:700;color:var(--warning-600)">4 د</div></div>
+                </div>
+              </div>
+
+              <div style="text-align:center;margin:14px 0 4px;position:relative;width:148px;height:148px;margin-inline:auto">
+                <div style="position:absolute;inset:0;border-radius:50%;background:conic-gradient(#17A06D 0 76%, #E7E4ED 76% 100%)"></div>
+                <div style="position:absolute;inset:7px;border-radius:50%;background:#F6F5F9"></div>
+                <button style="position:absolute;inset:15px;border-radius:50%;border:0;background:linear-gradient(150deg,#2AB77F,#12855B);color:#fff;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:0 16px 30px -12px rgba(18,133,91,.85)">
+                  <svg class="ic" style="width:27px;height:27px"><use href="../assets/icons.svg#i-fingerprint"></use></svg>
+                  <span style="font-size:13.5px;font-weight:800">تسجيل الحضور</span>
+                  <span style="font-size:11px;opacity:.85" class="m-mono">08:04</span>
+                </button>
+              </div>
+
+              <div class="m-small m-muted" style="text-align:center;margin-top:8px;font-size:10.5px">سيتم التحقق من موقعك على الخادم قبل اعتماد السجل</div>
+              <div class="m-card" style="margin-top:10px;padding:9px 12px;background:var(--brand-50);border-color:var(--brand-200)">
+                <div class="m-row" style="gap:8px;color:var(--brand-700)">
+                  <svg class="ic sm"><use href="../assets/icons.svg#i-shield-check"></use></svg>
+                  <div class="m-small" style="font-size:11px">تم التحقق من الجهاز · Mock Location: لا</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tabbar">
+          <div class="tab"><svg><use href="../assets/icons.svg#i-home"></use></svg>الرئيسية</div>
+          <div class="tab"><svg><use href="../assets/icons.svg#i-history"></use></svg>سجلي</div>
+          <div class="tab mid on"><div class="fab"><svg><use href="../assets/icons.svg#i-fingerprint"></use></svg></div></div>
+          <div class="tab"><svg><use href="../assets/icons.svg#i-calendar-check"></use></svg>الإجازات</div>
+          <div class="tab"><svg><use href="../assets/icons.svg#i-user"></use></svg>ملفي</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 04 ATTENDANCE OUTSIDE -->
+  <div class="gal-item">
+    <div class="gal-cap"><div class="n">04</div><div class="t">تسجيل الحضور — خارج النطاق</div><div class="d">منع التسجيل · توضيح المسافة المتبقية · زر غير مفعّل</div></div>
+    <div class="phone">
+      <div class="screen">
+        <div class="sbar on-dark" style="position:absolute;top:0;left:0;right:0"><span>9:41</span><div class="sicons"><svg><use href="../assets/icons.svg#i-signal"></use></svg><svg><use href="../assets/icons.svg#i-wifi"></use></svg><span class="batt"></span></div></div>
+        <div class="m-head" style="padding-top:48px;padding-bottom:16px;background:radial-gradient(90% 70% at 88% 0%, rgba(214,69,80,.35), transparent 60%), linear-gradient(155deg,#3C2F4D,#4A3A60 60%,#5B4380)">
+          <div class="m-head-row" style="padding-top:0">
+            <div class="m-icbtn"><svg><use href="../assets/icons.svg#i-chevron-right"></use></svg></div>
+            <div>
+              <div class="m-name" style="font-size:15px">تسجيل الحضور</div>
+              <div class="m-hello">الأحد · 13 ديسمبر 2026</div>
+            </div>
+            <span class="m-badge bg-bad" style="margin-inline-start:auto">خارج النطاق</span>
+          </div>
+        </div>
+
+        <div class="m-body">
+          <div class="m-scroll" style="padding:0 0 24px">
+            <div class="m-map" style="height:255px;border-radius:0 0 22px 22px">
+              <svg class="bg" viewBox="0 0 390 255" preserveAspectRatio="xMidYMid slice">
+                <rect width="390" height="255" fill="#ECEAEF"/>
+                <path d="M0 180 L390 160" stroke="#fff" stroke-width="10"/>
+                <path d="M120 0 L150 255" stroke="#fff" stroke-width="8"/>
+                <path d="M280 0 L300 255" stroke="#fff" stroke-width="6"/>
+                <rect x="170" y="40" width="80" height="55" rx="6" fill="#E4E0EC"/>
+                <rect x="30" y="190" width="70" height="45" rx="6" fill="#DDE7DC"/>
+              </svg>
+              <div class="m-geo" style="width:130px;height:130px;left:36%;top:42%;transform:translate(-50%,-50%);background:rgba(214,69,80,.1);border-color:rgba(214,69,80,.55)"></div>
+              <div class="m-pin" style="left:36%;top:42%"><div class="p" style="background:#D64550"><svg><use href="../assets/icons.svg#i-building"></use></svg></div></div>
+              <div class="m-me bad" style="left:76%;top:72%"></div>
+              <svg style="position:absolute;inset:0;width:100%;height:100%"><line x1="36%" y1="42%" x2="76%" y2="72%" stroke="#D64550" stroke-width="2" stroke-dasharray="5 4"/></svg>
+              <div style="position:absolute;inset-inline-start:12px;top:12px;background:rgba(255,255,255,.96);border-radius:11px;padding:8px 11px;box-shadow:var(--shadow-sm)">
+                <div class="m-small" style="font-weight:700;color:var(--danger-600)">أنت خارج النطاق</div>
+                <div class="m-small m-muted" style="font-size:10.5px">المسافة 312م · النطاق 100م</div>
+              </div>
+            </div>
+
+            <div style="padding:14px 16px 0">
+              <div class="m-card" style="padding:14px;border-color:#F6C9CD;background:#FFF7F8">
+                <div class="m-row" style="align-items:flex-start;gap:9px">
+                  <div style="width:34px;height:34px;border-radius:10px;background:var(--danger-100);color:var(--danger-600);display:grid;place-items:center;flex:none"><svg class="ic"><use href="../assets/icons.svg#i-alert"></use></svg></div>
+                  <div>
+                    <div style="font-size:12.5px;font-weight:700;color:#A32A34">لا يمكن تسجيل الحضور من موقعك الحالي</div>
+                    <div class="m-small" style="color:#A32A34;opacity:.8;margin-top:2px">أنت على بُعد <b>312 متراً</b> من المقر الرئيسي. اقترب <b>212 متراً</b> على الأقل لتصبح داخل النطاق المسموح (100م).</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="m-card pad" style="margin-top:12px">
+                <div class="m-between">
+                  <div class="m-small m-muted">دقة GPS</div><div class="m-small" style="font-weight:700">± 14 م</div>
+                </div>
+                <div class="m-divider"></div>
+                <div class="m-between">
+                  <div class="m-small m-muted">الموقع الحالي</div><div class="m-small m-mono">32.8901, 13.1872</div>
+                </div>
+              </div>
+
+              <div style="text-align:center;margin:20px 0 10px;position:relative;width:150px;height:150px;margin-inline:auto">
+                <div style="position:absolute;inset:0;border-radius:50%;background:conic-gradient(#D3D0DA 0 100%)"></div>
+                <div style="position:absolute;inset:7px;border-radius:50%;background:#F6F5F9"></div>
+                <div style="position:absolute;inset:15px;border-radius:50%;background:var(--ink-150);color:var(--ink-400);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px">
+                  <svg class="ic" style="width:24px;height:24px"><use href="../assets/icons.svg#i-lock"></use></svg>
+                  <span style="font-size:12px;font-weight:800">غير متاح</span>
+                </div>
+              </div>
+
+              <button class="m-btn ghost" style="margin-top:8px"><svg class="ic"><use href="../assets/icons.svg#i-refresh"></use></svg> تحديث الموقع</button>
+              <div class="m-row" style="gap:7px;margin-top:12px;justify-content:center;color:var(--danger-600)">
+                <svg class="ic sm"><use href="../assets/icons.svg#i-shield"></use></svg>
+                <span class="m-small" style="font-size:10.5px">تم رصد Mock Location — سيتم إبلاغ الإدارة</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 05 HISTORY -->
+  <div class="gal-item">
+    <div class="gal-cap"><div class="n">05</div><div class="t">سجل الحضور</div><div class="d">ملخص شهري · سجل يومي · حالات</div></div>
+    <div class="phone">
+      <div class="screen">
+        <div class="sbar on-dark" style="position:absolute;top:0;left:0;right:0"><span>9:41</span><div class="sicons"><svg><use href="../assets/icons.svg#i-signal"></use></svg><svg><use href="../assets/icons.svg#i-wifi"></use></svg><span class="batt"></span></div></div>
+        <div class="m-head" style="padding-top:48px;padding-bottom:18px">
+          <div class="m-head-row" style="padding-top:0">
+            <div>
+              <div class="m-name" style="font-size:16px">سجل الحضور</div>
+              <div class="m-hello">ديسمبر 2026</div>
+            </div>
+            <div class="m-icbtn" style="margin-inline-start:auto"><svg><use href="../assets/icons.svg#i-calendar"></use></svg></div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:16px">
+            <div style="flex:1;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);border-radius:13px;padding:10px">
+              <div style="font-size:10.5px;color:rgba(255,255,255,.6)">حاضر</div>
+              <div style="font-size:18px;font-weight:800" class="m-mono">21</div>
+            </div>
+            <div style="flex:1;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);border-radius:13px;padding:10px">
+              <div style="font-size:10.5px;color:rgba(255,255,255,.6)">متأخر</div>
+              <div style="font-size:18px;font-weight:800;color:#FFC46B" class="m-mono">2</div>
+            </div>
+            <div style="flex:1;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);border-radius:13px;padding:10px">
+              <div style="font-size:10.5px;color:rgba(255,255,255,.6)">غائب</div>
+              <div style="font-size:18px;font-weight:800;color:#FF9AA2" class="m-mono">0</div>
+            </div>
+            <div style="flex:1;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);border-radius:13px;padding:10px">
+              <div style="font-size:10.5px;color:rgba(255,255,255,.6)">ساعات</div>
+              <div style="font-size:18px;font-weight:800" class="m-mono">142</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="m-body">
+          <div class="m-scroll" style="padding:14px 16px 96px">
+            <div style="display:flex;gap:7px;margin-bottom:12px">
+              <span class="m-chip on">ديسمبر</span>
+              <span class="m-chip">نوفمبر</span>
+              <span class="m-chip">أكتوبر</span>
+            </div>
+
+            <div class="m-card" style="overflow:hidden">
+              <div style="padding:11px 14px;background:var(--ink-50);display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;color:var(--ink-400)">
+                <span>اليوم</span><span>الحضور / الانصراف</span><span>المدة</span>
+              </div>
+              <div style="padding:11px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--ink-100)">
+                <div style="width:42px"><div style="font-size:12.5px;font-weight:700" class="m-mono">13</div><div style="font-size:10px;color:var(--ink-400)">الأحد</div></div>
+                <div style="flex:1"><div style="font-size:12.5px;font-weight:600" class="m-mono" dir="ltr">07:58 — —</div><div class="m-small m-muted" style="font-size:10.5px">المقر الرئيسي</div></div>
+                <span class="m-badge bg-ok">حاضر</span>
+              </div>
+              <div style="padding:11px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--ink-100)">
+                <div style="width:42px"><div style="font-size:12.5px;font-weight:700" class="m-mono">12</div><div style="font-size:10px;color:var(--ink-400)">السبت</div></div>
+                <div style="flex:1"><div style="font-size:12.5px;font-weight:600" class="m-mono" dir="ltr">07:55 — 16:05</div><div class="m-small m-muted" style="font-size:10.5px">المقر الرئيسي</div></div>
+                <div style="text-align:end"><div style="font-size:11.5px;font-weight:700" class="m-mono">8:10</div><span class="m-badge bg-ok">حاضر</span></div>
+              </div>
+              <div style="padding:11px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--ink-100)">
+                <div style="width:42px"><div style="font-size:12.5px;font-weight:700" class="m-mono">11</div><div style="font-size:10px;color:var(--ink-400)">الخميس</div></div>
+                <div style="flex:1"><div style="font-size:12.5px;font-weight:600" class="m-mono" dir="ltr">08:12 — 16:10</div><div class="m-small m-muted" style="font-size:10.5px">المقر الرئيسي</div></div>
+                <div style="text-align:end"><div style="font-size:11.5px;font-weight:700" class="m-mono">7:58</div><span class="m-badge bg-warn">متأخر</span></div>
+              </div>
+              <div style="padding:11px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--ink-100)">
+                <div style="width:42px"><div style="font-size:12.5px;font-weight:700" class="m-mono">10</div><div style="font-size:10px;color:var(--ink-400)">الأربعاء</div></div>
+                <div style="flex:1"><div style="font-size:12.5px;font-weight:600" class="m-mono" dir="ltr">07:48 — 15:02</div><div class="m-small m-muted" style="font-size:10.5px">المقر الرئيسي</div></div>
+                <div style="text-align:end"><div style="font-size:11.5px;font-weight:700" class="m-mono">7:14</div><span class="m-badge bg-ok">حاضر</span></div>
+              </div>
+              <div style="padding:11px 14px;display:flex;align-items:center;gap:10px">
+                <div style="width:42px"><div style="font-size:12.5px;font-weight:700" class="m-mono">09</div><div style="font-size:10px;color:var(--ink-400)">الثلاثاء</div></div>
+                <div style="flex:1"><div style="font-size:12.5px;font-weight:600" class="m-mono" dir="ltr">07:50 — 19:20</div><div class="m-small m-muted" style="font-size:10.5px">عمل إضافي 4:20</div></div>
+                <div style="text-align:end"><div style="font-size:11.5px;font-weight:700" class="m-mono">11:30</div><span class="m-badge bg-brand">إضافي</span></div>
+              </div>
+            </div>
+
+            <div class="m-card pad" style="margin-top:12px;background:var(--brand-50);border-color:var(--brand-200)">
+              <div class="m-between">
+                <div>
+                  <div class="m-small m-muted">إجمالي ساعات العمل</div>
+                  <div style="font-size:20px;font-weight:800;color:var(--brand-700)" class="m-mono">142 س 20 د</div>
+                </div>
+                <div style="text-align:end">
+                  <div class="m-small m-muted">متوسط يومي</div>
+                  <div style="font-size:15px;font-weight:800" class="m-mono">7:52</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tabbar">
+          <div class="tab"><svg><use href="../assets/icons.svg#i-home"></use></svg>الرئيسية</div>
+          <div class="tab on"><svg><use href="../assets/icons.svg#i-history"></use></svg>سجلي</div>
+          <div class="tab mid"><div class="fab"><svg><use href="../assets/icons.svg#i-fingerprint"></use></svg></div></div>
+          <div class="tab"><svg><use href="../assets/icons.svg#i-calendar-check"></use></svg>الإجازات</div>
+          <div class="tab"><svg><use href="../assets/icons.svg#i-user"></use></svg>ملفي</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 06 LEAVE BALANCE -->
+  <div class="gal-item">
+    <div class="gal-cap"><div class="n">06</div><div class="t">رصيد الإجازات</div><div class="d">أيام · ساعات · نصف يوم · آخر الحركات</div></div>
+    <div class="phone">
+      <div class="screen">
+        <div class="sbar on-dark" style="position:absolute;top:0;left:0;right:0"><span>9:41</span><div class="sicons"><svg><use href="../assets/icons.svg#i-signal"></use></svg><svg><use href="../assets/icons.svg#i-wifi"></use></svg><span class="batt"></span></div></div>
+        <div class="m-head" style="padding-top:48px;padding-bottom:22px">
+          <div class="m-head-row" style="padding-top:0">
+            <div>
+              <div class="m-name" style="font-size:16px">رصيد الإجازات</div>
+              <div class="m-hello">السنة الإدارية 2026</div>
+            </div>
+            <div class="m-icbtn" style="margin-inline-start:auto"><svg><use href="../assets/icons.svg#i-wallet"></use></svg></div>
+          </div>
+          <div style="text-align:center;margin-top:14px">
+            <div style="font-size:42px;font-weight:800;line-height:1" class="m-mono">14</div>
+            <div style="font-size:11.5px;color:rgba(255,255,255,.65);margin-top:2px">يوم متاح من أصل 21 (إجازة سنوية)</div>
+            <div style="height:6px;border-radius:9px;background:rgba(255,255,255,.16);margin:12px 26px 0;overflow:hidden">
+              <span style="display:block;height:100%;width:67%;background:#fff;border-radius:9px"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="m-body">
+          <div class="m-scroll" style="padding:14px 16px 96px">
+            <div class="m-card pad">
+              <div class="m-between"><div class="m-row"><div style="width:34px;height:34px;border-radius:10px;background:var(--brand-100);color:var(--brand-600);display:grid;place-items:center"><svg class="ic sm"><use href="../assets/icons.svg#i-sun"></use></svg></div><div style="font-size:13px;font-weight:700">إجازة سنوية</div></div><div style="font-weight:800" class="m-mono" dir="ltr">14 / 21</div></div>
+              <div class="m-progress" style="margin-top:10px"><span style="width:67%"></span></div>
+              <div class="m-small m-muted" style="margin-top:6px">مستخدم 7 أيام · متبقي 14 يوم</div>
+            </div>
+            <div class="m-card pad" style="margin-top:10px">
+              <div class="m-between"><div class="m-row"><div style="width:34px;height:34px;border-radius:10px;background:var(--info-100);color:var(--info-600);display:grid;place-items:center"><svg class="ic sm"><use href="../assets/icons.svg#i-heart"></use></svg></div><div style="font-size:13px;font-weight:700">إجازة مرضية</div></div><div style="font-weight:800" class="m-mono" dir="ltr">28 / 30</div></div>
+              <div class="m-progress green" style="margin-top:10px"><span style="width:93%"></span></div>
+              <div class="m-small m-muted" style="margin-top:6px">مستخدم يومان · متبقي 28 يوم</div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+              <div class="m-card pad">
+                <div class="m-row"><div style="width:30px;height:30px;border-radius:9px;background:var(--warning-100);color:var(--warning-600);display:grid;place-items:center"><svg class="ic sm"><use href="../assets/icons.svg#i-alert"></use></svg></div><div style="font-size:12px;font-weight:700">طارئة</div></div>
+                <div style="font-weight:800;font-size:17px;margin-top:8px" class="m-mono" dir="ltr">4 <span style="font-size:10px;color:var(--ink-400)">/ 5</span></div>
+              </div>
+              <div class="m-card pad">
+                <div class="m-row"><div style="width:30px;height:30px;border-radius:9px;background:var(--danger-100);color:var(--danger-600);display:grid;place-items:center"><svg class="ic sm"><use href="../assets/icons.svg#i-minus"></use></svg></div><div style="font-size:12px;font-weight:700">بدون راتب</div></div>
+                <div style="font-weight:800;font-size:17px;margin-top:8px" class="m-mono">0 <span style="font-size:10px;color:var(--ink-400)">غير محدود</span></div>
+              </div>
+            </div>
+
+            <div class="m-sec"><div class="st">آخر الحركات</div><div class="sl">الكل</div></div>
+            <div class="m-card" style="padding:0 14px">
+              <div class="m-between" style="padding:11px 0;border-bottom:1px solid var(--ink-100)">
+                <div><div style="font-size:12px;font-weight:600">شحن رصيد — إجازة سنوية</div><div class="m-small m-muted" style="font-size:10.5px">12 ديسمبر · قرار إداري</div></div>
+                <div style="text-align:end"><div style="font-size:12.5px;font-weight:700;color:var(--success-600)" class="m-mono">+5 أيام</div><div class="m-small m-muted" style="font-size:10px" dir="ltr">9 → 14</div></div>
+              </div>
+              <div class="m-between" style="padding:11px 0">
+                <div><div style="font-size:12px;font-weight:600">خصم — إجازة مرضية</div><div class="m-small m-muted" style="font-size:10.5px">2 ديسمبر · طلب معتمد</div></div>
+                <div style="text-align:end"><div style="font-size:12.5px;font-weight:700;color:var(--danger-600)" class="m-mono">−2 أيام</div><div class="m-small m-muted" style="font-size:10px" dir="ltr">30 → 28</div></div>
+              </div>
+            </div>
+
+            <button class="m-btn" style="margin-top:14px"><svg class="ic"><use href="../assets/icons.svg#i-plus"></use></svg> تقديم طلب إجازة</button>
+          </div>
+        </div>
+
+        <div class="tabbar">
+          <div class="tab"><svg><use href="../assets/icons.svg#i-home"></use></svg>الرئيسية</div>
+          <div class="tab"><svg><use href="../assets/icons.svg#i-history"></use></svg>سجلي</div>
+          <div class="tab mid"><div class="fab"><svg><use href="../assets/icons.svg#i-fingerprint"></use></svg></div></div>
+          <div class="tab on"><svg><use href="../assets/icons.svg#i-calendar-check"></use></svg>الإجازات</div>
+          <div class="tab"><svg><use href="../assets/icons.svg#i-user"></use></svg>ملفي</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 07 LEAVE REQUEST -->
+  <div class="gal-item">
+    <div class="gal-cap"><div class="n">07</div><div class="t">طلب إجازة</div><div class="d">نوع · فترة · نصف يوم · مرفق · تحقق الرصيد</div></div>
+    <div class="phone">
+      <div class="screen">
+        <div class="sbar on-dark" style="position:absolute;top:0;left:0;right:0"><span>9:41</span><div class="sicons"><svg><use href="../assets/icons.svg#i-signal"></use></svg><svg><use href="../assets/icons.svg#i-wifi"></use></svg><span class="batt"></span></div></div>
+        <div class="m-head" style="padding-top:48px;padding-bottom:16px">
+          <div class="m-head-row" style="padding-top:0">
+            <div class="m-icbtn"><svg><use href="../assets/icons.svg#i-chevron-right"></use></svg></div>
+            <div>
+              <div class="m-name" style="font-size:15px">طلب إجازة</div>
+              <div class="m-hello">الرصيد المتاح: 14 يوم</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="m-body">
+          <div class="m-scroll" style="padding:14px 16px 24px">
+            <div class="m-field">
+              <label>نوع الإجازة</label>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <span class="m-chip on">سنوية</span>
+                <span class="m-chip">مرضية</span>
+                <span class="m-chip">طارئة</span>
+                <span class="m-chip">بدون راتب</span>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px">
+              <div class="m-field" style="margin:0">
+                <label>من تاريخ</label>
+                <input class="m-input m-mono" value="18/12/2026">
+              </div>
+              <div class="m-field" style="margin:0">
+                <label>إلى تاريخ</label>
+                <input class="m-input m-mono" value="22/12/2026">
+              </div>
+            </div>
+
+            <div class="m-card" style="margin-top:12px;padding:11px 13px;background:var(--brand-50);border-color:var(--brand-200)">
+              <div class="m-between">
+                <div class="m-row" style="gap:7px;color:var(--brand-700)"><svg class="ic sm"><use href="../assets/icons.svg#i-calendar-check"></use></svg><span style="font-size:11.5px;font-weight:600">5 أيام عمل</span></div>
+                <span class="m-small m-muted" style="font-size:10.5px">18 – 22 ديسمبر</span>
+              </div>
+            </div>
+
+            <div class="m-card pad" style="margin-top:12px">
+              <div class="m-between">
+                <div><div style="font-size:12.5px;font-weight:600">إجازة نصف يوم</div><div class="m-small m-muted" style="font-size:10.5px">تخصم 4 ساعات من الرصيد</div></div>
+                <span class="switch" style="position:relative;display:inline-flex;width:42px;height:24px"><input type="checkbox" style="opacity:0;width:0;height:0"><span style="position:absolute;inset:0;background:var(--ink-200);border-radius:99px"></span><span style="position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;background:#fff;border-radius:50%"></span></span>
+              </div>
+            </div>
+
+            <div class="m-field" style="margin-top:12px">
+              <label>سبب الإجازة</label>
+              <textarea class="m-input" style="height:74px;padding:10px 13px;resize:none">سفر عائلي إلى تونس، وسيتم تسليم المهام للمشرف المساعد.</textarea>
+            </div>
+
+            <div class="m-card" style="padding:12px 13px;display:flex;align-items:center;gap:9px">
+              <div style="width:34px;height:34px;border-radius:10px;background:var(--ink-50);color:var(--ink-500);display:grid;place-items:center"><svg class="ic sm"><use href="../assets/icons.svg#i-paperclip"></use></svg></div>
+              <div style="flex:1"><div style="font-size:11.5px;font-weight:600">إرفاق مستند (اختياري)</div><div class="m-small m-muted" style="font-size:10px">PDF أو صورة · حتى 5MB</div></div>
+              <svg class="ic sm" style="color:var(--ink-300)"><use href="../assets/icons.svg#i-upload"></use></svg>
+            </div>
+
+            <div class="m-card pad" style="margin-top:12px">
+              <div class="m-between">
+                <div><div class="m-small m-muted">الرصيد بعد الاعتماد</div><div style="font-weight:800;font-size:16px" class="m-mono">9 أيام</div></div>
+                <span class="m-badge bg-ok">الرصيد كافٍ</span>
+              </div>
+            </div>
+
+            <button class="m-btn" style="margin-top:14px"><svg class="ic"><use href="../assets/icons.svg#i-send"></use></svg> إرسال الطلب</button>
+            <div class="m-small m-muted" style="text-align:center;margin-top:9px;font-size:10.5px">سيُرسل الطلب إلى المدير المباشر ثم الموارد البشرية</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 08 MY REQUESTS -->
+  <div class="gal-item">
+    <div class="gal-cap"><div class="n">08</div><div class="t">طلباتي</div><div class="d">متابعة الحالة · مسار الموافقة · سبب الرفض</div></div>
+    <div class="phone">
+      <div class="screen">
+        <div class="sbar on-dark" style="position:absolute;top:0;left:0;right:0"><span>9:41</span><div class="sicons"><svg><use href="../assets/icons.svg#i-signal"></use></svg><svg><use href="../assets/icons.svg#i-wifi"></use></svg><span class="batt"></span></div></div>
+        <div class="m-head" style="padding-top:48px;padding-bottom:16px">
+          <div class="m-head-row" style="padding-top:0">
+            <div class="m-icbtn"><svg><use href="../assets/icons.svg#i-chevron-right"></use></svg></div>
+            <div>
+              <div class="m-name" style="font-size:15px">طلبات الإجازات</div>
+              <div class="m-hello">3 طلبات هذا العام</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:14px">
+            <span class="m-chip on" style="background:#fff;color:var(--brand-700);border-color:#fff">الكل</span>
+            <span class="m-chip" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16);color:#fff">قيد الانتظار · 1</span>
+            <span class="m-chip" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16);color:#fff">معتمد</span>
+          </div>
+        </div>
+
+        <div class="m-body">
+          <div class="m-scroll" style="padding:14px 16px 24px">
+
+            <div class="m-card pad">
+              <div class="m-between">
+                <div class="m-row" style="gap:9px">
+                  <div style="width:36px;height:36px;border-radius:11px;background:var(--brand-100);color:var(--brand-600);display:grid;place-items:center"><svg class="ic sm"><use href="../assets/icons.svg#i-sun"></use></svg></div>
+                  <div><div style="font-size:12.5px;font-weight:700">إجازة سنوية</div><div class="m-small m-muted" style="font-size:10.5px">18 – 22 ديسمبر · 5 أيام</div></div>
+                </div>
+                <span class="m-badge bg-warn">قيد الانتظار</span>
+              </div>
+              <div class="m-divider"></div>
+              <div class="m-row" style="gap:0">
+                <div style="display:flex;flex-direction:column;align-items:center;gap:3px;flex:1">
+                  <span style="width:16px;height:16px;border-radius:50%;background:var(--success-500);display:grid;place-items:center"><svg class="ic" style="width:9px;height:9px;stroke:#fff;stroke-width:3"><use href="../assets/icons.svg#i-check"></use></svg></span>
+                  <span style="font-size:9px;color:var(--ink-500)">أُرسل</span>
+                </div>
+                <div style="height:2px;flex:1;background:var(--brand-300);margin-bottom:14px"></div>
+                <div style="display:flex;flex-direction:column;align-items:center;gap:3px;flex:1">
+                  <span style="width:16px;height:16px;border-radius:50%;background:var(--warning-500);border:3px solid var(--warning-100);box-sizing:content-box"></span>
+                  <span style="font-size:9px;color:var(--warning-600);font-weight:700">المدير</span>
+                </div>
+                <div style="height:2px;flex:1;background:var(--ink-150);margin-bottom:14px"></div>
+                <div style="display:flex;flex-direction:column;align-items:center;gap:3px;flex:1">
+                  <span style="width:16px;height:16px;border-radius:50%;background:var(--ink-150)"></span>
+                  <span style="font-size:9px;color:var(--ink-400)">الموارد البشرية</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="m-card pad" style="margin-top:10px">
+              <div class="m-between">
+                <div class="m-row" style="gap:9px">
+                  <div style="width:36px;height:36px;border-radius:11px;background:var(--success-100);color:var(--success-600);display:grid;place-items:center"><svg class="ic sm"><use href="../assets/icons.svg#i-check"></use></svg></div>
+                  <div><div style="font-size:12.5px;font-weight:700">إجازة مرضية</div><div class="m-small m-muted" style="font-size:10.5px">2 – 3 ديسمبر · يومان</div></div>
+                </div>
+                <span class="m-badge bg-ok">معتمد</span>
+              </div>
+              <div class="m-divider"></div>
+              <div class="m-small m-muted" style="font-size:10.5px">تم الخصم من الرصيد · اعتماد سارة المهدي</div>
+            </div>
+
+            <div class="m-card pad" style="margin-top:10px">
+              <div class="m-between">
+                <div class="m-row" style="gap:9px">
+                  <div style="width:36px;height:36px;border-radius:11px;background:var(--danger-100);color:var(--danger-600);display:grid;place-items:center"><svg class="ic sm"><use href="../assets/icons.svg#i-x"></use></svg></div>
+                  <div><div style="font-size:12.5px;font-weight:700">إجازة سنوية</div><div class="m-small m-muted" style="font-size:10.5px">10 – 12 نوفمبر · 3 أيام</div></div>
+                </div>
+                <span class="m-badge bg-bad">مرفوض</span>
+              </div>
+              <div class="m-divider"></div>
+              <div class="m-small" style="font-size:10.5px;color:var(--danger-600)">سبب الرفض: تداخل مع فترة إغلاق المخزن</div>
+            </div>
+
+            <button class="m-btn ghost" style="margin-top:14px"><svg class="ic"><use href="../assets/icons.svg#i-plus"></use></svg> طلب إجازة جديد</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 09 NOTIFICATIONS -->
+  <div class="gal-item">
+    <div class="gal-cap"><div class="n">09</div><div class="t">الإشعارات</div><div class="d">Push · قراءة/غير مقروء · مرتبطة بالأحداث</div></div>
+    <div class="phone">
+      <div class="screen">
+        <div class="sbar" style="position:absolute;top:0;left:0;right:0"><span>9:41</span><div class="sicons"><svg><use href="../assets/icons.svg#i-signal"></use></svg><svg><use href="../assets/icons.svg#i-wifi"></use></svg><span class="batt"></span></div></div>
+        <div style="padding:52px 18px 12px;display:flex;align-items:center;gap:10px;background:#fff;border-bottom:1px solid var(--line)">
+          <div class="m-icbtn" style="background:var(--ink-50);border-color:var(--line);color:var(--ink-600)"><svg><use href="../assets/icons.svg#i-chevron-right"></use></svg></div>
+          <div style="font-size:16px;font-weight:800">الإشعارات</div>
+          <span class="m-small" style="color:var(--brand-600);font-weight:600;margin-inline-start:auto">تعليم الكل كمقروء</span>
+        </div>
+
+        <div class="m-body" style="background:#F6F5F9">
+          <div class="m-scroll" style="padding:12px 16px 24px">
+            <div class="m-small m-muted" style="margin:2px 4px 8px">اليوم</div>
+
+            <div class="m-card" style="padding:12px;background:#F4EFFB;border-color:var(--brand-200)">
+              <div class="m-row" style="align-items:flex-start;gap:9px">
+                <div style="width:36px;height:36px;border-radius:11px;background:var(--brand-500);color:#fff;display:grid;place-items:center;flex:none"><svg class="ic sm"><use href="../assets/icons.svg#i-shield-check"></use></svg></div>
+                <div style="flex:1">
+                  <div style="font-size:12px;font-weight:700">تم تسجيل حضورك بنجاح</div>
+                  <div class="m-small m-muted" style="font-size:10.5px;margin-top:2px">08:04 · المقر الرئيسي · داخل النطاق (24م)</div>
+                </div>
+                <span style="width:7px;height:7px;border-radius:50%;background:var(--brand-500);margin-top:6px"></span>
+              </div>
+            </div>
+
+            <div class="m-card" style="padding:12px;margin-top:8px;background:#F4EFFB;border-color:var(--brand-200)">
+              <div class="m-row" style="align-items:flex-start;gap:9px">
+                <div style="width:36px;height:36px;border-radius:11px;background:var(--warning-500);color:#fff;display:grid;place-items:center;flex:none"><svg class="ic sm"><use href="../assets/icons.svg#i-calendar-check"></use></svg></div>
+                <div style="flex:1">
+                  <div style="font-size:12px;font-weight:700">تم اعتماد طلب إجازتك</div>
+                  <div class="m-small m-muted" style="font-size:10.5px;margin-top:2px">إجازة مرضية · يومان · خُصمت من الرصيد</div>
+                </div>
+                <span style="width:7px;height:7px;border-radius:50%;background:var(--brand-500);margin-top:6px"></span>
+              </div>
+            </div>
+
+            <div class="m-card" style="padding:12px;margin-top:8px">
+              <div class="m-row" style="align-items:flex-start;gap:9px">
+                <div style="width:36px;height:36px;border-radius:11px;background:var(--success-100);color:var(--success-600);display:grid;place-items:center;flex:none"><svg class="ic sm"><use href="../assets/icons.svg#i-wallet"></use></svg></div>
+                <div style="flex:1">
+                  <div style="font-size:12px;font-weight:700">أُضيف رصيد إلى إجازتك السنوية</div>
+                  <div class="m-small m-muted" style="font-size:10.5px;margin-top:2px">+5 أيام · الرصيد الآن 14 يوم</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="m-small m-muted" style="margin:14px 4px 8px">أمس</div>
+
+            <div class="m-card" style="padding:12px">
+              <div class="m-row" style="align-items:flex-start;gap:9px">
+                <div style="width:36px;height:36px;border-radius:11px;background:var(--info-100);color:var(--info-600);display:grid;place-items:center;flex:none"><svg class="ic sm"><use href="../assets/icons.svg#i-calendar"></use></svg></div>
+                <div style="flex:1">
+                  <div style="font-size:12px;font-weight:700">عطلة رسمية قادمة</div>
+                  <div class="m-small m-muted" style="font-size:10.5px;margin-top:2px">عيد الاستقلال · 24 ديسمبر</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="m-card" style="padding:12px;margin-top:8px">
+              <div class="m-row" style="align-items:flex-start;gap:9px">
+                <div style="width:36px;height:36px;border-radius:11px;background:var(--warning-100);color:var(--warning-600);display:grid;place-items:center;flex:none"><svg class="ic sm"><use href="../assets/icons.svg#i-alert"></use></svg></div>
+                <div style="flex:1">
+                  <div style="font-size:12px;font-weight:700">تذكير: رصيدك أقل من 5 أيام</div>
+                  <div class="m-small m-muted" style="font-size:10.5px;margin-top:2px">يرجى التخطيط لإجازاتك قبل نهاية السنة</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10 PROFILE -->
+  <div class="gal-item">
+    <div class="gal-cap"><div class="n">10</div><div class="t">الملف الشخصي</div><div class="d">بيانات الموظف · الأجهزة · اللغة · الأمان</div></div>
+    <div class="phone">
+      <div class="screen">
+        <div class="sbar on-dark" style="position:absolute;top:0;left:0;right:0"><span>9:41</span><div class="sicons"><svg><use href="../assets/icons.svg#i-signal"></use></svg><svg><use href="../assets/icons.svg#i-wifi"></use></svg><span class="batt"></span></div></div>
+        <div class="m-head" style="padding-top:48px;padding-bottom:26px">
+          <div style="display:flex;align-items:center;gap:12px;padding-top:8px">
+            <div class="m-ava" style="width:60px;height:60px;font-size:22px">ع</div>
+            <div>
+              <div style="font-size:16.5px;font-weight:800">علي محمد الزوي</div>
+              <div style="font-size:11.5px;color:rgba(255,255,255,.62);margin-top:1px">مشرف إنتاج · الإنتاج</div>
+              <div class="m-row" style="gap:5px;margin-top:6px">
+                <span style="font-size:10px;background:rgba(255,255,255,.14);border-radius:5px;padding:1px 7px" class="m-mono">EMP-1024</span>
+                <span style="font-size:10px;background:rgba(23,160,109,.25);color:#8FE3C0;border-radius:5px;padding:1px 7px">نشط</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="m-body">
+          <div class="m-scroll" style="padding:14px 16px 96px">
+            <div class="m-card" style="padding:14px;margin-top:12px;position:relative;z-index:2;box-shadow:0 12px 26px -14px rgba(46,36,56,.3)">
+              <div style="display:flex;justify-content:space-between;text-align:center">
+                <div style="flex:1"><div style="font-size:17px;font-weight:800" class="m-mono">5</div><div class="m-small m-muted" style="font-size:10px">سنوات الخدمة</div></div>
+                <div style="width:1px;background:var(--ink-100)"></div>
+                <div style="flex:1"><div style="font-size:17px;font-weight:800;color:var(--success-600)" class="m-mono">96%</div><div class="m-small m-muted" style="font-size:10px">نسبة الحضور</div></div>
+                <div style="width:1px;background:var(--ink-100)"></div>
+                <div style="flex:1"><div style="font-size:17px;font-weight:800;color:var(--brand-600)" class="m-mono">14</div><div class="m-small m-muted" style="font-size:10px">رصيد الإجازات</div></div>
+              </div>
+            </div>
+
+            <div class="m-card" style="margin-top:12px;padding:0 14px">
+              <div class="m-between" style="padding:13px 0;border-bottom:1px solid var(--ink-100)">
+                <div class="m-row"><svg class="ic sm" style="color:var(--ink-400)"><use href="../assets/icons.svg#i-user"></use></svg><span style="font-size:12.5px">البيانات الشخصية</span></div>
+                <svg class="ic sm" style="color:var(--ink-300)"><use href="../assets/icons.svg#i-chevron-left"></use></svg>
+              </div>
+              <div class="m-between" style="padding:13px 0;border-bottom:1px solid var(--ink-100)">
+                <div class="m-row"><svg class="ic sm" style="color:var(--ink-400)"><use href="../assets/icons.svg#i-file-text"></use></svg><span style="font-size:12.5px">المستندات والملفات</span></div>
+                <div class="m-row" style="gap:6px"><span class="m-small m-muted" style="font-size:10.5px">4 ملفات</span><svg class="ic sm" style="color:var(--ink-300)"><use href="../assets/icons.svg#i-chevron-left"></use></svg></div>
+              </div>
+              <div class="m-between" style="padding:13px 0;border-bottom:1px solid var(--ink-100)">
+                <div class="m-row"><svg class="ic sm" style="color:var(--ink-400)"><use href="../assets/icons.svg#i-smartphone"></use></svg><span style="font-size:12.5px">الأجهزة المسجلة</span></div>
+                <div class="m-row" style="gap:6px"><span class="m-small m-muted" style="font-size:10.5px">iPhone 14</span><svg class="ic sm" style="color:var(--ink-300)"><use href="../assets/icons.svg#i-chevron-left"></use></svg></div>
+              </div>
+              <div class="m-between" style="padding:13px 0;border-bottom:1px solid var(--ink-100)">
+                <div class="m-row"><svg class="ic sm" style="color:var(--ink-400)"><use href="../assets/icons.svg#i-globe"></use></svg><span style="font-size:12.5px">اللغة</span></div>
+                <div class="m-row" style="gap:6px"><span class="m-small m-muted" style="font-size:10.5px">العربية</span><svg class="ic sm" style="color:var(--ink-300)"><use href="../assets/icons.svg#i-chevron-left"></use></svg></div>
+              </div>
+              <div class="m-between" style="padding:13px 0;border-bottom:1px solid var(--ink-100)">
+                <div class="m-row"><svg class="ic sm" style="color:var(--ink-400)"><use href="../assets/icons.svg#i-shield"></use></svg><span style="font-size:12.5px">الأمان والخصوصية</span></div>
+                <svg class="ic sm" style="color:var(--ink-300)"><use href="../assets/icons.svg#i-chevron-left"></use></svg>
+              </div>
+              <div class="m-between" style="padding:13px 0">
+                <div class="m-row"><svg class="ic sm" style="color:var(--ink-400)"><use href="../assets/icons.svg#i-info"></use></svg><span style="font-size:12.5px">المساعدة والدعم</span></div>
+                <svg class="ic sm" style="color:var(--ink-300)"><use href="../assets/icons.svg#i-chevron-left"></use></svg>
+              </div>
+            </div>
+
+            <button class="m-btn ghost" style="margin-top:12px;color:var(--danger-600);border-color:#F6C9CD"><svg class="ic"><use href="../assets/icons.svg#i-log-out"></use></svg> تسجيل الخروج</button>
+            <div class="m-small m-muted" style="text-align:center;margin-top:12px;font-size:10px">Maggadit HR · الإصدار 1.0.0</div>
+          </div>
+        </div>
+
+        <div class="tabbar">
+          <div class="tab"><svg><use href="../assets/icons.svg#i-home"></use></svg>الرئيسية</div>
+          <div class="tab"><svg><use href="../assets/icons.svg#i-history"></use></svg>سجلي</div>
+          <div class="tab mid"><div class="fab"><svg><use href="../assets/icons.svg#i-fingerprint"></use></svg></div></div>
+          <div class="tab"><svg><use href="../assets/icons.svg#i-calendar-check"></use></svg>الإجازات</div>
+          <div class="tab on"><svg><use href="../assets/icons.svg#i-user"></use></svg>ملفي</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 11 HOLIDAYS -->
+  <div class="gal-item">
+    <div class="gal-cap"><div class="n">11</div><div class="t">العطلات الرسمية</div><div class="d">العطلة القادمة · العد التنازلي · التقويم</div></div>
+    <div class="phone">
+      <div class="screen">
+        <div class="sbar on-dark" style="position:absolute;top:0;left:0;right:0"><span>9:41</span><div class="sicons"><svg><use href="../assets/icons.svg#i-signal"></use></svg><svg><use href="../assets/icons.svg#i-wifi"></use></svg><span class="batt"></span></div></div>
+        <div class="m-head" style="padding-top:48px;padding-bottom:16px">
+          <div class="m-head-row" style="padding-top:0">
+            <div class="m-icbtn"><svg><use href="../assets/icons.svg#i-chevron-right"></use></svg></div>
+            <div>
+              <div class="m-name" style="font-size:15px">العطلات الرسمية</div>
+              <div class="m-hello">السنة 2026</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="m-body">
+          <div class="m-scroll" style="padding:14px 16px 24px">
+
+            <div class="m-card" style="padding:16px;background:linear-gradient(150deg,#5B4380,#3C2F4D);border:0;color:#fff">
+              <div class="m-between">
+                <span style="font-size:10.5px;background:rgba(255,255,255,.14);border-radius:6px;padding:2px 8px">العطلة القادمة</span>
+                <span style="font-size:10.5px;color:rgba(255,255,255,.65)">بعد 11 يوماً</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;margin-top:12px">
+                <div style="width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.12);display:grid;place-items:center">
+                  <svg class="ic" style="width:24px;height:24px"><use href="../assets/icons.svg#i-star"></use></svg>
+                </div>
+                <div>
+                  <div style="font-size:15.5px;font-weight:800">عيد الاستقلال</div>
+                  <div style="font-size:11px;color:rgba(255,255,255,.6);margin-top:2px">الخميس 24 ديسمبر · عطلة وطنية</div>
+                </div>
+                <div style="margin-inline-start:auto;text-align:center">
+                  <div style="font-size:26px;font-weight:800;line-height:1" class="m-mono">11</div>
+                  <div style="font-size:9px;color:rgba(255,255,255,.6)">يوم</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="m-sec"><div class="st">العطلات القادمة</div><div class="sl">الكل</div></div>
+
+            <div class="m-card" style="padding:0 14px">
+              <div class="m-between" style="padding:12px 0;border-bottom:1px solid var(--ink-100)">
+                <div class="m-row" style="gap:10px">
+                  <div style="width:42px;text-align:center"><div style="font-size:10px;color:var(--ink-400)">ديسمبر</div><div style="font-size:16px;font-weight:800" class="m-mono">24</div></div>
+                  <div><div style="font-size:12.5px;font-weight:700">عيد الاستقلال</div><div class="m-small m-muted" style="font-size:10.5px">عطلة وطنية · جميع المواقع</div></div>
+                </div>
+                <span class="m-badge bg-brand">رسمية</span>
+              </div>
+              <div class="m-between" style="padding:12px 0;border-bottom:1px solid var(--ink-100)">
+                <div class="m-row" style="gap:10px">
+                  <div style="width:42px;text-align:center"><div style="font-size:10px;color:var(--ink-400)">فبراير</div><div style="font-size:16px;font-weight:800" class="m-mono">17</div></div>
+                  <div><div style="font-size:12.5px;font-weight:700">يوم الشهيد</div><div class="m-small m-muted" style="font-size:10.5px">عطلة وطنية · جميع المواقع</div></div>
+                </div>
+                <span class="m-badge bg-brand">رسمية</span>
+              </div>
+              <div class="m-between" style="padding:12px 0">
+                <div class="m-row" style="gap:10px">
+                  <div style="width:42px;text-align:center"><div style="font-size:10px;color:var(--ink-400)">مارس</div><div style="font-size:16px;font-weight:800" class="m-mono">20</div></div>
+                  <div><div style="font-size:12.5px;font-weight:700">عيد الفطر</div><div class="m-small m-muted" style="font-size:10.5px">دينية · 3 أيام</div></div>
+                </div>
+                <span class="m-badge bg-info">دينية</span>
+              </div>
+            </div>
+
+            <div class="m-card pad" style="margin-top:12px">
+              <div class="m-between">
+                <div class="m-small m-muted">الأيام الرسمية المتبقية 2026</div>
+                <div style="font-size:14px;font-weight:800" class="m-mono">7</div>
+              </div>
+              <div class="m-progress" style="margin-top:9px"><span style="width:58%"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</main>
+</body>
+</html>

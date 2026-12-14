@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Models\EmployeeLeaveBalance;
+use App\Models\LeaveRequest;
+use App\Models\LeaveType;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class LeaveTypeController extends Controller
+{
+    public function index(Request $request): View
+    {
+        return view('admin.leave-types.index', [
+            'types' => LeaveType::query()->orderBy('sort_order')->get(),
+        ]);
+    }
+
+    public function create(): View
+    {
+        return view('admin.leave-types.create');
+    }
+
+    public function edit(LeaveType $leaveType): View
+    {
+        return view('admin.leave-types.edit', ['leaveType' => $leaveType]);
+    }
+
+    public function show(LeaveType $leaveType): View
+    {
+        return view('admin.leave-types.show', [
+            'leaveType' => $leaveType,
+            'requests' => LeaveRequest::query()->with('employee')->where('leave_type_id', $leaveType->id)->latest('submitted_at')->limit(10)->get(),
+            'balancesCount' => EmployeeLeaveBalance::query()->where('leave_type_id', $leaveType->id)->count(),
+            'approvedCount' => LeaveRequest::query()->where('leave_type_id', $leaveType->id)->where('status', 'approved')->count(),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        abort_unless($request->user()->can('leave-types.create'), 403);
+
+        $leaveType = LeaveType::query()->create($this->validated($request));
+
+        return redirect()->route('admin.leave-types.show', $leaveType)->with('status', __('تمت إضافة نوع الإجازة.'));
+    }
+
+    public function update(Request $request, LeaveType $leaveType): RedirectResponse
+    {
+        abort_unless($request->user()->can('leave-types.update'), 403);
+
+        $leaveType->update($this->validated($request));
+
+        return redirect()->route('admin.leave-types.show', $leaveType)->with('status', __('تم تحديث نوع الإجازة.'));
+    }
+
+    private function validated(Request $request): array
+    {
+        $data = $request->validate([
+            'code' => ['required', 'string', 'max:30', 'unique:leave_types,code,'.($request->route('leaveType')?->id ?? 'NULL')],
+            'name_ar' => ['required', 'string', 'max:255'],
+            'name_en' => ['nullable', 'string', 'max:255'],
+            'annual_days' => ['required', 'numeric', 'min:0', 'max:365'],
+            'max_carry_over_days' => ['nullable', 'numeric', 'min:0', 'max:365'],
+            'sort_order' => ['nullable', 'integer', 'min:0'],
+        ]);
+
+        foreach (['requires_approval', 'deducts_balance', 'carry_over', 'counts_holidays', 'counts_weekends', 'is_paid', 'is_active'] as $flag) {
+            $data[$flag] = $request->boolean($flag);
+        }
+
+        return $data;
+    }
+}

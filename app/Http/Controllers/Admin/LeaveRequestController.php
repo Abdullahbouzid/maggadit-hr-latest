@@ -1,0 +1,92 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Enums\LeaveRequestStatus;
+use App\Exceptions\LeaveException;
+use App\Models\LeaveRequest;
+use App\Models\LeaveType;
+use App\Services\Audit\AuditLogger;
+use App\Services\Leave\LeaveRequestService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class LeaveRequestController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $query = LeaveRequest::query()->with(['employee', 'leaveType', 'decidedBy']);
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->string('status'));
+        }
+        if ($request->filled('type')) {
+            $query->where('leave_type_id', $request->integer('type'));
+        }
+        if ($request->filled('q')) {
+            $term = $request->string('q');
+            $query->whereHas('employee', fn ($q) => $q->search($term));
+        }
+
+        return view('admin.leave-requests.index', [
+            'requests' => $query->latest('submitted_at')->paginate(15)->withQueryString(),
+            'types' => LeaveType::query()->orderBy('sort_order')->get(),
+            'statuses' => LeaveRequestStatus::cases(),
+            'counts' => [
+                'pending' => LeaveRequest::query()->pending()->count(),
+                'approved' => LeaveRequest::query()->where('status', 'approved')->count(),
+                'rejected' => LeaveRequest::query()->where('status', 'rejected')->count(),
+            ],
+        ]);
+    }
+
+    public function show(LeaveRequest $leave): View
+    {
+        $leave->load(['employee.department', 'employee.workLocation', 'leaveType', 'decidedBy', 'approvals.approver']);
+
+        return view('admin.leave-requests.show', ['leave' => $leave]);
+    }
+
+    public function rejectForm(LeaveRequest $leave): View
+    {
+        abort_unless(request()->user()->can('leave-requests.approve'), 403);
+
+        return view('admin.leave-requests.reject', ['leave' => $leave->load(['employee', 'leaveType'])]);
+    }
+
+    public function approve(Request $request, LeaveRequest $leave, LeaveRequestService $service): RedirectResponse
+    {
+        abort_unless($request->user()->can('leave-requests.approve'), 403);
+
+        try {
+            $service->approve($leave, $request->user(), $request->string('notes')->toString() ?: null);
+        } catch (LeaveException $e) {
+            return back()->withErrors(['leave' => $e->getMessage()]);
+        }
+
+        AuditLogger::log(
+            'leave.approved',
+            __('اعتماد طلب إجازة للموظف ').$leave->employee?->full_name_ar,
+            $leave,
+            ['days' => $leave->days],
+        );
+
+        return redirect()->route('admin.leave-requests.show', $leave)->with('status', __('تم اعتماد الطلب وخصم الرصيد تلقائياً.'));
+    }
+
+    public function reject(Request $request, LeaveRequest $leave, LeaveRequestService $service): RedirectResponse
+    {
+        abort_unless($request->user()->can('leave-requests.approve'), 403);
+
+        $data = $request->validate(['notes' => ['required', 'string', 'max:500']]);
+
+        try {
+            $service->reject($leave, $request->user(), $data['notes']);
+        } catch (LeaveException $e) {
+            return back()->withInput()->withErrors(['leave' => $e->getMessage()]);
+        }
+
+        return redirect()->route('admin.leave-requests.show', $leave)->with('status', __('تم رفض الطلب دون خصم الرصيد.'));
+    }
+}

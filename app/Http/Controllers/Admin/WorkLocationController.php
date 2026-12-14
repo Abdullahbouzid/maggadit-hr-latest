@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Models\Employee;
+use App\Models\WorkLocation;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class WorkLocationController extends Controller
+{
+    public function index(Request $request): View
+    {
+        return view('admin.locations.index', [
+            'locations' => WorkLocation::query()->withCount('employees')->orderBy('name_ar')->get(),
+            'managers' => Employee::query()->active()->orderBy('full_name_ar')->get(),
+        ]);
+    }
+
+    public function create(): View
+    {
+        return view('admin.locations.create', [
+            'managers' => Employee::query()->active()->orderBy('full_name_ar')->get(),
+        ]);
+    }
+
+    public function edit(WorkLocation $location): View
+    {
+        return view('admin.locations.edit', [
+            'location' => $location,
+            'managers' => Employee::query()->active()->orderBy('full_name_ar')->get(),
+        ]);
+    }
+
+    public function show(WorkLocation $location): View
+    {
+        $location->load('manager');
+        $location->loadCount('employees');
+
+        return view('admin.locations.show', [
+            'location' => $location,
+            'employees' => $location->employees()->with(['department', 'jobPosition'])->orderBy('full_name_ar')->get(),
+            'mapLocations' => collect([$location]),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        abort_unless($request->user()->can('work-locations.create'), 403);
+
+        $location = WorkLocation::query()->create($this->validated($request));
+
+        return redirect()->route('admin.locations.show', $location)->with('status', __('تمت إضافة موقع العمل.'));
+    }
+
+    public function update(Request $request, WorkLocation $location): RedirectResponse
+    {
+        abort_unless($request->user()->can('work-locations.update'), 403);
+
+        $location->update($this->validated($request));
+
+        return redirect()->route('admin.locations.show', $location)->with('status', __('تم تحديث موقع العمل.'));
+    }
+
+    private function validated(Request $request): array
+    {
+        $data = $request->validate([
+            'code' => ['required', 'string', 'max:20', 'unique:work_locations,code,'.($request->route('location')?->id ?? 'NULL')],
+            'name_ar' => ['required', 'string', 'max:255'],
+            'name_en' => ['nullable', 'string', 'max:255'],
+            'city' => ['nullable', 'string', 'max:100'],
+            'address' => ['nullable', 'string', 'max:255'],
+            'latitude' => ['required', 'numeric', 'between:-90,90'],
+            'longitude' => ['required', 'numeric', 'between:-180,180'],
+            'geofence_radius_m' => ['required', 'integer', 'min:10', 'max:5000'],
+            'manager_id' => ['nullable', 'exists:employees,id'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $data['is_active'] = $request->boolean('is_active');
+
+        return $data;
+    }
+}

@@ -1,0 +1,120 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Models\Department;
+use App\Models\Employee;
+use App\Models\JobPosition;
+use App\Services\Audit\AuditLogger;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class DepartmentController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $departments = Department::query()
+            ->with(['manager', 'children.manager'])
+            ->withCount(['employees', 'positions'])
+            ->orderBy('name_ar')
+            ->get();
+
+        return view('admin.departments.index', [
+            'departments' => $departments,
+            'roots' => $departments->whereNull('parent_id')->values(),
+            'positions' => JobPosition::query()->with('department')->withCount('employees')->orderBy('title_ar')->get(),
+            'totalEmployees' => Employee::query()->count(),
+            'managers' => Employee::query()->orderBy('full_name_ar')->get(['id', 'full_name_ar', 'employee_number']),
+        ]);
+    }
+
+    public function create(): View
+    {
+        return view('admin.departments.create', $this->formData());
+    }
+
+    public function edit(Department $department): View
+    {
+        return view('admin.departments.edit', $this->formData($department) + ['department' => $department]);
+    }
+
+    public function show(Department $department): View
+    {
+        $department->load(['manager', 'parent', 'children.manager']);
+
+        return view('admin.departments.show', [
+            'department' => $department,
+            'employees' => $department->employees()->with(['jobPosition', 'workLocation'])->orderBy('full_name_ar')->get(),
+            'positions' => $department->positions()->withCount('employees')->orderBy('title_ar')->get(),
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function formData(?Department $department = null): array
+    {
+        return [
+            'department' => $department,
+            'departments' => Department::query()
+                ->when($department, fn ($q) => $q->whereKeyNot($department->id))
+                ->orderBy('name_ar')
+                ->get(),
+            'managers' => Employee::query()->orderBy('full_name_ar')->get(['id', 'full_name_ar', 'employee_number']),
+        ];
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        abort_unless($request->user()->can('departments.create'), 403);
+
+        $department = Department::query()->create($this->validated($request));
+
+        AuditLogger::log('department.created', __('إضافة قسم: ').$department->name_ar, $department);
+
+        return redirect()->route('admin.departments.index')->with('status', __('تمت إضافة القسم إلى الهيكل التنظيمي.'));
+    }
+
+    public function update(Request $request, Department $department): RedirectResponse
+    {
+        abort_unless($request->user()->can('departments.update'), 403);
+
+        $department->update($this->validated($request, $department));
+
+        AuditLogger::log('department.updated', __('تعديل قسم: ').$department->name_ar, $department);
+
+        return redirect()->route('admin.departments.index')->with('status', __('تم تحديث بيانات القسم.'));
+    }
+
+    public function destroy(Request $request, Department $department): RedirectResponse
+    {
+        abort_unless($request->user()->can('departments.delete'), 403);
+
+        if ($department->employees()->exists() || $department->children()->exists()) {
+            return back()->withErrors(['department' => __('لا يمكن حذف قسم يحتوي على موظفين أو أقسام فرعية.')]);
+        }
+
+        $department->delete();
+
+        AuditLogger::log('department.deleted', __('حذف قسم: ').$department->name_ar);
+
+        return redirect()->route('admin.departments.index')->with('status', __('تم حذف القسم.'));
+    }
+
+    private function validated(Request $request, ?Department $department = null): array
+    {
+        $data = $request->validate([
+            'code' => ['required', 'string', 'max:20', 'unique:departments,code,'.($department?->id ?? 'NULL')],
+            'name_ar' => ['required', 'string', 'max:100'],
+            'name_en' => ['nullable', 'string', 'max:100'],
+            'parent_id' => ['nullable', 'exists:departments,id', 'not_in:'.($department?->id ?? 0)],
+            'manager_id' => ['nullable', 'exists:employees,id'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        $data['is_active'] = $request->boolean('is_active', true);
+
+        return $data;
+    }
+}

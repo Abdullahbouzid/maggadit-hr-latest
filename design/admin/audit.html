@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سجل التدقيق — Maggadit HR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<body data-page="audit">
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">سجل التدقيق</h1>
+          <p class="page-desc">كل العمليات الحساسة مسجلة ولا يمكن تعديلها أو حذفها</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-outline"><svg class="i"><use href="../assets/icons.svg#i-download"></use></svg> تصدير</button>
+        </div>
+      </div>
+
+      <div class="card mb-16">
+        <div class="card-body" style="padding:14px 20px">
+          <div class="row wrap" style="gap:10px">
+            <div class="input-group" style="width:250px"><svg class="i"><use href="../assets/icons.svg#i-search"></use></svg><input class="input" placeholder="بحث في السجل…"></div>
+            <select class="select" style="width:170px"><option>كل المستخدمين</option><option>سارة المهدي</option><option>سالم بن سعيد</option></select>
+            <select class="select" style="width:170px"><option>كل الوحدات</option><option>الحضور</option><option>الإجازات</option><option>الموظفون</option></select>
+            <select class="select" style="width:150px"><option>كل العمليات</option><option>إنشاء</option><option>تعديل</option><option>حذف</option><option>اعتماد</option></select>
+            <button class="btn btn-outline btn-sm" style="height:42px"><svg class="i"><use href="../assets/icons.svg#i-filter"></use></svg> تطبيق</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>الوقت</th><th>المستخدم</th><th>العملية</th><th>الوحدة</th><th>التفاصيل</th><th>عنوان IP</th></tr></thead>
+            <tbody>
+              <tr>
+                <td class="num small">13/12 · 10:42:11</td>
+                <td><div class="person"><div class="avatar sm">س</div><div class="p-name" style="font-size:13px">سارة المهدي</div></div></td>
+                <td><span class="badge b-brand">اعتماد</span></td>
+                <td class="small">طلبات الإجازات</td>
+                <td class="small">اعتماد طلب <b>#LR-2026-1182</b> — أحمد الورفلي (5 أيام)</td>
+                <td class="num small muted">197.245.xx.xx</td>
+              </tr>
+              <tr>
+                <td class="num small">13/12 · 10:15:04</td>
+                <td><div class="person"><div class="avatar sm">س</div><div class="p-name" style="font-size:13px">سارة المهدي</div></div></td>
+                <td><span class="badge b-success">إنشاء</span></td>
+                <td class="small">أرصدة الإجازات</td>
+                <td class="small">شحن 5 أيام لـ <b>أحمد الورفلي</b> — إجازة سنوية (9 → 14)</td>
+                <td class="num small muted">197.245.xx.xx</td>
+              </tr>
+              <tr>
+                <td class="num small">13/12 · 09:31:47</td>
+                <td><div class="person"><div class="avatar sm">ن</div><div class="p-name" style="font-size:13px">نظام (تلقائي)</div></div></td>
+                <td><span class="badge b-warning">تعديل</span></td>
+                <td class="small">الحضور</td>
+                <td class="small">احتساب تأخير 12 دقيقة — <b>نورا الفيتوري</b></td>
+                <td class="num small muted">—</td>
+              </tr>
+              <tr>
+                <td class="num small">13/12 · 08:02:19</td>
+                <td><div class="person"><div class="avatar sm">ع</div><div class="p-name" style="font-size:13px">علي الزوي</div></div></td>
+                <td><span class="badge b-info">تسجيل</span></td>
+                <td class="small">الحضور</td>
+                <td class="small">تسجيل حضور — المقر الرئيسي (24م) · GPS ±8م</td>
+                <td class="num small muted">197.245.xx.xx</td>
+              </tr>
+              <tr>
+                <td class="num small">12/12 · 16:20:55</td>
+                <td><div class="person"><div class="avatar sm">خ</div><div class="p-name" style="font-size:13px">خالد منصور</div></div></td>
+                <td><span class="badge b-danger">رفض</span></td>
+                <td class="small">الحضور</td>
+                <td class="small">رفض محاولة انصراف خارج النطاق — <b>سامي عبد الرحيم</b> (248م)</td>
+                <td class="num small muted">197.245.xx.xx</td>
+              </tr>
+              <tr>
+                <td class="num small">12/12 · 11:08:33</td>
+                <td><div class="person"><div class="avatar sm">س</div><div class="p-name" style="font-size:13px">سارة المهدي</div></div></td>
+                <td><span class="badge b-warning">تعديل</span></td>
+                <td class="small">الموظفون</td>
+                <td class="small">تعديل بيانات <b>مريم عبد الله</b> — تغيير القسم إلى الجودة</td>
+                <td class="num small muted">197.245.xx.xx</td>
+              </tr>
+              <tr>
+                <td class="num small">12/12 · 09:00:00</td>
+                <td><div class="person"><div class="avatar sm">ن</div><div class="p-name" style="font-size:13px">نظام (تلقائي)</div></div></td>
+                <td><span class="badge b-neutral">نسخ احتياطي</span></td>
+                <td class="small">النظام</td>
+                <td class="small">نسخة احتياطية يومية ناجحة — 1.2GB</td>
+                <td class="num small muted">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="between" style="padding:14px 20px;border-top:1px solid var(--line)">
+          <span class="small muted">عرض 1 – 7 من 12,480 سجل</span>
+          <div class="row" style="gap:4px">
+            <button class="btn btn-outline btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-chevron-right"></use></svg></button>
+            <button class="btn btn-primary btn-icon">1</button>
+            <button class="btn btn-ghost btn-icon">2</button>
+            <button class="btn btn-ghost btn-icon">3</button>
+            <button class="btn btn-outline btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-chevron-left"></use></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="note mt-16">
+        <svg class="i"><use href="../assets/icons.svg#i-shield-check"></use></svg>
+        <div><b>سياسة الاحتفاظ:</b> تُحفظ سجلات التدقيق 24 شهراً، وسجلات الحضور 5 سنوات. السجلات للقراءة فقط ولا يمكن تعديلها حتى بواسطة مدير النظام.</div>
+      </div>
+
+    </main>
+  </div>
+</div>
+<script src="../assets/shell.js"></script>
+</body>
+</html>

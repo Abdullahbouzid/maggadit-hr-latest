@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دليل التصميم — Maggadit HR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
+  .topnav {
+    position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.86);
+    backdrop-filter: saturate(180%) blur(14px); border-bottom: 1px solid var(--line);
+  }
+  .topnav .wrap { height: 68px; display: flex; align-items: center; gap: 14px; }
+  .topnav img { width: 38px; height: 38px; }
+  .topnav .tn-name { font-weight: 800; font-size: 15px; line-height: 1.2; }
+  .topnav .tn-sub { font-size: 10px; color: var(--ink-400); }
+  .topnav nav { margin-inline-start: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+  .topnav nav a { font-size: 12.5px; font-weight: 600; color: var(--ink-500); padding: 7px 11px; border-radius: 8px; }
+  .topnav nav a:hover { background: var(--brand-50); color: var(--brand-600); }
+
+  .hero { padding: 54px 0 30px; }
+  .hero-grid { display: grid; grid-template-columns: 1.25fr .75fr; gap: 36px; align-items: center; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 700; color: var(--brand-600); background: var(--brand-100); border-radius: 99px; padding: 5px 12px; letter-spacing: .02em; }
+  .hero h1 { font-size: 44px; line-height: 1.15; letter-spacing: -.03em; margin: 16px 0 12px; }
+  .hero h1 span { color: var(--brand-500); }
+  .hero p { font-size: 15px; color: var(--ink-500); line-height: 1.85; max-width: 560px; }
+  .hero-actions { display: flex; gap: 10px; margin-top: 24px; flex-wrap: wrap; }
+  .logo-card {
+    background: radial-gradient(100% 80% at 80% 0%, rgba(138,107,174,.5), transparent 60%), linear-gradient(160deg, #2E2438, #1F1927);
+    border-radius: 26px; padding: 38px; text-align: center; box-shadow: var(--shadow-lg); color: #fff;
+  }
+  .logo-card img { width: 120px; height: 120px; filter: drop-shadow(0 14px 30px rgba(0,0,0,.4)); }
+  .logo-card .lw { font-size: 27px; font-weight: 800; margin-top: 14px; letter-spacing: -.02em; }
+  .logo-card .lw span { color: var(--brand-400); }
+  .logo-card .la { font-size: 11.5px; color: rgba(255,255,255,.55); margin-top: 3px; }
+  .logo-card .le { font-size: 9.5px; color: rgba(255,255,255,.35); letter-spacing: .16em; margin-top: 8px; }
+
+  .sec { padding: 46px 0 8px; }
+  .sec-head { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 20px; }
+  .sec-num { font-family: var(--font-en); font-size: 12px; font-weight: 700; color: var(--brand-400); letter-spacing: .12em; }
+  .sec-title { font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+  .sec-desc { font-size: 13px; color: var(--ink-500); margin-top: 3px; max-width: 640px; }
+
+  .swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+  .sw { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #fff; }
+  .sw .chipc { height: 74px; }
+  .sw .meta { padding: 9px 11px; }
+  .sw .nm { font-size: 11.5px; font-weight: 700; }
+  .sw .hx { font-family: var(--font-en); font-size: 10.5px; color: var(--ink-400); }
+
+  .type-row { display: flex; align-items: baseline; gap: 18px; padding: 14px 0; border-bottom: 1px dashed var(--ink-150); }
+  .type-row:last-child { border-bottom: 0; }
+  .type-row .tx { flex: 1; }
+  .type-row .tm { font-family: var(--font-en); font-size: 11px; color: var(--ink-400); width: 150px; text-align: end; flex: none; }
+
+  .comp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .demo-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+  .screen-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .screen-link { display: flex; align-items: center; gap: 10px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 11px; background: #fff; font-size: 13px; font-weight: 600; color: var(--ink-700); }
+  .screen-link:hover { border-color: var(--brand-300); background: var(--brand-50); color: var(--brand-700); }
+  .screen-link .n { font-family: var(--font-en); font-size: 10.5px; color: var(--ink-300); width: 20px; }
+  .screen-link .i { margin-inline-start: auto; color: var(--ink-300); width: 15px; height: 15px; }
+
+  .principle { padding: 16px 18px; border-radius: 14px; background: #fff; border: 1px solid var(--line); }
+  .principle .pi { width: 36px; height: 36px; border-radius: 10px; background: var(--brand-100); color: var(--brand-600); display: grid; place-items: center; margin-bottom: 10px; }
+  .principle h4 { font-size: 13.5px; margin-bottom: 4px; }
+  .principle p { font-size: 12px; color: var(--ink-500); line-height: 1.7; }
+
+  .foot { border-top: 1px solid var(--line); margin-top: 54px; padding: 26px 0 40px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .foot .small { color: var(--ink-400); }
+  .foot .right { margin-inline-start: auto; display: flex; gap: 8px; }
+
+  @media (max-width: 1000px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .swatches { grid-template-columns: repeat(3, 1fr); }
+    .comp-grid { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 34px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topnav">
+  <div class="wrap">
+    <img src="assets/logo-mark-brand.svg" alt="Maggadit">
+    <div>
+      <div class="tn-name">Maggadit HR</div>
+      <div class="tn-sub">نظام الحضور والإجازات</div>
+    </div>
+    <nav>
+      <a href="#brand">الهوية</a>
+      <a href="#colors">الألوان</a>
+      <a href="#type">الخطوط</a>
+      <a href="#components">المكوّنات</a>
+      <a href="#screens">الشاشات</a>
+      <a href="blueprint.html">الهيكل التقني</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow"><svg class="i i-sm"><use href="assets/icons.svg#i-sparkles"></use></svg> تصميم واجهات · الإصدار 1.0</span>
+        <h1>هوية بصرية هادئة،<br>وواجهات <span>دقيقة وسريعة</span>.</h1>
+        <p>دليل تصميم نظام <b>Maggadit HR</b> لإدارة الحضور والانصراف والإجازات — مبني على ألوان الشعار، ويدعم العربية RTL والإنجليزية LTR، مع لوحة تحكم إدارية وتطبيق موظفين.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="admin/dashboard.html"><svg class="i"><use href="assets/icons.svg#i-monitor"></use></svg> لوحة التحكم</a>
+          <a class="btn btn-outline btn-lg" href="mobile/index.html"><svg class="i"><use href="assets/icons.svg#i-smartphone"></use></svg> تطبيق الموظف</a>
+          <a class="btn btn-ghost btn-lg" href="blueprint.html"><svg class="i"><use href="assets/icons.svg#i-layers"></use></svg> الهيكل التقني وERD</a>
+        </div>
+      </div>
+      <div class="logo-card">
+        <img src="assets/logo-mark-white.svg" alt="Maggadit">
+        <div class="lw">Magga<span>dit</span></div>
+        <div class="la">ماغاديت للصناعات الغذائية</div>
+        <div class="le">MAGGADIT FOR FOOD INDUSTRIES</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BRAND -->
+  <section class="sec" id="brand">
+    <div class="sec-head"><div><div class="sec-num">01 — BRAND</div><div class="sec-title">الشعار والهوية</div>
+      <div class="sec-desc">الشعار مبني على معيّن هندسي متشابك؛ استُخدم كما هو مع إعادة رسم نظيفة بمساحات حماية واضحة.</div></div></div>
+    <div class="grid g3">
+      <div class="card"><div class="card-body" style="background:linear-gradient(160deg,#2E2438,#1F1927);border-radius:17px;text-align:center;padding:34px">
+        <img src="assets/logo-mark-white.svg" width="76" height="76" alt="">
+        <div style="color:#fff;font-weight:800;font-size:19px;margin-top:12px">Maggadit</div>
+        <div class="small" style="color:rgba(255,255,255,.5);font-size:10.5px">النسخة الأساسية على الخلفيات الداكنة</div>
+      </div></div>
+      <div class="card"><div class="card-body" style="background:#fff;border-radius:17px;text-align:center;padding:34px">
+        <img src="assets/logo-mark-brand.svg" width="76" height="76" alt="">
+        <div style="color:var(--brand-900);font-weight:800;font-size:19px;margin-top:12px">Maggadit</div>
+        <div class="small muted" style="font-size:10.5px">النسخة على الخلفيات الفاتحة</div>
+      </div></div>
+      <div class="card"><div class="card-body">
+        <div style="font-size:12px;font-weight:700;color:var(--brand-600);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">قواعد الاستخدام</div>
+        <div class="kpi-row" style="padding:7px 0"><span class="small muted">مساحة الحماية</span><span class="small" style="font-weight:600">= نصف ارتفاع الشعار</span></div>
+        <div class="kpi-row" style="padding:7px 0"><span class="small muted">الحد الأدنى</span><span class="small" style="font-weight:600">28px للشعار المختصر</span></div>
+        <div class="kpi-row" style="padding:7px 0"><span class="small muted">لا تستخدم</span><span class="small" style="font-weight:600">تدرّجات أو ظلال ثقيلة</span></div>
+        <div class="note mt-16" style="padding:9px 11px;font-size:11px"><svg class="i i-sm"><use href="assets/icons.svg#i-info"></use></svg><div>البنفسجي من الشعار، والرمادي الفحمي للخلفيات الداكنة.</div></div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- COLORS -->
+  <section class="sec" id="colors">
+    <div class="sec-head"><div><div class="sec-num">02 — COLOR</div><div class="sec-title">نظام الألوان</div>
+      <div class="sec-desc">لون أساسي واحد (بنفسجي ماغاديت) + رمادي محايد + ألوان دلالية واضحة للحضور والتأخير والغياب.</div></div></div>
+
+    <div class="swatches mb-16">
+      <div class="sw"><div class="chipc" style="background:#211A2C"></div><div class="meta"><div class="nm">Brand 950</div><div class="hx">#211A2C</div></div></div>
+      <div class="sw"><div class="chipc" style="background:#3C2F4D"></div><div class="meta"><div class="nm">Brand 800</div><div class="hx">#3C2F4D</div></div></div>
+      <div class="sw"><div class="chipc" style="background:#6A4E8D"></div><div class="meta"><div class="nm">Brand 600</div><div class="hx">#6A4E8D</div></div></div>
+      <div class="sw"><div class="chipc" style="background:#8A6BAE"></div><div class="meta"><div class="nm">Brand 500</div><div class="hx">#8A6BAE</div></div></div>
+      <div class="sw"><div class="chipc" style="background:#C4B0DC"></div><div class="meta"><div class="nm">Brand 300</div><div class="hx">#C4B0DC</div></div></div>
+      <div class="sw"><div class="chipc" style="background:#EFE9F8"></div><div class="meta"><div class="nm">Brand 100</div><div class="hx">#EFE9F8</div></div></div>
+    </div>
+
+    <div class="swatches mb-16">
+      <div class="sw"><div class="chipc" style="background:#221F29"></div><div class="meta"><div class="nm">Ink 900</div><div class="hx">#221F29</div></div></div>
+      <div class="sw"><div class="chipc" style="background:#6E6A78"></div><div class="meta"><div class="nm">Ink 500</div><div class="hx">#6E6A78</div></div></div>
+      <div class="sw"><div class="chipc" style="background:#E7E4ED"></div><div class="meta"><div class="nm">Line</div><div class="hx">#E7E4ED</div></div></div>
+      <div class="sw"><div class="chipc" style="background:#F6F5F9"></div><div class="meta"><div class="nm">Surface</div><div class="hx">#F6F5F9</div></div></div>
+      <div class="sw"><div class="chipc" style="background:#17A06D"></div><div class="meta"><div class="nm">Success</div><div class="hx">#17A06D</div></div></div>
+      <div class="sw"><div class="chipc" style="background:#D98A0B"></div><div class="meta"><div class="nm">Warning</div><div class="hx">#D98A0B</div></div></div>
+      <div class="sw"><div class="chipc" style="background:#D64550"></div><div class="meta"><div class="nm">Danger</div><div class="hx">#D64550</div></div></div>
+      <div class="sw"><div class="chipc" style="background:#3B87C7"></div><div class="meta"><div class="nm">Info</div><div class="hx">#3B87C7</div></div></div>
+    </div>
+
+    <div class="card"><div class="card-body" style="display:flex;gap:26px;flex-wrap:wrap;align-items:center">
+      <div><div class="small muted mb-8">دلالة الحالات</div><div class="demo-row">
+        <span class="badge b-success">حاضر</span><span class="badge b-warning">متأخر</span><span class="badge b-danger">غائب</span>
+        <span class="badge b-info">إجازة</span><span class="badge b-brand">عمل إضافي</span><span class="badge b-neutral">نصف يوم</span>
+      </div></div>
+      <div style="margin-inline-start:auto"><div class="small muted mb-8">نطاق GPS</div><div class="demo-row">
+        <span class="badge b-success no-dot">داخل النطاق</span><span class="badge b-danger no-dot">خارج النطاق</span><span class="badge b-warning no-dot">دقة منخفضة</span>
+      </div></div>
+    </div></div>
+  </section>
+
+  <!-- TYPE -->
+  <section class="sec" id="type">
+    <div class="sec-head"><div><div class="sec-num">03 — TYPOGRAPHY</div><div class="sec-title">الخطوط والقياسات</div>
+      <div class="sec-desc">Tajawal للعربية وInter للأرقام واللاتينية. الأرقام دائماً tabular-nums لضمان محاذاة الجداول.</div></div></div>
+    <div class="split-even">
+      <div class="card"><div class="card-body">
+        <div class="type-row"><div class="tx" style="font-size:34px;font-weight:800;letter-spacing:-.02em">إدارة الحضور</div><div class="tm">34 / 800</div></div>
+        <div class="type-row"><div class="tx" style="font-size:26px;font-weight:800">لوحة التحكم</div><div class="tm">26 / 800</div></div>
+        <div class="type-row"><div class="tx" style="font-size:18px;font-weight:700">طلبات الإجازات</div><div class="tm">18 / 700</div></div>
+        <div class="type-row"><div class="tx" style="font-size:14px">نص أساسي للفقرات والجداول</div><div class="tm">14 / 400</div></div>
+        <div class="type-row"><div class="tx" style="font-size:11.5px;color:var(--ink-400)">نص مساعد وتسميات الحقول</div><div class="tm">11.5 / 500</div></div>
+      </div></div>
+      <div class="card"><div class="card-body">
+        <div style="font-family:var(--font-en);font-size:34px;font-weight:800;letter-spacing:-.02em">Maggadit HR</div>
+        <div class="small muted mt-8" style="font-family:var(--font-en)">Inter · 34 / 800</div>
+        <div class="divider"></div>
+        <div style="font-family:var(--font-en);font-size:15px;color:var(--ink-600)">0123456789 · EMP-1024 · 07:58</div>
+        <div class="small muted mt-8">أرقام بخط Inter مع <span class="mono">tabular-nums</span> لمحاذاة الأعمدة.</div>
+        <div class="divider"></div>
+        <div class="row wrap" style="gap:8px">
+          <span class="chip active">عربي RTL</span><span class="chip">English LTR</span><span class="chip">أرقام لاتينية</span>
+        </div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- COMPONENTS -->
+  <section class="sec" id="components">
+    <div class="sec-head"><div><div class="sec-num">04 — COMPONENTS</div><div class="sec-title">المكوّنات الأساسية</div>
+      <div class="sec-desc">مكوّنات موحّدة بين Filament وتطبيق Flutter: نفس الزوايا، الظلال، وحالات التركيز.</div></div></div>
+
+    <div class="comp-grid">
+      <div class="card"><div class="card-head"><div class="card-title">الأزرار</div></div><div class="card-body">
+        <div class="demo-row mb-16">
+          <button class="btn btn-primary">إجراء أساسي</button>
+          <button class="btn btn-outline">إجراء ثانوي</button>
+          <button class="btn btn-ghost">إلغاء</button>
+          <button class="btn btn-danger">حذف</button>
+          <button class="btn btn-success">اعتماد</button>
+        </div>
+        <div class="demo-row">
+          <button class="btn btn-primary btn-sm"><svg class="i"><use href="assets/icons.svg#i-plus"></use></svg> صغير</button>
+          <button class="btn btn-outline btn-icon"><svg class="i i-sm"><use href="assets/icons.svg#i-edit"></use></svg></button>
+          <button class="btn btn-ghost btn-icon"><svg class="i i-sm"><use href="assets/icons.svg#i-more"></use></svg></button>
+        </div>
+      </div></div>
+
+      <div class="card"><div class="card-head"><div class="card-title">الحقول</div></div><div class="card-body">
+        <div class="form-grid">
+          <div class="field"><label>حقل نصي</label><input class="input" value="EMP-1024"></div>
+          <div class="field"><label>قائمة</label><select class="select"><option>المقر الرئيسي</option></select></div>
+          <div class="field full"><label>بحث</label><div class="input-group"><svg class="i"><use href="assets/icons.svg#i-search"></use></svg><input class="input" placeholder="ابحث…"></div></div>
+        </div>
+        <div class="row mt-16" style="gap:16px">
+          <span class="row small" style="gap:8px">مفعّل <span class="switch"><input type="checkbox" checked><span class="track"></span></span></span>
+          <span class="row small" style="gap:8px">موقوف <span class="switch"><input type="checkbox"><span class="track"></span></span></span>
+        </div>
+      </div></div>
+
+      <div class="card"><div class="card-head"><div class="card-title">الشارات والحالات</div></div><div class="card-body">
+        <div class="demo-row mb-16">
+          <span class="badge b-success">حاضر</span><span class="badge b-warning">متأخر</span><span class="badge b-danger">غائب</span>
+          <span class="badge b-info">إجازة</span><span class="badge b-brand">معتمد</span><span class="badge b-neutral">ملغي</span>
+        </div>
+        <div class="demo-row">
+          <span class="chip active">الكل</span><span class="chip">نشط</span><span class="chip">موقوف</span>
+        </div>
+      </div></div>
+
+      <div class="card"><div class="card-head"><div class="card-title">الجداول والصور الرمزية</div></div><div class="card-body" style="padding:0">
+        <table class="tbl">
+          <thead><tr><th>الموظف</th><th>الحضور</th><th>الحالة</th></tr></thead>
+          <tbody>
+            <tr><td><div class="person"><div class="avatar sm">ع</div><div class="p-name" style="font-size:12.5px">علي الزوي</div></div></td><td class="num">07:58</td><td><span class="badge b-success">حاضر</span></td></tr>
+            <tr><td><div class="person"><div class="avatar sm green">ن</div><div class="p-name" style="font-size:12.5px">نورا الفيتوري</div></div></td><td class="num">08:12</td><td><span class="badge b-warning">متأخر</span></td></tr>
+          </tbody>
+        </table>
+      </div></div>
+    </div>
+
+    <div class="grid g3 mt-16">
+      <div class="card"><div class="card-body">
+        <div class="small muted mb-8">تدرّج الظلال</div>
+        <div class="row" style="gap:10px">
+          <div style="flex:1;height:44px;border-radius:10px;background:#fff;box-shadow:var(--shadow-sm)"></div>
+          <div style="flex:1;height:44px;border-radius:10px;background:#fff;box-shadow:var(--shadow-md)"></div>
+          <div style="flex:1;height:44px;border-radius:10px;background:#fff;box-shadow:var(--shadow-lg)"></div>
+        </div>
+      </div></div>
+      <div class="card"><div class="card-body">
+        <div class="small muted mb-8">أنصاف الأقطار</div>
+        <div class="row" style="gap:10px">
+          <div style="width:40px;height:40px;background:var(--brand-100);border-radius:8px"></div>
+          <div style="width:40px;height:40px;background:var(--brand-100);border-radius:14px"></div>
+          <div style="width:40px;height:40px;background:var(--brand-100);border-radius:18px"></div>
+          <div style="width:40px;height:40px;background:var(--brand-100);border-radius:999px"></div>
+        </div>
+      </div></div>
+      <div class="card"><div class="card-body">
+        <div class="small muted mb-8">مسافات 4px</div>
+        <div class="row" style="gap:6px;align-items:flex-end">
+          <div style="width:4px;height:14px;background:var(--brand-300);border-radius:2px"></div>
+          <div style="width:8px;height:22px;background:var(--brand-300);border-radius:2px"></div>
+          <div style="width:16px;height:30px;background:var(--brand-300);border-radius:2px"></div>
+          <div style="width:24px;height:38px;background:var(--brand-300);border-radius:2px"></div>
+          <div style="width:32px;height:46px;background:var(--brand-300);border-radius:2px"></div>
+        </div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- SCREENS -->
+  <section class="sec" id="screens">
+    <div class="sec-head"><div><div class="sec-num">05 — SCREENS</div><div class="sec-title">شاشات التصميم</div>
+      <div class="sec-desc">18 شاشة للوحة التحكم و11 شاشة للتطبيق — كلها قابلة للنقر في هذه المعاينة.</div></div></div>
+
+    <div class="split-even">
+      <div class="card">
+        <div class="card-head">
+          <div class="stat-icon" style="width:36px;height:36px"><svg class="i i-sm"><use href="assets/icons.svg#i-monitor"></use></svg></div>
+          <div><div class="card-title">لوحة التحكم</div><div class="card-sub">Filament 4 · Livewire · RTL</div></div>
+          <div class="right"><a class="btn btn-ghost btn-sm" href="admin/dashboard.html">فتح</a></div>
+        </div>
+        <div class="card-body" style="padding:12px">
+          <div class="screen-list">
+            <a class="screen-link" href="admin/login.html"><span class="n">01</span> تسجيل الدخول <svg class="i"><use href="assets/icons.svg#i-chevron-left"></use></svg></a>
+            <a class="screen-link" href="admin/dashboard.html"><span class="n">02</span> لوحة التحكم <svg class="i"><use href="assets/icons.svg#i-chevron-left"></use></svg></a>
+            <a class="screen-link" href="admin/employees.html"><span class="n">03</span> الموظفون <svg class="i"><use href="assets/icons.svg#i-chevron-left"></use></svg></a>
+            <a class="screen-link" href="admin/employee-form.html"><span class="n">04</span> ملف الموظف <svg class="i"><use href="assets/icons.svg#i-chevron-left"></use></svg></a>
+            <a class="screen-link" href="admin/departments.html"><span class="n">05</span> الأقسام <svg class="i"><use href="assets/icons.svg#i-chevron-left"></use></svg></a>
+            <a class="screen-link" href="admin/transfers.html"><span class="n">06</span> التنقلات <svg class="i"><use href="assets/icons.svg#i-chevron-left"></use></svg></a>
+            <a class="screen-link" href="admin/locations.html"><span class="n">07</span> مواقع العمل <svg class="i"><use href="assets/icons.svg#i-chevron-left"></use></svg></a>
+            <a class="screen-link" href="admin/attendance.html"><span class="n">08</span> سجلات الحضور <svg class="i"><use href="assets/icons.svg#i-chevron-left"></use></svg></a>
+            <a class="screen-link" href="admin/attendance-review.html"><span class="n">09</span> مراجعة المحاولات <svg class="i"><use href="assets/icons.svg#i-chevron-left"></use></svg></a>
+            <a class="screen-link" href="admin/leave-requests.html"><span class="n">10</span> طلبات الإجازات <svg class="i"><use href="assets/icons.svg#i-chevron-left"></use></svg></a>
+            <a class="screen-link" href="admin/leave-balances.html"><span class="n">11</span> أرصدة الإجازات <svg class="i"><use href="assets/icons.svg#i-chevron-left"></use></svg></a>
+            <a class="screen-link" href="admin/leave-types.html"><span class="n">12</span> أنواع الإجازات <svg class="i"><use href="assets/icons.svg#i-chevron-left"></use></svg></a>
+            <a class="screen-link" href="admin/holidays.html"><span class="n">13</span> العطلات الرسمية <svg class="i"><use href="assets/icons.svg#i-chevron-left"></use></svg></a>
+            <a class="screen-link" href="admin/reports.html"><span class="n">14</span> مركز التقارير <svg class="i"><use href="assets/icons.svg#i-chevron-left"></use></svg></a>
+            <a class="screen-link" href="admin/notifications.html"><span class="n">15</span> الإشعارات <svg class="i"><use href="assets/icons.svg#i-chevron-left"></use></svg></a>
+            <a class="screen-link" href="admin/roles.html"><span class="n">16</span> الأدوار والصلاحيات <svg class="i"><use href="assets/icons.svg#i-chevron-left"></use></svg></a>
+            <a class="screen-link" href="admin/settings.html"><span class="n">17</span> الإعدادات <svg class="i"><use href="assets/icons.svg#i-chevron-left"></use></svg></a>
+            <a class="screen-link" href="admin/audit.html"><span class="n">18</span> سجل التدقيق <svg class="i"><use href="assets/icons.svg#i-chevron-left"></use></svg></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="stat-icon green" style="width:36px;height:36px"><svg class="i i-sm"><use href="assets/icons.svg#i-smartphone"></use></svg></div>
+          <div><div class="card-title">تطبيق الموظف</div><div class="card-sub">Flutter · GPS · Push</div></div>
+          <div class="right"><a class="btn btn-ghost btn-sm" href="mobile/index.html">فتح</a></div>
+        </div>
+        <div class="card-body" style="padding:12px">
+          <div class="screen-list">
+            <a class="screen-link" href="mobile/index.html"><span class="n">01</span> تسجيل الدخول <svg class="i"><use href="assets/icons.svg#i-chevron-left"></use></svg></a>
+            <a class="screen-link" href="mobile/index.html"><span class="n">02</span> الرئيسية <svg class="i"><use href="assets/icons.svg#i-chevron-left"></use></svg></a>
+            <a class="screen-link" href="mobile/index.html"><span class="n">03</span> حضور — داخل النطاق <svg class="i"><use href="assets/icons.svg#i-chevron-left"></use></svg></a>
+            <a class="screen-link" href="mobile/index.html"><span class="n">04</span> حضور — خارج النطاق <svg class="i"><use href="assets/icons.svg#i-chevron-left"></use></svg></a>
+            <a class="screen-link" href="mobile/index.html"><span class="n">05</span> سجل الحضور <svg class="i"><use href="assets/icons.svg#i-chevron-left"></use></svg></a>
+            <a class="screen-link" href="mobile/index.html"><span class="n">06</span> رصيد الإجازات <svg class="i"><use href="assets/icons.svg#i-chevron-left"></use></svg></a>
+            <a class="screen-link" href="mobile/index.html"><span class="n">07</span> طلب إجازة <svg class="i"><use href="assets/icons.svg#i-chevron-left"></use></svg></a>
+            <a class="screen-link" href="mobile/index.html"><span class="n">08</span> طلباتي <svg class="i"><use href="assets/icons.svg#i-chevron-left"></use></svg></a>
+            <a class="screen-link" href="mobile/index.html"><span class="n">09</span> الإشعارات <svg class="i"><use href="assets/icons.svg#i-chevron-left"></use></svg></a>
+            <a class="screen-link" href="mobile/index.html"><span class="n">10</span> الملف الشخصي <svg class="i"><use href="assets/icons.svg#i-chevron-left"></use></svg></a>
+            <a class="screen-link" href="mobile/index.html"><span class="n">11</span> العطلات الرسمية <svg class="i"><use href="assets/icons.svg#i-chevron-left"></use></svg></a>
+          </div>
+          <div class="note mt-16" style="font-size:11.5px"><svg class="i i-sm"><use href="assets/icons.svg#i-info"></use></svg><div>الشاشات معروضة داخل إطارات هواتف بمقاس 390×844 (iPhone 14).</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRINCIPLES -->
+  <section class="sec">
+    <div class="sec-head"><div><div class="sec-num">06 — PRINCIPLES</div><div class="sec-title">قرارات التصميم</div></div></div>
+    <div class="grid g3">
+      <div class="principle"><div class="pi"><svg class="i"><use href="assets/icons.svg#i-globe"></use></svg></div><h4>عربي أولاً، ثنائي اللغة</h4><p>كل الواجهات RTL افتراضياً، والتبديل إلى LTR يعكس التخطيط بالكامل دون تغيير المكوّنات.</p></div>
+      <div class="principle"><div class="pi"><svg class="i"><use href="assets/icons.svg#i-target"></use></svg></div><h4>الموقع أولاً في الحضور</h4><p>المسافة والنطاق والدقة ظاهرة قبل زر التسجيل، وحالة الخروج من النطاق تُشرح برقم المسافة المتبقية.</p></div>
+      <div class="principle"><div class="pi"><svg class="i"><use href="assets/icons.svg#i-shield-check"></use></svg></div><h4>ثقة وشفافية</h4><p>وسم «تم التحقق على الخادم» و«Mock Location» يوضّح للموظف والإدارة مصدر القرار.</p></div>
+      <div class="principle"><div class="pi"><svg class="i"><use href="assets/icons.svg#i-activity"></use></svg></div><h4>كثافة معلومات متوازنة</h4><p>جداول مضغوطة للإدارة، وبطاقات كبيرة للموبايل. الأرقام دائماً بخط لاتيني واضح.</p></div>
+      <div class="principle"><div class="pi"><svg class="i"><use href="assets/icons.svg#i-wallet"></use></svg></div><h4>الرصيد كحركة مالية</h4><p>كل شحن أو خصم يظهر كحركة (قبل → بعد) مع الوحدة الأصلية: أيام، ساعات، نصف يوم.</p></div>
+      <div class="principle"><div class="pi"><svg class="i"><use href="assets/icons.svg#i-layers"></use></svg></div><h4>صلاحيات على مستوى الموقع</h4><p>مدير الفرع يرى موقعه فقط؛ الواجهة تُخفي ما لا يملكه المستخدم، والخادم يفرض القيد.</p></div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <img src="assets/logo-mark-brand.svg" width="30" height="30" alt="">
+    <div class="small">Maggadit HR · تصميم الواجهات v1.0 · 2026</div>
+    <div class="right">
+      <a class="btn btn-outline btn-sm" href="blueprint.html">الهيكل التقني وERD</a>
+      <a class="btn btn-primary btn-sm" href="admin/dashboard.html">ابدأ المعاينة</a>
+    </div>
+  </footer>
+
+</main>
+</body>
+</html>

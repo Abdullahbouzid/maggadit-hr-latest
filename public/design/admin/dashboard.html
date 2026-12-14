@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة التحكم — Maggadit HR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<body data-page="dashboard">
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">صباح الخير، سارة</h1>
+          <p class="page-desc">إليك ملخص حضور اليوم — الأحد، 13 ديسمبر 2026 · المقر الرئيسي وجميع الفروع</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-outline"><svg class="i"><use href="../assets/icons.svg#i-download"></use></svg> تصدير التقرير</button>
+          <button class="btn btn-primary"><svg class="i"><use href="../assets/icons.svg#i-plus"></use></svg> تسجيل حضور يدوي</button>
+        </div>
+      </div>
+
+      <div class="note mb-16">
+        <svg class="i"><use href="../assets/icons.svg#i-shield-check"></use></svg>
+        <div><b>6 محاولات تسجيل خارج النطاق الجغرافي</b> اليوم — 3 منها بانتظار مراجعة الإدارة.
+          <a href="attendance-review.html" style="font-weight:700;text-decoration:underline">فتح المراجعة</a></div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="grid g5 mb-16">
+        <div class="stat">
+          <div class="stat-top">
+            <div class="stat-icon green"><svg class="i"><use href="../assets/icons.svg#i-user-check"></use></svg></div>
+            <div>
+              <div class="stat-label">الحاضرون اليوم</div>
+              <div class="stat-value">198 <small>/ 248</small></div>
+              <div class="stat-trend up"><svg class="i"><use href="../assets/icons.svg#i-trending-up"></use></svg> 4.2% عن أمس</div>
+            </div>
+          </div>
+        </div>
+        <div class="stat">
+          <div class="stat-top">
+            <div class="stat-icon amber"><svg class="i"><use href="../assets/icons.svg#i-timer"></use></svg></div>
+            <div>
+              <div class="stat-label">المتأخرون</div>
+              <div class="stat-value">14</div>
+              <div class="stat-trend up"><svg class="i"><use href="../assets/icons.svg#i-trending-down"></use></svg> 3 أقل من أمس</div>
+            </div>
+          </div>
+        </div>
+        <div class="stat">
+          <div class="stat-top">
+            <div class="stat-icon red"><svg class="i"><use href="../assets/icons.svg#i-x-circle"></use></svg></div>
+            <div>
+              <div class="stat-label">الغائبون</div>
+              <div class="stat-value">22</div>
+              <div class="stat-trend down"><svg class="i"><use href="../assets/icons.svg#i-trending-up"></use></svg> 2 زيادة</div>
+            </div>
+          </div>
+        </div>
+        <div class="stat">
+          <div class="stat-top">
+            <div class="stat-icon blue"><svg class="i"><use href="../assets/icons.svg#i-calendar-check"></use></svg></div>
+            <div>
+              <div class="stat-label">في إجازة معتمدة</div>
+              <div class="stat-value">14</div>
+              <div class="stat-trend" style="color:var(--ink-400)">5.6% من الموظفين</div>
+            </div>
+          </div>
+        </div>
+        <div class="stat">
+          <div class="stat-top">
+            <div class="stat-icon"><svg class="i"><use href="../assets/icons.svg#i-activity"></use></svg></div>
+            <div>
+              <div class="stat-label">ساعات العمل اليوم</div>
+              <div class="stat-value">1,842<small>س</small></div>
+              <div class="stat-trend up"><svg class="i"><use href="../assets/icons.svg#i-trending-up"></use></svg> 6.8% هذا الأسبوع</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="split mb-16">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">الحضور خلال الأسبوع</div>
+              <div class="card-sub">مقارنة الحاضرين والمتأخرين — 7 أيام</div>
+            </div>
+            <div class="right">
+              <div class="chart-legend">
+                <span><i style="background:var(--brand-500)"></i>حاضر</span>
+                <span><i style="background:var(--warning-500)"></i>متأخر</span>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <svg viewBox="0 0 760 250" width="100%" height="250" role="img" aria-label="مخطط الحضور الأسبوعي">
+              <!-- grid -->
+              <g stroke="#EFEDF3" stroke-width="1">
+                <line x1="20" y1="200" x2="740" y2="200"/>
+                <line x1="20" y1="157" x2="740" y2="157"/>
+                <line x1="20" y1="115" x2="740" y2="115"/>
+                <line x1="20" y1="72" x2="740" y2="72"/>
+                <line x1="20" y1="30" x2="740" y2="30"/>
+              </g>
+              <g font-family="Inter" font-size="10" fill="#ADA9B6" text-anchor="end">
+                <text x="740" y="204">0</text>
+                <text x="740" y="161">62</text>
+                <text x="740" y="119">124</text>
+                <text x="740" y="76">186</text>
+                <text x="740" y="34">248</text>
+              </g>
+              <!-- bars -->
+              <g>
+                <rect x="60" y="56" width="22" height="144" rx="4" fill="#8A6BAE"/><rect x="86" y="192" width="22" height="8" rx="4" fill="#D98A0B"/>
+                <rect x="158" y="45" width="22" height="155" rx="4" fill="#8A6BAE"/><rect x="184" y="194" width="22" height="6" rx="4" fill="#D98A0B"/>
+                <rect x="256" y="51" width="22" height="149" rx="4" fill="#8A6BAE"/><rect x="282" y="189" width="22" height="11" rx="4" fill="#D98A0B"/>
+                <rect x="354" y="42" width="22" height="158" rx="4" fill="#8A6BAE"/><rect x="380" y="195" width="22" height="5" rx="4" fill="#D98A0B"/>
+                <rect x="452" y="60" width="22" height="140" rx="4" fill="#8A6BAE"/><rect x="478" y="186" width="22" height="14" rx="4" fill="#D98A0B"/>
+                <rect x="550" y="64" width="22" height="136" rx="4" fill="#8A6BAE"/><rect x="576" y="190" width="22" height="10" rx="4" fill="#D98A0B"/>
+                <rect x="648" y="192" width="22" height="8" rx="4" fill="#EFEDF3"/>
+              </g>
+              <g font-family="Tajawal" font-size="11.5" fill="#6E6A78" text-anchor="middle">
+                <text x="84" y="222">السبت</text>
+                <text x="182" y="222">الأحد</text>
+                <text x="280" y="222">الاثنين</text>
+                <text x="378" y="222">الثلاثاء</text>
+                <text x="476" y="222">الأربعاء</text>
+                <text x="574" y="222">الخميس</text>
+                <text x="672" y="222">الجمعة</text>
+              </g>
+              <text x="672" y="188" font-family="Tajawal" font-size="10" fill="#ADA9B6" text-anchor="middle">عطلة</text>
+              <g>
+                <rect x="60" y="238" width="8" height="8" rx="2" fill="#8A6BAE"/>
+                <text x="74" y="246" font-family="Tajawal" font-size="10" fill="#8C8896">المعدل اليومي 214 موظف</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">توزيع حالة اليوم</div>
+            <div class="right"><span class="badge b-neutral no-dot">مباشر</span></div>
+          </div>
+          <div class="card-body">
+            <div style="display:flex;justify-content:center;padding:6px 0 14px">
+              <svg width="200" height="200" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="54" fill="none" stroke="#F1EFF5" stroke-width="16"/>
+                <g transform="rotate(-90 60 60)" fill="none" stroke-width="16" stroke-linecap="butt">
+                  <circle cx="60" cy="60" r="54" stroke="#17A06D" stroke-dasharray="270.7 339.3" stroke-dashoffset="0"/>
+                  <circle cx="60" cy="60" r="54" stroke="#D98A0B" stroke-dasharray="19.2 339.3" stroke-dashoffset="-270.7"/>
+                  <circle cx="60" cy="60" r="54" stroke="#D64550" stroke-dasharray="30.1 339.3" stroke-dashoffset="-289.9"/>
+                  <circle cx="60" cy="60" r="54" stroke="#3B87C7" stroke-dasharray="19.2 339.3" stroke-dashoffset="-320"/>
+                </g>
+                <text x="60" y="58" text-anchor="middle" font-family="Inter" font-size="21" font-weight="700" fill="#221F29">80%</text>
+                <text x="60" y="74" text-anchor="middle" font-family="Tajawal" font-size="9" fill="#8C8896">نسبة الحضور</text>
+              </svg>
+            </div>
+            <div class="kpi-list">
+              <div class="kpi-row"><i class="tag-dot" style="background:#17A06D"></i><span class="k-label">حاضر</span><span class="k-val">198</span></div>
+              <div class="kpi-row"><i class="tag-dot" style="background:#D98A0B"></i><span class="k-label">متأخر</span><span class="k-val">14</span></div>
+              <div class="kpi-row"><i class="tag-dot" style="background:#D64550"></i><span class="k-label">غائب</span><span class="k-val">22</span></div>
+              <div class="kpi-row"><i class="tag-dot" style="background:#3B87C7"></i><span class="k-label">إجازة معتمدة</span><span class="k-val">14</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Map + pending approvals -->
+      <div class="split mb-16">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">مواقع العمل</div>
+              <div class="card-sub">4 مواقع نشطة · 248 موظف</div>
+            </div>
+            <div class="right">
+              <a href="locations.html" class="btn btn-ghost btn-sm">عرض الكل <svg class="i"><use href="../assets/icons.svg#i-arrow-left"></use></svg></a>
+            </div>
+          </div>
+          <div class="card-body tight">
+            <div class="map-canvas" style="min-height:330px">
+              <svg class="map-bg" viewBox="0 0 800 340" preserveAspectRatio="xMidYMid slice">
+                <rect width="800" height="340" fill="#ECEAEF"/>
+                <path d="M0 250 Q140 220 250 260 T520 250 T800 280 L800 340 L0 340 Z" fill="#E3E7EA"/>
+                <path d="M120 0 L180 120 L150 340" stroke="#fff" stroke-width="14" fill="none"/>
+                <path d="M0 120 L800 90" stroke="#fff" stroke-width="12" fill="none"/>
+                <path d="M0 205 L800 190" stroke="#fff" stroke-width="8" fill="none"/>
+                <path d="M430 0 L470 340" stroke="#fff" stroke-width="10" fill="none"/>
+                <path d="M620 0 L660 340" stroke="#fff" stroke-width="7" fill="none"/>
+                <path d="M240 0 L300 340" stroke="#fff" stroke-width="6" fill="none"/>
+                <rect x="510" y="205" width="120" height="80" rx="6" fill="#DDE7DC"/>
+                <rect x="60" y="230" width="90" height="60" rx="6" fill="#DDE7DC"/>
+                <rect x="300" y="20" width="90" height="55" rx="6" fill="#E4E0EC"/>
+                <rect x="520" y="20" width="80" height="45" rx="6" fill="#E4E0EC"/>
+                <circle cx="700" cy="250" r="55" fill="#D8E6EF"/>
+                <text x="700" y="255" text-anchor="middle" font-family="Tajawal" font-size="10" fill="#8FA9BA">بحيرة</text>
+              </svg>
+
+              <div class="geofence" style="width:150px;height:150px;left:28%;top:34%"></div>
+              <div class="map-pin" style="left:28%;top:34%">
+                <div class="pin"><svg class="i"><use href="../assets/icons.svg#i-building"></use></svg></div>
+                <div class="pin-label">المقر الرئيسي · 100م</div>
+              </div>
+
+              <div class="geofence" style="width:120px;height:120px;left:60%;top:22%;background:rgba(23,160,109,.13);border-color:rgba(23,160,109,.6)"></div>
+              <div class="map-pin" style="left:60%;top:22%">
+                <div class="pin green"><svg class="i"><use href="../assets/icons.svg#i-building"></use></svg></div>
+                <div class="pin-label">فرع طرابلس · 200م</div>
+              </div>
+
+              <div class="geofence" style="width:100px;height:100px;left:72%;top:58%;background:rgba(217,138,11,.13);border-color:rgba(217,138,11,.6)"></div>
+              <div class="map-pin" style="left:72%;top:58%">
+                <div class="pin amber"><svg class="i"><use href="../assets/icons.svg#i-building"></use></svg></div>
+                <div class="pin-label">فرع مصراتة · 150م</div>
+              </div>
+
+              <div class="map-pin" style="left:44%;top:74%">
+                <div class="pin" style="background:#3B87C7"><svg class="i"><use href="../assets/icons.svg#i-building"></use></svg></div>
+                <div class="pin-label">مخزن بنغازي · 150م</div>
+              </div>
+
+              <div class="map-legend">
+                <span><i style="background:#8A6BAE"></i>مقر رئيسي</span>
+                <span><i style="background:#17A06D"></i>فرع</span>
+                <span><i style="background:#D98A0B"></i>مخزن / نقطة بيع</span>
+              </div>
+              <div class="map-tools">
+                <button><svg class="i i-sm"><use href="../assets/icons.svg#i-plus"></use></svg></button>
+                <button><svg class="i i-sm"><use href="../assets/icons.svg#i-minus"></use></svg></button>
+                <button><svg class="i i-sm"><use href="../assets/icons.svg#i-navigation"></use></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">طلبات إجازة بانتظار الاعتماد</div>
+            <div class="right"><span class="nav-badge" style="background:var(--brand-100);color:var(--brand-600)">12</span></div>
+          </div>
+          <div class="card-body" style="padding:8px 16px">
+            <div class="kpi-row" style="align-items:flex-start;padding:13px 0">
+              <div class="avatar amber">أ</div>
+              <div style="flex:1">
+                <div class="p-name" style="font-size:13.5px;font-weight:600">أحمد سالم الورفلي</div>
+                <div class="small muted">إجازة سنوية · 5 أيام</div>
+                <div class="small muted">18 – 22 ديسمبر</div>
+              </div>
+              <div class="row" style="gap:6px">
+                <button class="btn btn-success btn-icon" title="اعتماد"><svg class="i i-sm"><use href="../assets/icons.svg#i-check"></use></svg></button>
+                <button class="btn btn-outline btn-icon" title="رفض" style="color:var(--danger-600)"><svg class="i i-sm"><use href="../assets/icons.svg#i-x"></use></svg></button>
+              </div>
+            </div>
+            <div class="kpi-row" style="align-items:flex-start;padding:13px 0">
+              <div class="avatar blue">م</div>
+              <div style="flex:1">
+                <div class="p-name" style="font-size:13.5px;font-weight:600">مريم عبد الله</div>
+                <div class="small muted">إجازة مرضية · يومان</div>
+                <div class="small muted">15 – 16 ديسمبر</div>
+              </div>
+              <div class="row" style="gap:6px">
+                <button class="btn btn-success btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-check"></use></svg></button>
+                <button class="btn btn-outline btn-icon" style="color:var(--danger-600)"><svg class="i i-sm"><use href="../assets/icons.svg#i-x"></use></svg></button>
+              </div>
+            </div>
+            <div class="kpi-row" style="align-items:flex-start;padding:13px 0">
+              <div class="avatar">خ</div>
+              <div style="flex:1">
+                <div class="p-name" style="font-size:13.5px;font-weight:600">خالد منصور</div>
+                <div class="small muted">نصف يوم · 4 ساعات</div>
+                <div class="small muted">اليوم · 12:00 – 16:00</div>
+              </div>
+              <div class="row" style="gap:6px">
+                <button class="btn btn-success btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-check"></use></svg></button>
+                <button class="btn btn-outline btn-icon" style="color:var(--danger-600)"><svg class="i i-sm"><use href="../assets/icons.svg#i-x"></use></svg></button>
+              </div>
+            </div>
+            <a href="leave-requests.html" class="btn btn-ghost btn-block btn-sm mt-8">عرض جميع الطلبات</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table + activity -->
+      <div class="split">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">أحدث سجلات الحضور</div>
+            <div class="right">
+              <button class="btn btn-outline btn-sm"><svg class="i"><use href="../assets/icons.svg#i-filter"></use></svg> فلترة</button>
+              <a href="attendance.html" class="btn btn-ghost btn-sm">الكل</a>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="tbl">
+              <thead><tr>
+                <th>الموظف</th><th>الموقع</th><th>الحضور</th><th>الانصراف</th><th>الحالة</th><th></th>
+              </tr></thead>
+              <tbody>
+                <tr>
+                  <td><div class="person"><div class="avatar">ع</div><div><div class="p-name">علي محمد الزوي</div><div class="p-meta">EMP-1024</div></div></div></td>
+                  <td>المقر الرئيسي</td>
+                  <td class="num">07:58</td>
+                  <td class="num muted">—</td>
+                  <td><span class="badge b-success">حاضر</span></td>
+                  <td><button class="btn btn-ghost btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-more"></use></svg></button></td>
+                </tr>
+                <tr>
+                  <td><div class="person"><div class="avatar green">ن</div><div><div class="p-name">نورا الفيتوري</div><div class="p-meta">EMP-1088</div></div></div></td>
+                  <td>فرع طرابلس</td>
+                  <td class="num">08:12</td>
+                  <td class="num">16:05</td>
+                  <td><span class="badge b-warning">متأخر · 12د</span></td>
+                  <td><button class="btn btn-ghost btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-more"></use></svg></button></td>
+                </tr>
+                <tr>
+                  <td><div class="person"><div class="avatar blue">س</div><div><div class="p-name">سامي عبد الرحيم</div><div class="p-meta">EMP-1102</div></div></div></td>
+                  <td>فرع مصراتة</td>
+                  <td class="num">07:45</td>
+                  <td class="num">15:50</td>
+                  <td><span class="badge b-info">نصف يوم</span></td>
+                  <td><button class="btn btn-ghost btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-more"></use></svg></button></td>
+                </tr>
+                <tr>
+                  <td><div class="person"><div class="avatar red">ه</div><div><div class="p-name">هشام بن عامر</div><div class="p-meta">EMP-1156</div></div></div></td>
+                  <td>المقر الرئيسي</td>
+                  <td class="num muted">—</td>
+                  <td class="num muted">—</td>
+                  <td><span class="badge b-danger">غائب</span></td>
+                  <td><button class="btn btn-ghost btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-more"></use></svg></button></td>
+                </tr>
+                <tr>
+                  <td><div class="person"><div class="avatar">ف</div><div><div class="p-name">فاطمة الشريف</div><div class="p-meta">EMP-1043</div></div></div></td>
+                  <td>فرع طرابلس</td>
+                  <td class="num">07:55</td>
+                  <td class="num">16:10</td>
+                  <td><span class="badge b-success">حاضر</span></td>
+                  <td><button class="btn btn-ghost btn-icon"><svg class="i i-sm"><use href="../assets/icons.svg#i-more"></use></svg></button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div class="card-title">آخر النشاطات</div></div>
+          <div class="card-body">
+            <div class="timeline">
+              <div class="tl-item"><span class="tl-dot green"></span><div class="tl-title">سجل <b>علي الزوي</b> حضوره من المقر الرئيسي</div><div class="tl-time">07:58 · داخل النطاق (24م)</div></div>
+              <div class="tl-item"><span class="tl-dot amber"></span><div class="tl-title">محاولة تسجيل مرفوضة — <b>هشام بن عامر</b></div><div class="tl-time">07:52 · خارج النطاق (312م)</div></div>
+              <div class="tl-item"><span class="tl-dot"></span><div class="tl-title">اعتماد طلب إجازة <b>فاطمة الشريف</b></div><div class="tl-time">أمس · بواسطة سارة المهدي</div></div>
+              <div class="tl-item"><span class="tl-dot"></span><div class="tl-title">شحن رصيد 3 أيام لـ <b>مريم عبد الله</b></div><div class="tl-time">أمس · إجازة سنوية</div></div>
+              <div class="tl-item"><span class="tl-dot gray"></span><div class="tl-title">إضافة عطلة رسمية: <b>يوم الاستقلال</b></div><div class="tl-time">10 ديسمبر</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+<script src="../assets/shell.js"></script>
+</body>
+</html>
