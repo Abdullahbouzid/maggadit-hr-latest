@@ -19,6 +19,13 @@
           </form>
         @endcan
       @endif
+      @can('leave-requests.delete')
+        @include('admin.partials.delete-form', [
+          'action' => route('admin.leave-requests.destroy', $leave),
+          'confirm' => __('حذف طلب الإجازة').' '.$leave->id.'؟',
+          'buttonClass' => 'btn btn-outline is-danger',
+        ])
+      @endcan
       <a class="btn btn-ghost" href="{{ route('admin.leave-requests.index') }}">{{ __('رجوع') }}</a>
     </div>
   </div>

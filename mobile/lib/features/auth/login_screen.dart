@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../core/widgets/maggadit_mark.dart';
 import '../../state/auth_state.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -56,18 +55,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const MaggaditMark(size: 76),
-                      const SizedBox(height: 14),
-                      const Text(
-                        'Maggadit HR',
-                        style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Colors.white, letterSpacing: -0.4),
+                      Image.asset(
+                        'assets/branding/app_cover.png',
+                        width: 230,
+                        filterQuality: FilterQuality.high,
                       ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        'ماغاديت للصناعات الغذائية',
-                        style: TextStyle(fontSize: 12, color: Colors.white54),
-                      ),
-                      const SizedBox(height: 34),
+                      const SizedBox(height: 28),
                       const Text(
                         'حضورك وإجازاتك\nفي مكان واحد',
                         textAlign: TextAlign.center,

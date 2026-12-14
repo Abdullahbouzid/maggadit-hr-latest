@@ -11,6 +11,9 @@
   })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" sizes="512x512" href="{{ asset('ui/assets/app-icon.png') }}">
+<link rel="apple-touch-icon" href="{{ asset('ui/assets/app-icon.png') }}">
+<meta name="theme-color" content="#6B1FBF">
 <title>@yield('title', __('لوحة التحكم')) — Maggadit HR</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -126,6 +129,9 @@
       </div>
       <a href="/app/" target="_blank" rel="noopener" class="btn btn-ghost btn-block btn-sm" style="margin-top:8px">
         {{ __('تطبيق الموظف ↗') }}
+      </a>
+      <a href="{{ route('app.download') }}" class="btn btn-ghost btn-block btn-sm" style="margin-top:6px">
+        {{ __('تحميل تطبيق الأندرويد (APK)') }}
       </a>
       <form method="POST" action="{{ route('admin.logout') }}" class="mt-8">
         @csrf

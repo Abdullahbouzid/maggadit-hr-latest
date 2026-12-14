@@ -41,6 +41,12 @@
               <td><div class="table-actions">
                 <a class="btn btn-ghost btn-sm" href="{{ route('admin.holidays.show', $holiday) }}">{{ __('عرض') }}</a>
                 <a class="btn btn-ghost btn-sm" href="{{ route('admin.holidays.edit', $holiday) }}">{{ __('تعديل') }}</a>
+                @can('holidays.delete')
+                  @include('admin.partials.delete-form', [
+                    'action' => route('admin.holidays.destroy', $holiday),
+                    'confirm' => __('حذف العطلة الرسمية').' '.$holiday->name_ar.'؟',
+                  ])
+                @endcan
               </div></td>
             </tr>
           @empty

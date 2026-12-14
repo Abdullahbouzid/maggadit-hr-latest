@@ -8,23 +8,24 @@ use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\EmployeeController;
 use App\Http\Controllers\Admin\HolidayController;
 use App\Http\Controllers\Admin\JobPositionController;
-use App\Http\Controllers\Admin\WorkScheduleController;
-use App\Http\Controllers\Admin\WorkShiftController;
 use App\Http\Controllers\Admin\LeaveBalanceController;
-use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\LeaveRequestController;
 use App\Http\Controllers\Admin\LeaveTypeController;
+use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\ReportController;
-use App\Http\Controllers\Admin\TransferController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\TransferController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\WorkLocationController;
+use App\Http\Controllers\Admin\WorkScheduleController;
+use App\Http\Controllers\Admin\WorkShiftController;
+use App\Http\Middleware\SetLocale;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('admin.dashboard'));
 
 Route::get('/locale/{locale}', function (string $locale) {
-    abort_unless(in_array($locale, \App\Http\Middleware\SetLocale::SUPPORTED, true), 404);
+    abort_unless(in_array($locale, SetLocale::SUPPORTED, true), 404);
     session(['locale' => $locale]);
 
     return redirect()->back()->withCookie(cookie()->forever('locale', $locale));
@@ -32,6 +33,13 @@ Route::get('/locale/{locale}', function (string $locale) {
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('admin.login');
 Route::post('/login', [AuthController::class, 'login'])->name('admin.login.attempt');
+
+Route::get('/download/app', function () {
+    $apk = public_path('downloads/maggadit-hr-latest.apk');
+    abort_unless(is_file($apk), 404);
+
+    return response()->download($apk, 'maggadit-hr.apk', ['Content-Type' => 'application/vnd.android.package-archive']);
+})->name('app.download');
 
 Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
@@ -44,6 +52,7 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::get('/employees/{employee}', [EmployeeController::class, 'show'])->name('employees.show');
     Route::get('/employees/{employee}/edit', [EmployeeController::class, 'edit'])->name('employees.edit');
     Route::put('/employees/{employee}', [EmployeeController::class, 'update'])->name('employees.update');
+    Route::delete('/employees/{employee}', [EmployeeController::class, 'destroy'])->name('employees.destroy');
 
     Route::get('/schedules', [WorkScheduleController::class, 'index'])->name('schedules.index');
     Route::get('/schedules/create', [WorkScheduleController::class, 'create'])->name('schedules.create');
@@ -85,12 +94,15 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::get('/attendance/{record}', [AttendanceController::class, 'show'])->name('attendance.show');
     Route::get('/attendance/{record}/justify', [AttendanceController::class, 'justifyForm'])->name('attendance.justify.form');
     Route::post('/attendance/{record}/justify', [AttendanceController::class, 'justify'])->name('attendance.justify');
+    Route::delete('/attendance/review/{event}', [AttendanceController::class, 'destroyEvent'])->name('attendance.review.destroy');
+    Route::delete('/attendance/{record}', [AttendanceController::class, 'destroy'])->name('attendance.destroy');
 
     Route::get('/leave-requests', [LeaveRequestController::class, 'index'])->name('leave-requests.index');
     Route::get('/leave-requests/{leave}', [LeaveRequestController::class, 'show'])->name('leave-requests.show');
     Route::get('/leave-requests/{leave}/reject', [LeaveRequestController::class, 'rejectForm'])->name('leave-requests.reject.form');
     Route::post('/leave-requests/{leave}/approve', [LeaveRequestController::class, 'approve'])->name('leave-requests.approve');
     Route::post('/leave-requests/{leave}/reject', [LeaveRequestController::class, 'reject'])->name('leave-requests.reject');
+    Route::delete('/leave-requests/{leave}', [LeaveRequestController::class, 'destroy'])->name('leave-requests.destroy');
 
     Route::get('/leave-balances', [LeaveBalanceController::class, 'index'])->name('leave-balances.index');
     Route::get('/leave-balances/charge', [LeaveBalanceController::class, 'chargeForm'])->name('leave-balances.charge.form');
@@ -103,6 +115,7 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::get('/leave-types/{leaveType}', [LeaveTypeController::class, 'show'])->name('leave-types.show');
     Route::get('/leave-types/{leaveType}/edit', [LeaveTypeController::class, 'edit'])->name('leave-types.edit');
     Route::put('/leave-types/{leaveType}', [LeaveTypeController::class, 'update'])->name('leave-types.update');
+    Route::delete('/leave-types/{leaveType}', [LeaveTypeController::class, 'destroy'])->name('leave-types.destroy');
 
     Route::get('/holidays', [HolidayController::class, 'index'])->name('holidays.index');
     Route::get('/holidays/create', [HolidayController::class, 'create'])->name('holidays.create');
@@ -110,6 +123,7 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::get('/holidays/{holiday}', [HolidayController::class, 'show'])->name('holidays.show');
     Route::get('/holidays/{holiday}/edit', [HolidayController::class, 'edit'])->name('holidays.edit');
     Route::put('/holidays/{holiday}', [HolidayController::class, 'update'])->name('holidays.update');
+    Route::delete('/holidays/{holiday}', [HolidayController::class, 'destroy'])->name('holidays.destroy');
 
     Route::get('/locations', [WorkLocationController::class, 'index'])->name('locations.index');
     Route::get('/locations/create', [WorkLocationController::class, 'create'])->name('locations.create');
@@ -117,13 +131,17 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::get('/locations/{location}', [WorkLocationController::class, 'show'])->name('locations.show');
     Route::get('/locations/{location}/edit', [WorkLocationController::class, 'edit'])->name('locations.edit');
     Route::put('/locations/{location}', [WorkLocationController::class, 'update'])->name('locations.update');
+    Route::delete('/locations/{location}', [WorkLocationController::class, 'destroy'])->name('locations.destroy');
 
     Route::get('/transfers', [TransferController::class, 'index'])->name('transfers.index');
     Route::get('/transfers/create', [TransferController::class, 'create'])->name('transfers.create');
     Route::post('/transfers', [TransferController::class, 'store'])->name('transfers.store');
     Route::get('/transfers/{transfer}', [TransferController::class, 'show'])->name('transfers.show');
+    Route::delete('/transfers/{transfer}', [TransferController::class, 'destroy'])->name('transfers.destroy');
 
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::delete('/notifications', [NotificationController::class, 'clear'])->name('notifications.clear');
+    Route::delete('/notifications/{notification}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
 
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/export', [ReportController::class, 'export'])->name('reports.export');
@@ -134,6 +152,7 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show');
     Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
     Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
+    Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
     Route::get('/audit-log', [AuditLogController::class, 'index'])->name('audit.index');
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
 });

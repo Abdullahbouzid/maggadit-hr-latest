@@ -51,6 +51,12 @@
               <td><div class="table-actions">
                 <a class="btn btn-ghost btn-sm" href="{{ route('admin.leave-types.show', $type) }}">{{ __('عرض') }}</a>
                 <a class="btn btn-ghost btn-sm" href="{{ route('admin.leave-types.edit', $type) }}">{{ __('تعديل') }}</a>
+                @can('leave-types.delete')
+                  @include('admin.partials.delete-form', [
+                    'action' => route('admin.leave-types.destroy', $type),
+                    'confirm' => __('حذف نوع الإجازة').' '.$type->name_ar.'؟',
+                  ])
+                @endcan
               </div></td>
             </tr>
           @empty

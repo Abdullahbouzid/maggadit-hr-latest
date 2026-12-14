@@ -50,6 +50,7 @@ class PermissionCatalog
                 'attendance.update' => __('تعديل سجلات الحضور'),
                 'attendance.approve' => __('اعتماد الحضور اليدوي'),
                 'attendance.review' => __('مراجعة المحاولات المرفوضة'),
+                'attendance.delete' => __('حذف سجلات الحضور'),
             ],
             __('الإجازات') => [
                 'leave-types.view' => __('عرض أنواع الإجازات'),
@@ -60,6 +61,7 @@ class PermissionCatalog
                 'leave-balances.charge' => __('شحن وخصم أرصدة الإجازات'),
                 'leave-requests.view' => __('عرض طلبات الإجازات'),
                 'leave-requests.approve' => __('اعتماد ورفض طلبات الإجازات'),
+                'leave-requests.delete' => __('حذف طلبات الإجازات'),
             ],
             __('العطلات الرسمية') => [
                 'holidays.view' => __('عرض العطلات الرسمية'),
@@ -83,6 +85,7 @@ class PermissionCatalog
                 'roles.delete' => __('حذف الأدوار'),
                 'audit.view' => __('عرض سجل التدقيق'),
                 'notifications.send' => __('إرسال الإشعارات'),
+                'notifications.delete' => __('حذف الإشعارات'),
             ],
         ];
     }

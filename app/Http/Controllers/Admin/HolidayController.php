@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Models\OfficialHoliday;
 use App\Models\WorkLocation;
+use App\Services\Audit\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -83,5 +84,16 @@ class HolidayController extends Controller
         $holiday->workLocations()->sync(
             $holiday->applies_to_all_locations ? [] : $request->input('locations', [])
         );
+    }
+
+    public function destroy(Request $request, OfficialHoliday $holiday): RedirectResponse
+    {
+        abort_unless($request->user()->can('holidays.delete'), 403);
+
+        $holiday->delete();
+
+        AuditLogger::log('holiday.deleted', __('حذف عطلة رسمية: ').$holiday->name_ar, $holiday);
+
+        return redirect()->route('admin.holidays.index')->with('status', __('تم حذف العطلة الرسمية.'));
     }
 }

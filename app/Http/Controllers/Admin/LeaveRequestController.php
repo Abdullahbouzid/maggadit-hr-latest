@@ -7,9 +7,11 @@ use App\Exceptions\LeaveException;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
 use App\Services\Audit\AuditLogger;
+use App\Services\Leave\LeaveBalanceService;
 use App\Services\Leave\LeaveRequestService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class LeaveRequestController extends Controller
@@ -88,5 +90,25 @@ class LeaveRequestController extends Controller
         }
 
         return redirect()->route('admin.leave-requests.show', $leave)->with('status', __('تم رفض الطلب دون خصم الرصيد.'));
+    }
+
+    public function destroy(Request $request, LeaveRequest $leave, LeaveBalanceService $balances): RedirectResponse
+    {
+        abort_unless($request->user()->can('leave-requests.delete'), 403);
+
+        $employee = $leave->employee?->full_name_ar;
+
+        DB::transaction(function () use ($leave, $request, $balances): void {
+            if ($leave->status === LeaveRequestStatus::Approved) {
+                $balances->restoreForRequest($leave, $request->user());
+            }
+
+            $leave->approvals()->delete();
+            $leave->delete();
+        });
+
+        AuditLogger::log('leave.deleted', __('حذف طلب إجازة للموظف ').$employee, null, ['leave_request_id' => $leave->id]);
+
+        return redirect()->route('admin.leave-requests.index')->with('status', __('تم حذف طلب الإجازة.'));
     }
 }

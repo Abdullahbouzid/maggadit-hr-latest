@@ -25,3 +25,12 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+/public/downloads
+
+# Local dev runtime (MariaDB data, logs)
+/.runtime
+
+# Built mobile artifacts
+/public/downloads/*.apk
+/public/downloads/*.zip

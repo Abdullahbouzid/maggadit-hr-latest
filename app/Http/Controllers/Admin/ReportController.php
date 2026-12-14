@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Models\AttendanceRecord;
 use App\Models\Department;
-use App\Models\Employee;
 use App\Models\WorkLocation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;

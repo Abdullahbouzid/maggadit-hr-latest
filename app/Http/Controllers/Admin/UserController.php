@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\Audit\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 use Spatie\Permission\Models\Role;
@@ -112,5 +113,29 @@ class UserController extends Controller
         AuditLogger::log('user.updated', __('تعديل مستخدم: ').$user->name, $user);
 
         return redirect()->route('admin.users.show', $user)->with('status', __('تم تحديث المستخدم والأدوار.'));
+    }
+
+    public function destroy(Request $request, User $user): RedirectResponse
+    {
+        abort_unless($request->user()->can('users.delete'), 403);
+
+        if ($user->id === $request->user()->id) {
+            return back()->withErrors(['user' => __('لا يمكنك حذف حسابك الحالي.')]);
+        }
+
+        if ($user->hasRole('super_admin') && User::query()->role('super_admin')->count() <= 1) {
+            return back()->withErrors(['user' => __('لا يمكن حذف آخر حساب مدير نظام.')]);
+        }
+
+        DB::transaction(function () use ($user): void {
+            $user->tokens()->delete();
+            $user->employee?->update(['user_id' => null]);
+            $user->syncRoles([]);
+            $user->delete();
+        });
+
+        AuditLogger::log('user.deleted', __('حذف مستخدم: ').$user->name, null, ['user_id' => $user->id, 'email' => $user->email]);
+
+        return redirect()->route('admin.users.index')->with('status', __('تم حذف المستخدم.'));
     }
 }

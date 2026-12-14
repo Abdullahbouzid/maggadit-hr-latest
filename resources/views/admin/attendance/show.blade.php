@@ -13,6 +13,13 @@
       @if ((int) ($record->raw_late_minutes ?? $record->late_minutes) > 0)
         <a class="btn btn-primary" href="{{ route('admin.attendance.justify.form', $record) }}">{{ __('تبرير التأخير') }}</a>
       @endif
+      @can('attendance.delete')
+        @include('admin.partials.delete-form', [
+          'action' => route('admin.attendance.destroy', $record),
+          'confirm' => __('حذف سجل الحضور').' — '.$record->work_date?->format('Y-m-d').'؟',
+          'buttonClass' => 'btn btn-outline is-danger',
+        ])
+      @endcan
       <a class="btn btn-ghost" href="{{ route('admin.attendance.index') }}">{{ __('رجوع') }}</a>
     </div>
   </div>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Models\EmployeeLeaveBalance;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
+use App\Services\Audit\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -72,5 +73,20 @@ class LeaveTypeController extends Controller
         }
 
         return $data;
+    }
+
+    public function destroy(Request $request, LeaveType $leaveType): RedirectResponse
+    {
+        abort_unless($request->user()->can('leave-types.delete'), 403);
+
+        if ($leaveType->balances()->exists() || $leaveType->requests()->exists()) {
+            return back()->withErrors(['leave_type' => __('لا يمكن حذف نوع إجازة له أرصدة أو طلبات مسجلة. أوقفه بدلاً من حذفه.')]);
+        }
+
+        $leaveType->delete();
+
+        AuditLogger::log('leave-type.deleted', __('حذف نوع إجازة: ').$leaveType->name_ar, $leaveType);
+
+        return redirect()->route('admin.leave-types.index')->with('status', __('تم حذف نوع الإجازة.'));
     }
 }

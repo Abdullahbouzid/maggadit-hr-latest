@@ -34,6 +34,13 @@ Every module uses dedicated pages — index pages are list-only (KPIs + table + 
 Never reintroduce query-string editing (`?edit=`, `?justify=`, `?edit_shift=`); row actions link to `show`/`edit` routes. Guard: `tests/Feature/AdminPanelTest::test_dedicated_create_edit_and_show_pages_render` asserts every page returns 200.
 Blade gotcha: `@php ... @endphp` must span multiple lines; a single-line block compiles to a literal `@php` and breaks the view. Use `@php($x = ...)` per statement instead.
 
+## Destructive actions (delete)
+- Every admin module exposes `DELETE /admin/{module}/{id}` → `<Module>Controller::destroy` with `abort_unless($request->user()->can('<module>.delete'), 403)`. Permissions are declared in `app/Support/PermissionCatalog.php` (add there, then run `php artisan db:seed --class=RolesAndPermissionsSeeder` to sync roles).
+- Rows/headers use the shared partial `resources/views/admin/partials/delete-form.blade.php` (`action`, `confirm`, optional `label`/`buttonClass`) — it renders `@csrf` + `@method('DELETE')` and `data-confirm`. The layout's inline script confirms `form[data-confirm]` submissions, so no extra JS is needed.
+- Guards: employees block while managing departments/direct reports; work locations block while employees are assigned; leave types block while balances/requests exist; transfers only allow deleting the latest record and revert `employees.work_location_id`; users block self-delete and deleting the last `super_admin`; approved leave requests restore the balance via `LeaveBalanceService::restoreForRequest()`.
+- Soft deletes: employees, attendance records, leave types, leave requests, work locations, holidays. Hard deletes: attendance events (rejected attempts), notifications, users (roles + tokens cleaned first). Every destroy writes an `AuditLogger::log()` entry.
+- Tests: `tests/Feature/AdminDeleteTest.php` covers each guard, permission gate, soft-delete/restore semantics and UI visibility of the delete buttons.
+
 ## Filament notes (v4, legacy — unused)
 - Navigation group property must be typed `protected static string|\UnitEnum|null $navigationGroup` (no leading backslash on `UnitEnum`), otherwise fatal error.
 - New resources use inline `form()`/`table()` in the resource class (no separate Schemas/Tables classes) for the Leave/Holiday modules; older HR resources use `Schemas/` + `Tables/` subfolders.
@@ -92,7 +99,19 @@ Blade gotcha: `@php ... @endphp` must span multiple lines; a single-line block c
 ## Local environment (resets outside /workspace)
 - Only `/workspace` survives between sessions: PHP/MariaDB packages and `/var/lib/mysql` are gone after a reset. MariaDB data dir is kept at `.runtime/mysql`; logs in `.runtime/logs`.
 - Bootstrap: `sudo apt-get install -y php-cli php-mbstring php-xml php-curl php-zip php-bcmath php-mysql php-intl php-gd php-sqlite3 mariadb-server`; `sudo -u mysql /usr/sbin/mariadbd --datadir=/workspace/project/.runtime/mysql --socket=/tmp/mysqld.sock --port=3306 --bind-address=127.0.0.1 --skip-log-bin &`; `php artisan migrate --force && php artisan db:seed --force`; `php artisan serve --host=0.0.0.0 --port=12000`.
+- If `.runtime/mysql` is corrupted after a reset (`InnoDB: Tablespace ... was not found`), move it aside, re-run `mariadb-install-db`, then `php artisan migrate:fresh --seed --force`.
+- Migration ordering matters on MariaDB 11: `leave_balance_transactions` (FK → `leave_requests`) is created after `leave_requests` in `2026_12_13_151000_create_leave_tables.php`.
 - `phpunit.xml` uses `<server>` entries (not `<env>`): the shell exports `APP_ENV=local` / `DB_CONNECTION=mysql`, and Laravel's immutable env repository reads `$_SERVER` first — `<env>` alone would run tests against the dev MySQL DB.
+
+## Mobile branding assets
+- `mobile/assets/branding/app_icon_source.png` is the approved artwork (1254², rounded square, black corners). `scripts/build-brand-assets.py` derives everything from it: `app_icon.png` (full-bleed square, corners filled with a matching gradient), `app_cover.png` (rounded, used by the Flutter splash + login), Android legacy/round mipmaps, adaptive-icon foreground (white mark only, safe-zone padded) + `drawable/ic_launcher_background.xml` gradient, per-density `splash_cover.png`, PWA icons and `public/ui/assets/app-icon.png`. Re-run it after replacing the source image; never hand-edit the generated PNGs.
+- Android splash is the native `launch_background.xml` layer-list (deep `@color/splash_background` + centred `@drawable/splash_cover`); the in-app `_SplashScreen` and the login hero show the same cover so there is no visual jump.
+
+## Android release build
+- `android/app/src/main/AndroidManifest.xml` must keep `INTERNET` (release builds do **not** inherit it from the debug manifest — its absence was why the first APK could not reach the API) plus `ACCESS_FINE/COARSE_LOCATION` (geolocator) and `POST_NOTIFICATIONS`.
+- Toolchain lives outside the repo: JDK 21 (`openjdk-21-jdk-headless`) and the SDK at `/workspace/android-sdk` (cmdline-tools + platform-tools + platforms;android-36 + build-tools;36.0.0). `mobile/android/local.properties` points `sdk.dir` there; `flutter config --android-sdk /workspace/android-sdk` after a reset.
+- Build: `cd mobile && flutter build apk --release --dart-define=API_BASE_URL=https://attendance.maggadit-projects.com/api/v1` (the default in `api_config.dart` is the same URL; web builds resolve `/api/v1` from `Uri.base.origin`).
+- Publish: copy the APK to `public/downloads/maggadit-hr-latest.apk` (+ a versioned copy); `GET /download/app` (`route('app.download')`, linked from the admin sidebar) streams it as `maggadit-hr.apk`. Web bundle: `flutter build web --release --base-href=/app/` then replace `public/app/`.
 
 ## Theme (dark / light) & bilingual UI (ar / en)
 - Theme lives on `<html data-theme="light|dark">`. Server renders it from the `theme` cookie (default `light`), the inline `<head>` script re-applies `localStorage['maggadit-theme']` before paint to avoid a flash, and `#theme-toggle` in the topbar (and on the login page) flips `data-theme`, writes `localStorage` **and** the `theme` cookie so the next request renders correctly.

@@ -56,6 +56,14 @@
               <td><div class="table-actions">
                 <a class="btn btn-ghost btn-sm" href="{{ route('admin.users.show', $user) }}">{{ __('عرض') }}</a>
                 <a class="btn btn-ghost btn-sm" href="{{ route('admin.users.edit', $user) }}">{{ __('تعديل') }}</a>
+                @can('users.delete')
+                  @if ($user->id !== auth()->id())
+                    @include('admin.partials.delete-form', [
+                      'action' => route('admin.users.destroy', $user),
+                      'confirm' => __('حذف المستخدم').' '.$user->name.'؟',
+                    ])
+                  @endif
+                @endcan
               </div></td>
             </tr>
           @endforeach

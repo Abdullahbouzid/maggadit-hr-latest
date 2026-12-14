@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Models\Employee;
 use App\Models\WorkLocation;
+use App\Services\Audit\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -81,5 +82,20 @@ class WorkLocationController extends Controller
         $data['is_active'] = $request->boolean('is_active');
 
         return $data;
+    }
+
+    public function destroy(Request $request, WorkLocation $location): RedirectResponse
+    {
+        abort_unless($request->user()->can('work-locations.delete'), 403);
+
+        if (Employee::query()->where('work_location_id', $location->id)->exists() || $location->employees()->exists()) {
+            return back()->withErrors(['location' => __('لا يمكن حذف موقع عمل مرتبط بموظفين. انقل الموظفين إلى موقع آخر أولاً.')]);
+        }
+
+        $location->delete();
+
+        AuditLogger::log('work-location.deleted', __('حذف موقع عمل: ').$location->name_ar, $location);
+
+        return redirect()->route('admin.locations.index')->with('status', __('تم حذف موقع العمل.'));
     }
 }

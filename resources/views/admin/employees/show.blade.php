@@ -14,6 +14,13 @@
       <a class="btn btn-outline" href="{{ route('admin.attendance.index', ['q' => $employee->employee_number]) }}">{{ __('سجلات الحضور') }}</a>
       <a class="btn btn-outline" href="{{ route('admin.leave-balances.show', $employee) }}">{{ __('رصيد الإجازات') }}</a>
       <a class="btn btn-primary" href="{{ route('admin.employees.edit', $employee) }}">{{ __('تعديل البيانات') }}</a>
+      @can('employees.delete')
+        @include('admin.partials.delete-form', [
+          'action' => route('admin.employees.destroy', $employee),
+          'confirm' => __('حذف الموظف').' '.$employee->full_name_ar.'؟',
+          'buttonClass' => 'btn btn-outline is-danger',
+        ])
+      @endcan
       <a class="btn btn-ghost" href="{{ route('admin.employees.index') }}">{{ __('رجوع') }}</a>
     </div>
   </div>

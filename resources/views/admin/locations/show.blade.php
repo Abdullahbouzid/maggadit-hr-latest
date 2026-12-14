@@ -11,6 +11,13 @@
     <div class="page-actions">
       <a class="btn btn-outline" href="{{ route('admin.employees.index', ['location' => $location->id]) }}">{{ __('موظفو الموقع') }}</a>
       <a class="btn btn-primary" href="{{ route('admin.locations.edit', $location) }}">{{ __('تعديل') }}</a>
+      @can('work-locations.delete')
+        @include('admin.partials.delete-form', [
+          'action' => route('admin.locations.destroy', $location),
+          'confirm' => __('حذف موقع العمل').' '.$location->name_ar.'؟',
+          'buttonClass' => 'btn btn-outline is-danger',
+        ])
+      @endcan
       <a class="btn btn-ghost" href="{{ route('admin.locations.index') }}">{{ __('رجوع') }}</a>
     </div>
   </div>

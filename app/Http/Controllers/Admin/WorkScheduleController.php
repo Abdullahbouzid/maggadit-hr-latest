@@ -95,7 +95,7 @@ class WorkScheduleController extends Controller
 
         $data = $this->validated($request);
 
-        $schedule = DB::transaction(function () use ($data, $request): WorkSchedule {
+        $schedule = DB::transaction(function () use ($data): WorkSchedule {
             $schedule = WorkSchedule::query()->create($data['schedule']);
             $this->syncDays($schedule, $data['days']);
 

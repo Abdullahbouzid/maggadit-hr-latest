@@ -91,6 +91,12 @@
                   @if ($leave->status->value === 'pending')
                     <a class="btn btn-ghost btn-sm" href="{{ route('admin.leave-requests.reject.form', $leave) }}">{{ __('رفض') }}</a>
                   @endif
+                  @can('leave-requests.delete')
+                    @include('admin.partials.delete-form', [
+                      'action' => route('admin.leave-requests.destroy', $leave),
+                      'confirm' => __('حذف طلب إجازة للموظف').' '.$leave->employee?->full_name_ar.'؟',
+                    ])
+                  @endcan
                 </div>
               </td>
             </tr>

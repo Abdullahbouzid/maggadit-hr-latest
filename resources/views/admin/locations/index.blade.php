@@ -39,6 +39,12 @@
               <td><div class="table-actions">
                 <a class="btn btn-ghost btn-sm" href="{{ route('admin.locations.show', $location) }}">{{ __('عرض') }}</a>
                 <a class="btn btn-ghost btn-sm" href="{{ route('admin.locations.edit', $location) }}">{{ __('تعديل') }}</a>
+                @can('work-locations.delete')
+                  @include('admin.partials.delete-form', [
+                    'action' => route('admin.locations.destroy', $location),
+                    'confirm' => __('حذف موقع العمل').' '.$location->name_ar.'؟',
+                  ])
+                @endcan
               </div></td>
             </tr>
           @empty

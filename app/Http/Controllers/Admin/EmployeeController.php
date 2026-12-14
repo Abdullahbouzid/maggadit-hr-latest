@@ -13,6 +13,7 @@ use App\Models\WorkSchedule;
 use App\Services\Audit\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class EmployeeController extends Controller
@@ -117,6 +118,32 @@ class EmployeeController extends Controller
         return redirect()
             ->route('admin.employees.show', $employee)
             ->with('status', __('تم تحديث بيانات الموظف ').$employee->full_name_ar.'.');
+    }
+
+    public function destroy(Request $request, Employee $employee): RedirectResponse
+    {
+        abort_unless($request->user()->can('employees.delete'), 403);
+
+        if ($employee->subordinates()->exists() || Department::query()->where('manager_id', $employee->id)->exists()) {
+            return back()->withErrors(['employee' => __('لا يمكن حذف موظف مرتبط بأقسام أو موظفين كمدير مباشر. أعد إسناد المسؤوليات أولاً.')]);
+        }
+
+        DB::transaction(function () use ($employee): void {
+            $user = $employee->user;
+
+            if ($user) {
+                $user->tokens()->delete();
+                $user->forceFill(['is_active' => false])->save();
+            }
+
+            $employee->delete();
+        });
+
+        AuditLogger::log('employee.deleted', __('حذف موظف: ').$employee->full_name_ar, $employee);
+
+        return redirect()
+            ->route('admin.employees.index')
+            ->with('status', __('تم حذف الموظف ').$employee->full_name_ar.'.');
     }
 
     private function validated(Request $request, ?Employee $employee = null): array

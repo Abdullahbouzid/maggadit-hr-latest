@@ -7,6 +7,13 @@
     <div><h1 class="page-title">{{ $holiday->name_ar }}</h1><p class="page-desc">{{ $holiday->name_en }}</p></div>
     <div class="page-actions">
       <a class="btn btn-primary" href="{{ route('admin.holidays.edit', $holiday) }}">{{ __('تعديل') }}</a>
+      @can('holidays.delete')
+        @include('admin.partials.delete-form', [
+          'action' => route('admin.holidays.destroy', $holiday),
+          'confirm' => __('حذف العطلة الرسمية').' '.$holiday->name_ar.'؟',
+          'buttonClass' => 'btn btn-outline is-danger',
+        ])
+      @endcan
       <a class="btn btn-ghost" href="{{ route('admin.holidays.index') }}">{{ __('رجوع') }}</a>
     </div>
   </div>

@@ -40,7 +40,15 @@
               <td class="small"><b>{{ $transfer->toLocation?->name_ar ?? '—' }}</b></td>
               <td class="num small">{{ $transfer->transferred_at?->format('Y-m-d') }}</td>
               <td class="small">{{ $transfer->reason ?? '—' }}</td>
-              <td><a class="btn btn-ghost btn-sm" href="{{ route('admin.transfers.show', $transfer) }}">{{ __('عرض') }}</a></td>
+              <td><div class="table-actions">
+                <a class="btn btn-ghost btn-sm" href="{{ route('admin.transfers.show', $transfer) }}">{{ __('عرض') }}</a>
+                @can('employees.transfer')
+                  @include('admin.partials.delete-form', [
+                    'action' => route('admin.transfers.destroy', $transfer),
+                    'confirm' => __('حذف سجل نقل الموظف').' '.$transfer->employee?->full_name_ar.'؟ سيتم إرجاع موقعه السابق.',
+                  ])
+                @endcan
+              </div></td>
             </tr>
           @empty
             <tr><td colspan="6" class="muted" style="text-align:center;padding:30px">{{ __('لا توجد تنقلات مسجّلة.') }}</td></tr>

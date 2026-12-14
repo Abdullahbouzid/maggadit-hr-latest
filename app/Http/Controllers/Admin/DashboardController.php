@@ -86,7 +86,6 @@ class DashboardController extends Controller
             ])
             ->values();
 
-
         $yesterday = $today->copy()->subDay();
 
         $presentYesterday = AttendanceRecord::query()

@@ -13,6 +13,20 @@
     <div class="page-actions">
       <a class="btn {{ request('unread') ? 'btn-primary' : 'btn-outline' }}" href="{{ route('admin.notifications.index', ['unread' => 1]) }}">{{ __('غير المقروءة') }}</a>
       <a class="btn {{ request('unread') ? 'btn-outline' : 'btn-primary' }}" href="{{ route('admin.notifications.index') }}">{{ __('الكل') }}</a>
+      @can('notifications.delete')
+        @include('admin.partials.delete-form', [
+          'action' => route('admin.notifications.clear'),
+          'confirm' => __('حذف كل الإشعارات المقروءة؟'),
+          'label' => __('حذف المقروءة'),
+          'buttonClass' => 'btn btn-outline is-danger',
+        ])
+        @include('admin.partials.delete-form', [
+          'action' => route('admin.notifications.clear', ['all' => 1]),
+          'confirm' => __('حذف جميع الإشعارات؟ لا يمكن التراجع.'),
+          'label' => __('حذف الكل'),
+          'buttonClass' => 'btn btn-outline is-danger',
+        ])
+      @endcan
     </div>
   </div>
 
@@ -30,7 +44,15 @@
               <div class="small muted">{{ $data['body'] ?? '' }}</div>
             </div>
           </div>
-          <div class="small muted num">{{ $notification->created_at?->format('Y-m-d H:i') }}</div>
+          <div class="row" style="gap:12px;align-items:center">
+            <div class="small muted num">{{ $notification->created_at?->format('Y-m-d H:i') }}</div>
+            @can('notifications.delete')
+              @include('admin.partials.delete-form', [
+                'action' => route('admin.notifications.destroy', $notification->id),
+                'confirm' => __('حذف هذا الإشعار؟'),
+              ])
+            @endcan
+          </div>
         </div>
       @empty
         <div class="empty">{{ __('لا توجد إشعارات.') }}</div>

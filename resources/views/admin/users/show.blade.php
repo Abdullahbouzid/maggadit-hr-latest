@@ -7,6 +7,15 @@
     <div><h1 class="page-title">{{ $user->name }}</h1><p class="page-desc mono">{{ $user->email }}</p></div>
     <div class="page-actions">
       <a class="btn btn-primary" href="{{ route('admin.users.edit', $user) }}">{{ __('تعديل') }}</a>
+      @can('users.delete')
+        @if ($user->id !== auth()->id())
+          @include('admin.partials.delete-form', [
+            'action' => route('admin.users.destroy', $user),
+            'confirm' => __('حذف المستخدم').' '.$user->name.'؟',
+            'buttonClass' => 'btn btn-outline is-danger',
+          ])
+        @endif
+      @endcan
       <a class="btn btn-ghost" href="{{ route('admin.users.index') }}">{{ __('رجوع') }}</a>
     </div>
   </div>

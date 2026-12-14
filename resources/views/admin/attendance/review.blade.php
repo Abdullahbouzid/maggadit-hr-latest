@@ -37,7 +37,7 @@
     <div class="table-wrap">
       <table class="tbl">
         <thead>
-          <tr><th>{{ __('الموظف') }}</th><th>{{ __('العملية') }}</th><th>{{ __('السبب') }}</th><th>{{ __('المسافة') }}</th><th>{{ __('الموقع المرسل') }}</th><th>{{ __('الجهاز') }}</th><th>{{ __('الوقت') }}</th></tr>
+          <tr><th>{{ __('الموظف') }}</th><th>{{ __('العملية') }}</th><th>{{ __('السبب') }}</th><th>{{ __('المسافة') }}</th><th>{{ __('الموقع المرسل') }}</th><th>{{ __('الجهاز') }}</th><th>{{ __('الوقت') }}</th><th></th></tr>
         </thead>
         <tbody>
           @forelse ($events as $event)
@@ -63,9 +63,17 @@
               </td>
               <td class="small">{{ $event->device ?? '—' }}</td>
               <td class="num small">{{ $event->event_at?->format('Y-m-d H:i') }}</td>
+              <td>
+                @can('attendance.delete')
+                  @include('admin.partials.delete-form', [
+                    'action' => route('admin.attendance.review.destroy', $event),
+                    'confirm' => __('حذف المحاولة المرفوضة') . ' — ' . ($event->event_at?->format('Y-m-d H:i') ?? '') . '؟',
+                  ])
+                @endcan
+              </td>
             </tr>
           @empty
-            <tr><td colspan="7" class="muted" style="text-align:center;padding:30px">{{ __('لا توجد محاولات مرفوضة.') }}</td></tr>
+            <tr><td colspan="8" class="muted" style="text-align:center;padding:30px">{{ __('لا توجد محاولات مرفوضة.') }}</td></tr>
           @endforelse
         </tbody>
       </table>

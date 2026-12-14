@@ -122,6 +122,12 @@
                 <div class="table-actions">
                   <a class="btn btn-ghost btn-sm" href="{{ route('admin.employees.show', $employee) }}">{{ __('عرض') }}</a>
                   <a class="btn btn-ghost btn-sm" href="{{ route('admin.employees.edit', $employee) }}">{{ __('تعديل') }}</a>
+                  @can('employees.delete')
+                    @include('admin.partials.delete-form', [
+                      'action' => route('admin.employees.destroy', $employee),
+                      'confirm' => __('حذف الموظف').' '.$employee->full_name_ar.'؟',
+                    ])
+                  @endcan
                 </div>
               </td>
             </tr>

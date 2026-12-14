@@ -98,3 +98,4 @@
       '<div class="avatar" style="width:40px;height:40px">س</div>';
   }
 })();
+

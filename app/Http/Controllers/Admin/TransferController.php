@@ -79,4 +79,28 @@ class TransferController extends Controller
             'transfer' => $transfer->load(['employee.department', 'fromLocation', 'toLocation', 'createdBy']),
         ]);
     }
+
+    public function destroy(Request $request, EmployeeTransfer $transfer): RedirectResponse
+    {
+        abort_unless($request->user()->can('employees.transfer'), 403);
+
+        $latest = EmployeeTransfer::query()
+            ->where('employee_id', $transfer->employee_id)
+            ->orderByDesc('transferred_at')
+            ->orderByDesc('id')
+            ->first();
+
+        if (! $latest || $latest->id !== $transfer->id) {
+            return back()->withErrors(['transfer' => __('يمكن حذف آخر عملية نقل فقط، حفاظاً على تسلسل سجل التنقلات.')]);
+        }
+
+        DB::transaction(function () use ($transfer): void {
+            $transfer->employee?->update(['work_location_id' => $transfer->from_location_id]);
+            $transfer->delete();
+        });
+
+        AuditLogger::log('employee.transfer.deleted', __('حذف سجل نقل موظف وإرجاع موقعه السابق'), null, ['transfer_id' => $transfer->id]);
+
+        return redirect()->route('admin.transfers.index')->with('status', __('تم حذف سجل النقل وإرجاع الموقع السابق للموظف.'));
+    }
 }

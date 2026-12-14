@@ -7,6 +7,13 @@
     <div><h1 class="page-title">{{ __('نقل:') }} {{ $transfer->employee?->full_name_ar }}</h1><p class="page-desc mono">{{ $transfer->employee?->employee_number }} · {{ $transfer->transferred_at?->format('Y-m-d') }}</p></div>
     <div class="page-actions">
       <a class="btn btn-outline" href="{{ route('admin.employees.show', $transfer->employee) }}">{{ __('ملف الموظف') }}</a>
+      @can('employees.transfer')
+        @include('admin.partials.delete-form', [
+          'action' => route('admin.transfers.destroy', $transfer),
+          'confirm' => __('حذف سجل النقل وإرجاع الموقع السابق للموظف؟'),
+          'buttonClass' => 'btn btn-outline is-danger',
+        ])
+      @endcan
       <a class="btn btn-ghost" href="{{ route('admin.transfers.index') }}">{{ __('رجوع') }}</a>
     </div>
   </div>

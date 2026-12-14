@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
-import 'core/widgets/maggadit_mark.dart';
 import 'features/auth/login_screen.dart';
 import 'features/shell/app_shell.dart';
 import 'state/auth_state.dart';
@@ -106,13 +105,12 @@ class _SplashScreen extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const MaggaditMark(size: 72),
-              const SizedBox(height: 16),
-              const Text(
-                'Maggadit HR',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white),
+              Image.asset(
+                'assets/branding/app_cover.png',
+                width: 220,
+                filterQuality: FilterQuality.high,
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 26),
               SizedBox(
                 width: 22,
                 height: 22,

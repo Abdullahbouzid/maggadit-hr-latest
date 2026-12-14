@@ -3,13 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\AttendanceStatus;
+use App\Models\AttendanceAdjustment;
 use App\Models\AttendanceEvent;
 use App\Models\AttendanceRecord;
 use App\Models\Department;
 use App\Models\Employee;
-use App\Services\Audit\AuditLogger;
 use App\Models\WorkLocation;
 use App\Services\Attendance\AttendanceService;
+use App\Services\Audit\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -60,7 +61,7 @@ class AttendanceController extends Controller
         return view('admin.attendance.show', [
             'record' => $record->load(['employee.department', 'employee.workLocation', 'workLocation']),
             'events' => AttendanceEvent::query()->where('attendance_record_id', $record->id)->latest()->get(),
-            'adjustments' => \App\Models\AttendanceAdjustment::query()->with('adjustedBy')->where('attendance_record_id', $record->id)->latest()->get(),
+            'adjustments' => AttendanceAdjustment::query()->with('adjustedBy')->where('attendance_record_id', $record->id)->latest()->get(),
         ]);
     }
 
@@ -149,5 +150,29 @@ class AttendanceController extends Controller
         );
 
         return redirect()->route('admin.attendance.index')->with('status', __('تم تسجيل الحضور يدوياً وحفظ سبب التعديل في سجل التدقيق.'));
+    }
+
+    public function destroy(Request $request, AttendanceRecord $record): RedirectResponse
+    {
+        abort_unless($request->user()->can('attendance.delete'), 403);
+
+        $label = $record->employee?->full_name_ar.' — '.$record->work_date?->format('Y-m-d');
+        $record->delete();
+
+        AuditLogger::log('attendance.deleted', __('حذف سجل حضور: ').$label, null, ['record_id' => $record->id]);
+
+        return redirect()->route('admin.attendance.index')->with('status', __('تم حذف سجل الحضور.'));
+    }
+
+    public function destroyEvent(Request $request, AttendanceEvent $event): RedirectResponse
+    {
+        abort_unless($request->user()->can('attendance.delete'), 403);
+
+        $employee = $event->employee?->full_name_ar;
+        $event->delete();
+
+        AuditLogger::log('attendance.event.deleted', __('حذف محاولة تسجيل مرفوضة للموظف ').$employee, null, ['event_id' => $event->id]);
+
+        return redirect()->route('admin.attendance.review')->with('status', __('تم حذف المحاولة المرفوضة.'));
     }
 }

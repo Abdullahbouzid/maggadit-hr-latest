@@ -85,7 +85,7 @@ class LeaveBalanceController extends Controller
             'reason' => ['required', 'string', 'max:255'],
         ]);
 
-        $employee = \App\Models\Employee::query()->findOrFail($data['employee_id']);
+        $employee = Employee::query()->findOrFail($data['employee_id']);
         $type = LeaveType::query()->findOrFail($data['leave_type_id']);
 
         try {

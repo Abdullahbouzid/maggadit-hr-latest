@@ -7,6 +7,13 @@
     <div><h1 class="page-title">{{ $leaveType->name_ar }}</h1><p class="page-desc mono">{{ $leaveType->code }} · {{ $leaveType->name_en }}</p></div>
     <div class="page-actions">
       <a class="btn btn-primary" href="{{ route('admin.leave-types.edit', $leaveType) }}">{{ __('تعديل') }}</a>
+      @can('leave-types.delete')
+        @include('admin.partials.delete-form', [
+          'action' => route('admin.leave-types.destroy', $leaveType),
+          'confirm' => __('حذف نوع الإجازة').' '.$leaveType->name_ar.'؟',
+          'buttonClass' => 'btn btn-outline is-danger',
+        ])
+      @endcan
       <a class="btn btn-ghost" href="{{ route('admin.leave-types.index') }}">{{ __('رجوع') }}</a>
     </div>
   </div>
