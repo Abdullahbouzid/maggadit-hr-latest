@@ -35,7 +35,7 @@
     <div class="table-wrap">
       <table class="tbl">
         <thead>
-          <tr><th><?php echo e(__('الموظف')); ?></th><th><?php echo e(__('العملية')); ?></th><th><?php echo e(__('السبب')); ?></th><th><?php echo e(__('المسافة')); ?></th><th><?php echo e(__('الموقع المرسل')); ?></th><th><?php echo e(__('الجهاز')); ?></th><th><?php echo e(__('الوقت')); ?></th><th></th></tr>
+          <tr><th><?php echo e(__('الموظف')); ?></th><th><?php echo e(__('موقع العمل')); ?></th><th><?php echo e(__('العملية')); ?></th><th><?php echo e(__('السبب')); ?></th><th><?php echo e(__('المسافة')); ?></th><th><?php echo e(__('الإحداثيات المرسلة')); ?></th><th><?php echo e(__('الجهاز')); ?></th><th><?php echo e(__('الوقت')); ?></th><th></th></tr>
         </thead>
         <tbody>
           <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__empty_1 = true; $__currentLoopData = $events; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $event): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
@@ -49,6 +49,7 @@
                   </div>
                 </div>
               </td>
+              <td class="small"><?php echo e($event->workLocation?->name_ar ?? $event->employee?->workLocation?->name_ar ?? '—'); ?></td>
               <td class="small"><?php echo e($event->type === 'check_in' ? __('حضور') : __('انصراف')); ?></td>
               <td><span class="badge b-danger"><?php echo e($event->rejection_reason); ?></span></td>
               <td class="num"><?php echo e($event->distance_m !== null ? $event->distance_m.__(' م') : '—'); ?></td>
@@ -72,7 +73,7 @@
               </td>
             </tr>
           <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
-            <tr><td colspan="8" class="muted" style="text-align:center;padding:30px"><?php echo e(__('لا توجد محاولات مرفوضة.')); ?></td></tr>
+            <tr><td colspan="9" class="muted" style="text-align:center;padding:30px"><?php echo e(__('لا توجد محاولات مرفوضة.')); ?></td></tr>
           <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
         </tbody>
       </table>

@@ -28,6 +28,36 @@
     </div>
   </div>
 
+  <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($announcements->isNotEmpty()): ?>
+    <div class="card mb-16">
+      <div class="card-head">
+        <div class="card-title"><?php echo e(__('إعلانات الإجازات')); ?></div>
+        <div class="right">
+          <a class="btn btn-ghost btn-sm" href="<?php echo e(route('admin.announcements.index')); ?>"><?php echo e(__('كل الإعلانات')); ?></a>
+        </div>
+      </div>
+      <div class="card-body" style="display:grid;gap:10px">
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__currentLoopData = $announcements; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+          <a class="announce-card is-pinned" href="<?php echo e(route('admin.announcements.show', $item)); ?>">
+            <div class="stat-icon <?php echo e($item->as_holiday ? 'amber' : 'green'); ?>" style="width:36px;height:36px">
+              <svg class="i i-sm"><use href="<?php echo e(asset('ui/assets/icons.svg')); ?>#i-calendar-check"></use></svg>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div class="p-name"><?php echo e($item->title); ?></div>
+              <div class="small muted">
+                <?php echo e($item->start_date->format('Y-m-d')); ?> → <?php echo e($item->end_date->format('Y-m-d')); ?>
+
+                · <?php echo e($item->daysCount()); ?> <?php echo e(__('يوم')); ?> · <?php echo e($item->targetLabel()); ?>
+
+              </div>
+            </div>
+            <span class="badge b-info"><?php echo e($item->leaveType?->name_ar ?: __('إعلان')); ?></span>
+          </a>
+        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+      </div>
+    </div>
+  <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+
   <div class="card">
     <div class="card-body">
       <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php $__empty_1 = true; $__currentLoopData = $notifications; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $notification): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
