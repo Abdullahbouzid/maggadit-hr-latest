@@ -123,6 +123,12 @@
                 <div class="table-actions">
                   <a class="btn btn-ghost btn-sm" href="<?php echo e(route('admin.employees.show', $employee)); ?>"><?php echo e(__('عرض')); ?></a>
                   <a class="btn btn-ghost btn-sm" href="<?php echo e(route('admin.employees.edit', $employee)); ?>"><?php echo e(__('تعديل')); ?></a>
+                  <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('employees.delete')): ?>
+                    <?php echo $__env->make('admin.partials.delete-form', [
+                      'action' => route('admin.employees.destroy', $employee),
+                      'confirm' => __('حذف الموظف').' '.$employee->full_name_ar.'؟',
+                    ], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+                  <?php endif; ?>
                 </div>
               </td>
             </tr>

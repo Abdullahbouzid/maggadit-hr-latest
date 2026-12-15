@@ -6,6 +6,15 @@
     <div><h1 class="page-title"><?php echo e($user->name); ?></h1><p class="page-desc mono"><?php echo e($user->email); ?></p></div>
     <div class="page-actions">
       <a class="btn btn-primary" href="<?php echo e(route('admin.users.edit', $user)); ?>"><?php echo e(__('تعديل')); ?></a>
+      <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('users.delete')): ?>
+        <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($user->id !== auth()->id()): ?>
+          <?php echo $__env->make('admin.partials.delete-form', [
+            'action' => route('admin.users.destroy', $user),
+            'confirm' => __('حذف المستخدم').' '.$user->name.'؟',
+            'buttonClass' => 'btn btn-outline is-danger',
+          ], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+        <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+      <?php endif; ?>
       <a class="btn btn-ghost" href="<?php echo e(route('admin.users.index')); ?>"><?php echo e(__('رجوع')); ?></a>
     </div>
   </div>

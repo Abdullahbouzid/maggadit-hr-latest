@@ -55,6 +55,14 @@
               <td><div class="table-actions">
                 <a class="btn btn-ghost btn-sm" href="<?php echo e(route('admin.users.show', $user)); ?>"><?php echo e(__('عرض')); ?></a>
                 <a class="btn btn-ghost btn-sm" href="<?php echo e(route('admin.users.edit', $user)); ?>"><?php echo e(__('تعديل')); ?></a>
+                <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('users.delete')): ?>
+                  <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($user->id !== auth()->id()): ?>
+                    <?php echo $__env->make('admin.partials.delete-form', [
+                      'action' => route('admin.users.destroy', $user),
+                      'confirm' => __('حذف المستخدم').' '.$user->name.'؟',
+                    ], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+                  <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                <?php endif; ?>
               </div></td>
             </tr>
           <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>

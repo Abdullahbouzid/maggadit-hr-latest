@@ -11,6 +11,9 @@
   })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" sizes="512x512" href="<?php echo e(asset('ui/assets/app-icon.png')); ?>">
+<link rel="apple-touch-icon" href="<?php echo e(asset('ui/assets/app-icon.png')); ?>">
+<meta name="theme-color" content="#6B1FBF">
 <title><?php echo e(__('تسجيل الدخول — Maggadit HR')); ?></title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

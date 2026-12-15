@@ -38,6 +38,12 @@
               <td><div class="table-actions">
                 <a class="btn btn-ghost btn-sm" href="<?php echo e(route('admin.locations.show', $location)); ?>"><?php echo e(__('عرض')); ?></a>
                 <a class="btn btn-ghost btn-sm" href="<?php echo e(route('admin.locations.edit', $location)); ?>"><?php echo e(__('تعديل')); ?></a>
+                <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('work-locations.delete')): ?>
+                  <?php echo $__env->make('admin.partials.delete-form', [
+                    'action' => route('admin.locations.destroy', $location),
+                    'confirm' => __('حذف موقع العمل').' '.$location->name_ar.'؟',
+                  ], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+                <?php endif; ?>
               </div></td>
             </tr>
           <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>

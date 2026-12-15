@@ -12,6 +12,13 @@
       <a class="btn btn-outline" href="<?php echo e(route('admin.attendance.index', ['q' => $employee->employee_number])); ?>"><?php echo e(__('سجلات الحضور')); ?></a>
       <a class="btn btn-outline" href="<?php echo e(route('admin.leave-balances.show', $employee)); ?>"><?php echo e(__('رصيد الإجازات')); ?></a>
       <a class="btn btn-primary" href="<?php echo e(route('admin.employees.edit', $employee)); ?>"><?php echo e(__('تعديل البيانات')); ?></a>
+      <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('employees.delete')): ?>
+        <?php echo $__env->make('admin.partials.delete-form', [
+          'action' => route('admin.employees.destroy', $employee),
+          'confirm' => __('حذف الموظف').' '.$employee->full_name_ar.'؟',
+          'buttonClass' => 'btn btn-outline is-danger',
+        ], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+      <?php endif; ?>
       <a class="btn btn-ghost" href="<?php echo e(route('admin.employees.index')); ?>"><?php echo e(__('رجوع')); ?></a>
     </div>
   </div>
