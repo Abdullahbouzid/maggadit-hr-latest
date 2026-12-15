@@ -67,14 +67,14 @@ class AttendanceController extends Controller
 
     public function justifyForm(AttendanceRecord $record): View
     {
-        abort_unless(request()->user()->can('attendance.update'), 403);
+        $this->authorizeJustification(request()->user());
 
         return view('admin.attendance.justify', ['record' => $record->load('employee')]);
     }
 
     public function justify(Request $request, AttendanceRecord $record): RedirectResponse
     {
-        abort_unless($request->user()->can('attendance.update'), 403);
+        $this->authorizeJustification($request->user());
 
         $data = $request->validate([
             'minutes' => ['required', 'integer', 'min:1', 'max:1440'],
@@ -86,6 +86,14 @@ class AttendanceController extends Controller
         return redirect()
             ->route('admin.attendance.show', $record)
             ->with('status', __('تم تبرير ').$data['minutes'].__(' دقيقة تأخير للموظف.'));
+    }
+
+    private function authorizeJustification(?\App\Models\User $user): void
+    {
+        abort_unless(
+            $user !== null && ($user->can('attendance.update') || $user->can('attendance.approve')),
+            403,
+        );
     }
 
     public function markAbsences(Request $request): RedirectResponse

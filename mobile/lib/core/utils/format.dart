@@ -1,14 +1,19 @@
 import 'package:intl/intl.dart';
 
-String formatTime(DateTime? value) => value == null ? '—' : DateFormat('HH:mm').format(value);
+String formatTime(DateTime? value) =>
+    value == null ? '—' : DateFormat('HH:mm').format(value);
 
-String formatDate(DateTime value) => DateFormat('d MMMM yyyy', 'ar').format(value);
+String formatDate(DateTime value) =>
+    DateFormat('d MMMM yyyy', 'ar').format(value);
 
-String formatShortDate(DateTime value) => DateFormat('d MMM', 'ar').format(value);
+String formatShortDate(DateTime value) =>
+    DateFormat('d MMM', 'ar').format(value);
 
-String formatWeekday(DateTime value) => DateFormat('EEEE، d MMMM yyyy', 'ar').format(value);
+String formatWeekday(DateTime value) =>
+    DateFormat('EEEE، d MMMM yyyy', 'ar').format(value);
 
-String formatMonthYear(DateTime value) => DateFormat('MMMM yyyy', 'ar').format(value);
+String formatMonthYear(DateTime value) =>
+    DateFormat('MMMM yyyy', 'ar').format(value);
 
 String formatIsoDate(DateTime value) => DateFormat('yyyy-MM-dd').format(value);
 
@@ -35,7 +40,9 @@ String numberLabel(num value) {
 
 String daysUntilLabel(DateTime date) {
   final days = DateTime(date.year, date.month, date.day)
-      .difference(DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day))
+      .difference(
+        DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day),
+      )
       .inDays;
   if (days == 0) return 'اليوم';
   if (days == 1) return 'غداً';

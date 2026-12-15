@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AnnouncementController;
 use App\Http\Controllers\Api\AttendanceController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DashboardController;
@@ -29,6 +30,7 @@ Route::prefix('v1')->group(function (): void {
         Route::post('leaves/{leave}/cancel', [LeaveController::class, 'cancel']);
 
         Route::get('holidays', [HolidayController::class, 'index']);
+        Route::get('announcements', [AnnouncementController::class, 'index']);
 
         Route::get('notifications', [NotificationController::class, 'index']);
         Route::post('notifications/{id}/read', [NotificationController::class, 'markRead']);

@@ -23,7 +23,8 @@ class AttendanceController extends Controller
     {
         $employee = $this->employee($request);
         $record = $this->attendance->todayRecord($employee);
-        $location = $employee->workLocation;
+        $locations = $this->attendance->locationsFor($employee);
+        $location = $record?->workLocation ?? $locations->firstWhere('id', $employee->work_location_id) ?? $locations->first();
         $now = Carbon::now();
         $rule = $this->schedules->for($employee, $now);
 
@@ -38,6 +39,14 @@ class AttendanceController extends Controller
                     'longitude' => (float) $location->longitude,
                     'radius_m' => (int) $location->geofence_radius_m,
                 ] : null,
+                'work_locations' => $locations->map(fn ($item) => [
+                    'id' => $item->id,
+                    'name' => $item->name_ar,
+                    'latitude' => (float) $item->latitude,
+                    'longitude' => (float) $item->longitude,
+                    'radius_m' => (int) $item->geofence_radius_m,
+                    'is_primary' => (bool) $item->pivot?->is_primary || $item->id === $employee->work_location_id,
+                ])->values(),
                 'schedule' => [
                     'id' => $rule->schedule?->id,
                     'name' => $rule->schedule?->name,

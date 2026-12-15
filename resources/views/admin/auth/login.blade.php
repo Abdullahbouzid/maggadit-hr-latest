@@ -25,7 +25,7 @@
 <div class="auth">
   <section class="auth-form-side">
     <div class="auth-top">
-      <img class="logo-sm" src="{{ asset('ui/assets/logo-mark-brand.svg') }}" alt="Maggadit">
+      <img class="logo-sm" src="{{ asset('ui/assets/logo-mark-brand.png') }}" alt="Maggadit">
       <div>
         <div class="t1">Maggadit HR</div>
         <div class="t2">{{ __('ماغاديت للصناعات الغذائية') }}</div>
@@ -88,7 +88,7 @@
 
   <aside class="auth-brand-side">
     <div class="brand-lockup">
-      <img class="mark" src="{{ asset('ui/assets/logo-mark-white.svg') }}" alt="">
+      <img class="mark" src="{{ asset('ui/assets/logo-mark-white.png') }}" alt="">
       <div class="brand-word">Magga<span>dit</span></div>
       <div class="brand-ar">{{ __('ماغاديت للصناعات الغذائية') }}</div>
     </div>

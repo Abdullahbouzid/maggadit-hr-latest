@@ -24,8 +24,12 @@ Future<void> main() async {
     MultiProvider(
       providers: [
         Provider<HrRepository>.value(value: repository),
-        ChangeNotifierProvider(create: (_) => AuthState(repository, sessionStore)..bootstrap()),
-        ChangeNotifierProvider(create: (_) => AttendanceState(repository, LocationService())),
+        ChangeNotifierProvider(
+          create: (_) => AuthState(repository, sessionStore)..bootstrap(),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => AttendanceState(repository, LocationService()),
+        ),
         ChangeNotifierProvider(create: (_) => LeaveState(repository)),
         ChangeNotifierProvider(create: (_) => NotificationState(repository)),
       ],

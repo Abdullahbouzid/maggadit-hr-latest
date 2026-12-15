@@ -44,7 +44,7 @@
 <div class="app">
   <aside class="sidebar">
     <a class="brand" href="{{ route('admin.dashboard') }}">
-      <img class="brand-logo" src="{{ asset('ui/assets/logo-mark-white.svg') }}" alt="Maggadit">
+      <img class="brand-logo" src="{{ asset('ui/assets/logo-mark-white.png') }}" alt="Maggadit">
       <div>
         <div class="brand-name">Maggadit HR</div>
         <div class="brand-sub">{{ __('ماغاديت للصناعات الغذائية') }}</div>
@@ -57,67 +57,104 @@
       </a>
 
       <div class="nav-label">{{ __('الموظفون') }}</div>
+      @can('employees.view')
       <a class="nav-item {{ request()->routeIs('admin.employees.*') ? 'active' : '' }}" href="{{ route('admin.employees.index') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-users"></use></svg><span>{{ __('الموظفون') }}</span>
         @if (($navEmployeeCount ?? 0) > 0)<span class="nav-badge">{{ $navEmployeeCount }}</span>@endif
       </a>
+      @endcan
+      @can('departments.view')
       <a class="nav-item {{ request()->routeIs('admin.departments.*') ? 'active' : '' }}" href="{{ route('admin.departments.index') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-layers"></use></svg><span>{{ __('الأقسام والمسميات') }}</span>
       </a>
+      @endcan
 
+      @can('work-schedules.view')
       <a class="nav-item {{ request()->routeIs('admin.schedules.*') ? 'active' : '' }}" href="{{ route('admin.schedules.index') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-clock"></use></svg>
         {{ __('جداول وأنواع الدوام') }}
       </a>
+      @endcan
+      @can('employees.transfer')
       <a class="nav-item {{ request()->routeIs('admin.transfers.*') ? 'active' : '' }}" href="{{ route('admin.transfers.index') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-arrow-left"></use></svg><span>{{ __('التنقلات بين المواقع') }}</span>
       </a>
+      @endcan
 
       <div class="nav-label">{{ __('الحضور والانصراف') }}</div>
+      @can('attendance.view')
       <a class="nav-item {{ request()->routeIs('admin.attendance.index') ? 'active' : '' }}" href="{{ route('admin.attendance.index') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-clock"></use></svg><span>{{ __('سجلات الحضور') }}</span>
       </a>
+      @endcan
+      @can('attendance.review')
       <a class="nav-item {{ request()->routeIs('admin.attendance.review') ? 'active' : '' }}" href="{{ route('admin.attendance.review') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-shield-check"></use></svg><span>{{ __('مراجعة المحاولات') }}</span>
         @if (($navRejectedCount ?? 0) > 0)<span class="nav-badge amber">{{ $navRejectedCount }}</span>@endif
       </a>
+      @endcan
 
       <div class="nav-label">{{ __('الإجازات') }}</div>
+      @can('leave-requests.view')
       <a class="nav-item {{ request()->routeIs('admin.leave-requests.*') ? 'active' : '' }}" href="{{ route('admin.leave-requests.index') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-calendar-check"></use></svg><span>{{ __('طلبات الإجازات') }}</span>
         @if (($navPendingLeaves ?? 0) > 0)<span class="nav-badge amber">{{ $navPendingLeaves }}</span>@endif
       </a>
+      @endcan
+      @can('leave-balances.view')
       <a class="nav-item {{ request()->routeIs('admin.leave-balances.*') ? 'active' : '' }}" href="{{ route('admin.leave-balances.index') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-wallet"></use></svg><span>{{ __('أرصدة الإجازات') }}</span>
       </a>
+      @endcan
+      @can('leave-types.view')
       <a class="nav-item {{ request()->routeIs('admin.leave-types.*') ? 'active' : '' }}" href="{{ route('admin.leave-types.index') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-list"></use></svg><span>{{ __('أنواع الإجازات') }}</span>
       </a>
+      @endcan
+      @can('holidays.view')
       <a class="nav-item {{ request()->routeIs('admin.holidays.*') ? 'active' : '' }}" href="{{ route('admin.holidays.index') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-calendar"></use></svg><span>{{ __('العطلات الرسمية') }}</span>
       </a>
+      @endcan
+      @can('announcements.view')
+      <a class="nav-item {{ request()->routeIs('admin.announcements.*') ? 'active' : '' }}" href="{{ route('admin.announcements.index') }}">
+        <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-send"></use></svg><span>{{ __('الإعلانات') }}</span>
+      </a>
+      @endcan
 
       <div class="nav-label">{{ __('العمليات') }}</div>
+      @can('work-locations.view')
       <a class="nav-item {{ request()->routeIs('admin.locations.*') ? 'active' : '' }}" href="{{ route('admin.locations.index') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-map-pin"></use></svg><span>{{ __('مواقع العمل') }}</span>
       </a>
+      @endcan
+      @can('reports.view')
       <a class="nav-item {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}" href="{{ route('admin.reports.index') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-chart"></use></svg><span>{{ __('مركز التقارير') }}</span>
       </a>
+      @endcan
+      @can('notifications.view')
       <a class="nav-item {{ request()->routeIs('admin.notifications.*') ? 'active' : '' }}" href="{{ route('admin.notifications.index') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-bell"></use></svg><span>{{ __('الإشعارات') }}</span>
       </a>
+      @endcan
 
       <div class="nav-label">{{ __('النظام') }}</div>
+      @can('users.view')
       <a class="nav-item {{ request()->routeIs('admin.users.*') ? 'active' : '' }}" href="{{ route('admin.users.index') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-shield"></use></svg><span>{{ __('المستخدمون والأدوار') }}</span>
       </a>
+      @endcan
+      @can('audit.view')
       <a class="nav-item {{ request()->routeIs('admin.audit.*') ? 'active' : '' }}" href="{{ route('admin.audit.index') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-list"></use></svg><span>{{ __('سجل التدقيق') }}</span>
       </a>
+      @endcan
+      @can('settings.view')
       <a class="nav-item {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}" href="{{ route('admin.settings.index') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-settings"></use></svg><span>{{ __('إعدادات النظام') }}</span>
       </a>
+      @endcan
     </nav>
     <div class="sidebar-foot">
       <div class="user-chip">
@@ -127,12 +164,6 @@
           <div class="u-role">{{ __('ui.roles.'.(auth()->user()?->getRoleNames()->first() ?? 'employee')) }}</div>
         </div>
       </div>
-      <a href="/app/" target="_blank" rel="noopener" class="btn btn-ghost btn-block btn-sm" style="margin-top:8px">
-        {{ __('تطبيق الموظف ↗') }}
-      </a>
-      <a href="{{ route('app.download') }}" class="btn btn-ghost btn-block btn-sm" style="margin-top:6px">
-        {{ __('تحميل تطبيق الأندرويد (APK)') }}
-      </a>
       <form method="POST" action="{{ route('admin.logout') }}" class="mt-8">
         @csrf
         <button class="btn btn-ghost btn-block btn-sm" type="submit">{{ __('تسجيل الخروج') }}</button>

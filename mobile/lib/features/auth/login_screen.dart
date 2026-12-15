@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/brand_logo.dart';
 import '../../state/auth_state.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -55,16 +56,17 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Image.asset(
-                        'assets/branding/app_cover.png',
-                        width: 230,
-                        filterQuality: FilterQuality.high,
-                      ),
+                      const BrandLogoPlate(size: 240),
                       const SizedBox(height: 28),
                       const Text(
                         'حضورك وإجازاتك\nفي مكان واحد',
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: Colors.white, height: 1.6),
+                        style: TextStyle(
+                          fontSize: 19,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                          height: 1.6,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       const Text(
@@ -80,7 +82,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 padding: const EdgeInsets.fromLTRB(22, 18, 22, 26),
                 decoration: const BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.only(topLeft: Radius.circular(30), topRight: Radius.circular(30)),
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(30),
+                    topRight: Radius.circular(30),
+                  ),
                 ),
                 child: Form(
                   key: _formKey,
@@ -92,11 +97,20 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: Container(
                           width: 42,
                           height: 4,
-                          decoration: BoxDecoration(color: AppColors.ink150, borderRadius: BorderRadius.circular(99)),
+                          decoration: BoxDecoration(
+                            color: AppColors.ink150,
+                            borderRadius: BorderRadius.circular(99),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 18),
-                      const Text('تسجيل الدخول', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                      const Text(
+                        'تسجيل الدخول',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
                       const SizedBox(height: 3),
                       const Text(
                         'أدخل رقمك الوظيفي وكلمة المرور للمتابعة',
@@ -109,9 +123,16 @@ class _LoginScreenState extends State<LoginScreen> {
                         textDirection: TextDirection.ltr,
                         decoration: const InputDecoration(
                           hintText: 'MGD-0001',
-                          prefixIcon: Icon(Icons.badge_outlined, size: 19, color: AppColors.ink400),
+                          prefixIcon: Icon(
+                            Icons.badge_outlined,
+                            size: 19,
+                            color: AppColors.ink400,
+                          ),
                         ),
-                        validator: (value) => (value == null || value.trim().isEmpty) ? 'الرقم الوظيفي مطلوب' : null,
+                        validator: (value) =>
+                            (value == null || value.trim().isEmpty)
+                            ? 'الرقم الوظيفي مطلوب'
+                            : null,
                       ),
                       const SizedBox(height: 12),
                       _label('كلمة المرور'),
@@ -119,23 +140,42 @@ class _LoginScreenState extends State<LoginScreen> {
                         controller: _password,
                         obscureText: _obscure,
                         decoration: InputDecoration(
-                          prefixIcon: const Icon(Icons.lock_outline_rounded, size: 19, color: AppColors.ink400),
+                          prefixIcon: const Icon(
+                            Icons.lock_outline_rounded,
+                            size: 19,
+                            color: AppColors.ink400,
+                          ),
                           suffixIcon: IconButton(
-                            icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined, size: 19),
-                            onPressed: () => setState(() => _obscure = !_obscure),
+                            icon: Icon(
+                              _obscure
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                              size: 19,
+                            ),
+                            onPressed: () =>
+                                setState(() => _obscure = !_obscure),
                           ),
                         ),
-                        validator: (value) => (value == null || value.isEmpty) ? 'كلمة المرور مطلوبة' : null,
+                        validator: (value) => (value == null || value.isEmpty)
+                            ? 'كلمة المرور مطلوبة'
+                            : null,
                       ),
                       const SizedBox(height: 8),
                       Row(
                         children: [
-                          const Icon(Icons.info_outline_rounded, size: 13, color: AppColors.ink400),
+                          const Icon(
+                            Icons.info_outline_rounded,
+                            size: 13,
+                            color: AppColors.ink400,
+                          ),
                           const SizedBox(width: 5),
                           const Expanded(
                             child: Text(
                               'حساب تجريبي: MGD-0001 / password',
-                              style: TextStyle(fontSize: 11, color: AppColors.ink400),
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: AppColors.ink400,
+                              ),
                             ),
                           ),
                           TextButton(
@@ -147,7 +187,11 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                             child: const Text(
                               'نسيت كلمة المرور؟',
-                              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.brand600),
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.brand600,
+                              ),
                             ),
                           ),
                         ],
@@ -159,7 +203,10 @@ class _LoginScreenState extends State<LoginScreen> {
                             ? const SizedBox(
                                 width: 20,
                                 height: 20,
-                                child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.2,
+                                  color: Colors.white,
+                                ),
                               )
                             : const Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
@@ -174,7 +221,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       const Center(
                         child: Text(
                           'الإصدار 1.0.0 · Maggadit',
-                          style: TextStyle(fontSize: 10.5, color: AppColors.ink400),
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            color: AppColors.ink400,
+                          ),
                         ),
                       ),
                     ],
@@ -189,7 +239,14 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Widget _label(String text) => Padding(
-        padding: const EdgeInsets.only(bottom: 6),
-        child: Text(text, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.ink600)),
-      );
+    padding: const EdgeInsets.only(bottom: 6),
+    child: Text(
+      text,
+      style: const TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w700,
+        color: AppColors.ink600,
+      ),
+    ),
+  );
 }

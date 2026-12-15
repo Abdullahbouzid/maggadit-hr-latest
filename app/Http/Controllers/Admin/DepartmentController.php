@@ -8,6 +8,7 @@ use App\Models\JobPosition;
 use App\Services\Audit\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class DepartmentController extends Controller
@@ -91,15 +92,32 @@ class DepartmentController extends Controller
     {
         abort_unless($request->user()->can('departments.delete'), 403);
 
-        if ($department->employees()->exists() || $department->children()->exists()) {
-            return back()->withErrors(['department' => __('لا يمكن حذف قسم يحتوي على موظفين أو أقسام فرعية.')]);
+        if ($department->employees()->exists()) {
+            return back()->withErrors(['department' => __('لا يمكن حذف قسم يحتوي على موظفين. انقل الموظفين إلى قسم آخر أولاً.')]);
         }
 
-        $department->delete();
+        if ($department->children()->exists()) {
+            return back()->withErrors(['department' => __('لا يمكن حذف قسم يحتوي على أقسام فرعية. احذف الأقسام الفرعية أولاً.')]);
+        }
 
-        AuditLogger::log('department.deleted', __('حذف قسم: ').$department->name_ar);
+        if ($department->positions()->whereHas('employees')->exists()) {
+            return back()->withErrors(['department' => __('لا يمكن حذف قسم يحتوي على مسميات وظيفية مرتبطة بموظفين.')]);
+        }
 
-        return redirect()->route('admin.departments.index')->with('status', __('تم حذف القسم.'));
+        $name = $department->name_ar;
+        $positions = $department->positions()->count();
+
+        DB::transaction(function () use ($department): void {
+            $department->positions()->delete();
+            $department->delete();
+        });
+
+        AuditLogger::log('department.deleted', __('حذف قسم: ').$name, null, ['positions_deleted' => $positions]);
+
+        return redirect()->route('admin.departments.index')
+            ->with('status', $positions > 0
+                ? __('تم حذف القسم ومسمياته الوظيفية الفارغة (') .$positions. __(' مسمى).')
+                : __('تم حذف القسم.'));
     }
 
     private function validated(Request $request, ?Department $department = null): array

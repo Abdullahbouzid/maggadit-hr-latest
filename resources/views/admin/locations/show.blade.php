@@ -29,7 +29,7 @@
     <div class="stat" style="padding:15px"><div class="stat-top"><div><div class="stat-label">{{ __('الحالة') }}</div><div class="stat-value" style="font-size:15px;margin-top:6px">{{ $location->is_active ? __('مفعّل') : __('موقوف') }}</div></div></div></div>
   </div>
 
-  @include('admin.partials.locations-map', ['locations' => $mapLocations, 'mapHeight' => 320, 'totalEmployees' => $location->employees_count])
+  @include('admin.partials.locations-map-live', ['locations' => $mapLocations, 'mapHeight' => 320, 'totalEmployees' => $location->employees_count])
 
   <div class="card mt-16">
     <div class="card-head"><div class="card-title">{{ __('موظفو الموقع') }}</div>

@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Derive every app icon / splash asset from the approved Maggadit icon artwork.
+"""Derive every app icon / splash / admin mark from the approved Maggadit artwork.
 
-Source: mobile/assets/branding/app_icon_source.png (1254x1254, rounded square
-with black corners). Outputs Android mipmaps, adaptive-icon layers, the native
-splash cover and the Flutter/PWA branding images.
+Source: mobile/assets/branding/app_icon_source.png (square lockup: diamond mark
+above the Maggadit wordmark on the brand charcoal background).
+
+Everything is sampled from the artwork itself, so swapping the source image
+regenerates a consistent icon set (Android mipmaps, adaptive layers, native
+splash cover, Flutter/PWA icons and the admin panel logo marks).
 """
 
 from pathlib import Path
@@ -15,30 +18,32 @@ ROOT = Path(__file__).resolve().parents[1]
 MOBILE = ROOT / "mobile"
 RES = MOBILE / "android/app/src/main/res"
 BRAND = MOBILE / "assets/branding"
+ADMIN_ASSETS = ROOT / "public/ui/assets"
 SRC = BRAND / "app_icon_source.png"
 
-TOP_LEFT = (166, 55, 234)
-BOTTOM_RIGHT = (42, 2, 105)
-DEEP = (30, 8, 62)
 CORNER_RATIO = 0.18
+BRAND_PURPLE = (138, 107, 174)  # --brand-500
 
 
-def gradient(size: int) -> Image.Image:
-    y, x = np.mgrid[0:size, 0:size].astype(np.float32)
-    t = (x / size * 0.55 + y / size * 0.45)[..., None]
-    top = np.array(TOP_LEFT, dtype=np.float32)
-    bottom = np.array(BOTTOM_RIGHT, dtype=np.float32)
-    data = top + (bottom - top) * t
-    return Image.fromarray(data.astype(np.uint8), "RGB")
+def background_color(src: Image.Image) -> tuple[int, int, int]:
+    """Median colour of the four corners — the artwork's own background."""
+    rgb = np.asarray(src.convert("RGB"))
+    h, w = rgb.shape[:2]
+    patch = max(4, min(h, w) // 40)
+    corners = np.concatenate([
+        rgb[:patch, :patch].reshape(-1, 3),
+        rgb[:patch, -patch:].reshape(-1, 3),
+        rgb[-patch:, :patch].reshape(-1, 3),
+        rgb[-patch:, -patch:].reshape(-1, 3),
+    ])
+    return tuple(int(c) for c in np.median(corners, axis=0))
 
 
-def square_master(src: Image.Image) -> Image.Image:
-    """Fill the black corners with a matching gradient so the icon is full-bleed."""
-    rgb = np.asarray(src.convert("RGB")).astype(np.float32)
-    alpha = np.clip((rgb.sum(axis=2) - 45) / 45.0, 0, 1)[..., None]
-    bg = np.asarray(gradient(src.width).resize(src.size)).astype(np.float32)
-    merged = rgb * alpha + bg * (1 - alpha)
-    return Image.fromarray(merged.astype(np.uint8), "RGB")
+def flatten(src: Image.Image, bg: tuple[int, int, int]) -> Image.Image:
+    """Full-bleed RGB square: any transparency is composited over the background."""
+    base = Image.new("RGB", src.size, bg)
+    base.paste(src.convert("RGBA"), (0, 0), src.convert("RGBA"))
+    return base
 
 
 def rounded(img: Image.Image, size: int, radius_ratio: float = CORNER_RATIO) -> Image.Image:
@@ -64,20 +69,43 @@ def circular(img: Image.Image, size: int) -> Image.Image:
 
 
 def mark_layer(src: Image.Image) -> Image.Image:
-    """White diamond mark + accent blocks on a transparent canvas."""
-    crop = src.crop((200, 60, 1060, 760))
-    rgb = np.asarray(crop.convert("RGB")).astype(np.float32)
-    lum = rgb.sum(axis=2)
-    alpha = np.clip((lum - 60) / 70.0, 0, 1)
+    """Diamond mark only (no wordmark) on a transparent square canvas."""
+    rgb = np.asarray(src.convert("RGB")).astype(np.float32)
+    h, w = rgb.shape[:2]
+    bg = np.array(background_color(src), dtype=np.float32)
+
+    diff = np.abs(rgb - bg).sum(axis=2)
+    ink = diff > 60
+    ink[int(h * 0.62):, :] = False  # drop the wordmark below the mark
+
+    ys, xs = np.where(ink)
+    if len(xs) == 0:
+        raise SystemExit("Could not locate the mark in the source artwork")
+
+    pad = int(min(w, h) * 0.02)
+    crop = src.crop((max(0, xs.min() - pad), max(0, ys.min() - pad),
+                     min(w, xs.max() + pad), min(h, ys.max() + pad)))
+
+    arr = np.asarray(crop.convert("RGB")).astype(np.float32)
+    alpha = np.clip((np.abs(arr - bg).sum(axis=2) - 30) / 60.0, 0, 1)
     alpha = Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.6))
+
     out = Image.new("RGBA", crop.size, (0, 0, 0, 0))
     out.paste(crop, (0, 0), alpha)
-    bbox = out.getbbox()
-    out = out.crop(bbox)
+    out = out.crop(out.getbbox())
+
     side = max(out.size)
     canvas = Image.new("RGBA", (side, side), (0, 0, 0, 0))
     canvas.paste(out, ((side - out.width) // 2, (side - out.height) // 2), out)
     return canvas
+
+
+def silhouette(mark: Image.Image, color: tuple[int, int, int], size: int) -> Image.Image:
+    """Flat single-colour version of the mark (for light or dark UI surfaces)."""
+    alpha = mark.split()[-1].resize((size, size), Image.LANCZOS)
+    out = Image.new("RGBA", (size, size), (*color, 0))
+    out.putalpha(alpha)
+    return out
 
 
 def write_png(img: Image.Image, path: Path) -> None:
@@ -86,13 +114,39 @@ def write_png(img: Image.Image, path: Path) -> None:
     print(f"  {path.relative_to(ROOT)}")
 
 
+def write_launcher_background(path: Path, bg: tuple[int, int, int]) -> None:
+    hex_color = "#%02X%02X%02X" % bg
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        '<shape xmlns:android="http://schemas.android.com/apk/res/android"\n'
+        '    android:shape="rectangle">\n'
+        f'    <solid android:color="{hex_color}" />\n'
+        '</shape>\n'
+    )
+    print(f"  {path.relative_to(ROOT)} ({hex_color})")
+
+
+def write_splash_color(path: Path, bg: tuple[int, int, int]) -> None:
+    hex_color = "#%02X%02X%02X" % bg
+    path.write_text(
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        '<resources>\n'
+        f'    <color name="splash_background">{hex_color}</color>\n'
+        '</resources>\n'
+    )
+    print(f"  {path.relative_to(ROOT)} ({hex_color})")
+
+
 def main() -> None:
-    src = Image.open(SRC).convert("RGB")
-    master = square_master(src)
-    master_1024 = master.resize((1024, 1024), Image.LANCZOS)
+    src = Image.open(SRC).convert("RGBA")
+    bg = background_color(src)
+    master = flatten(src, bg)
+
+    print("Source background: #%02X%02X%02X" % bg)
 
     print("Flutter / PWA branding")
-    write_png(master_1024, BRAND / "app_icon.png")
+    write_png(master.resize((1024, 1024), Image.LANCZOS), BRAND / "app_icon.png")
     write_png(rounded(master, 1024), BRAND / "app_cover.png")
 
     print("Android legacy + round launcher icons")
@@ -113,6 +167,9 @@ def main() -> None:
         canvas.paste(scaled, ((size - inner) // 2, (size - inner) // 2), scaled)
         write_png(canvas, RES / f"drawable-{density}/ic_launcher_foreground.png")
 
+    write_launcher_background(RES / "drawable/ic_launcher_background.xml", bg)
+    write_splash_color(RES / "values/colors.xml", bg)
+
     print("Native splash cover")
     write_png(rounded(master, 1024), RES / "drawable-nodpi/splash_cover.png")
 
@@ -124,8 +181,11 @@ def main() -> None:
     write_png(master.resize((512, 512), Image.LANCZOS), web / "icons/Icon-maskable-512.png")
     write_png(master.resize((64, 64), Image.LANCZOS), web / "favicon.png")
 
-    print("Admin panel asset")
-    write_png(master.resize((512, 512), Image.LANCZOS), ROOT / "public/ui/assets/app-icon.png")
+    print("Admin panel assets")
+    write_png(master.resize((512, 512), Image.LANCZOS), ADMIN_ASSETS / "app-icon.png")
+    write_png(silhouette(mark, (255, 255, 255), 512), ADMIN_ASSETS / "logo-mark-white.png")
+    write_png(silhouette(mark, BRAND_PURPLE, 512), ADMIN_ASSETS / "logo-mark-brand.png")
+    write_png(master.resize((1024, 1024), Image.LANCZOS), ADMIN_ASSETS / "logo-full.png")
 
 
 if __name__ == "__main__":

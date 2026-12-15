@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\WorkScheduleType;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -100,6 +101,40 @@ class WorkSchedule extends Model
         return $times->count() === 1
             ? $label.' · '.$times->first()
             : $label.__(' · أوقات متغيّرة');
+    }
+
+    /**
+     * Weekdays (0 = Sunday ... 6 = Saturday) marked as working days.
+     * Friday/Saturday are ordinary weekdays here — nothing is hardcoded as weekend.
+     *
+     * @return array<int, int>
+     */
+    protected function workingDays(): Attribute
+    {
+        return Attribute::get(function (): array {
+            $days = $this->relationLoaded('days') ? $this->days : $this->days()->get();
+
+            $enabled = $days
+                ->where('is_working_day', true)
+                ->pluck('weekday')
+                ->map(fn ($weekday): int => (int) $weekday)
+                ->sort()
+                ->values()
+                ->all();
+
+            if ($enabled !== []) {
+                return $enabled;
+            }
+
+            $fallback = $this->work_days ?: config('hr.attendance.default_work_days', [0, 1, 2, 3, 4]);
+
+            return array_values(array_map('intval', (array) $fallback));
+        });
+    }
+
+    public function isWorkingDay(int $weekday): bool
+    {
+        return in_array($weekday, $this->working_days, true);
     }
 
     public function scopeActive(Builder $query): Builder

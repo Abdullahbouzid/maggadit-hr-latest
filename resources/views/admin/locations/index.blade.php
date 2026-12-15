@@ -17,7 +17,7 @@
     </div>
   </div>
 
-  @include('admin.partials.locations-map', ['mapHeight' => 380])
+  @include('admin.partials.locations-map-live', ['locations' => $locations, 'mapHeight' => 380, 'showManageLink' => false])
 
   <div class="card mb-16">
     <div class="table-wrap">

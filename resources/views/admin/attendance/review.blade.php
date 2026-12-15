@@ -37,7 +37,7 @@
     <div class="table-wrap">
       <table class="tbl">
         <thead>
-          <tr><th>{{ __('الموظف') }}</th><th>{{ __('العملية') }}</th><th>{{ __('السبب') }}</th><th>{{ __('المسافة') }}</th><th>{{ __('الموقع المرسل') }}</th><th>{{ __('الجهاز') }}</th><th>{{ __('الوقت') }}</th><th></th></tr>
+          <tr><th>{{ __('الموظف') }}</th><th>{{ __('موقع العمل') }}</th><th>{{ __('العملية') }}</th><th>{{ __('السبب') }}</th><th>{{ __('المسافة') }}</th><th>{{ __('الإحداثيات المرسلة') }}</th><th>{{ __('الجهاز') }}</th><th>{{ __('الوقت') }}</th><th></th></tr>
         </thead>
         <tbody>
           @forelse ($events as $event)
@@ -51,6 +51,7 @@
                   </div>
                 </div>
               </td>
+              <td class="small">{{ $event->workLocation?->name_ar ?? $event->employee?->workLocation?->name_ar ?? '—' }}</td>
               <td class="small">{{ $event->type === 'check_in' ? __('حضور') : __('انصراف') }}</td>
               <td><span class="badge b-danger">{{ $event->rejection_reason }}</span></td>
               <td class="num">{{ $event->distance_m !== null ? $event->distance_m.__(' م') : '—' }}</td>
@@ -73,7 +74,7 @@
               </td>
             </tr>
           @empty
-            <tr><td colspan="8" class="muted" style="text-align:center;padding:30px">{{ __('لا توجد محاولات مرفوضة.') }}</td></tr>
+            <tr><td colspan="9" class="muted" style="text-align:center;padding:30px">{{ __('لا توجد محاولات مرفوضة.') }}</td></tr>
           @endforelse
         </tbody>
       </table>
