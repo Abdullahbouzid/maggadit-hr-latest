@@ -45,6 +45,7 @@
   <aside class="sidebar">
     <a class="brand" href="{{ route('admin.dashboard') }}">
       <img class="brand-logo" src="{{ asset('ui/assets/logo-mark-white.png') }}" alt="Maggadit">
+      <img class="brand-logo" src="{{ asset('ui/assets/logo-mark-white.png') }}" alt="Maggadit">
       <div>
         <div class="brand-name">Maggadit HR</div>
         <div class="brand-sub">{{ __('ماغاديت للصناعات الغذائية') }}</div>
