@@ -74,7 +74,7 @@ class WorkScheduleController extends Controller
 
                 return [
                     'weekday' => $weekday,
-                    'is_working_day' => $existing?->is_working_day ?? in_array($weekday, [0, 1, 2, 3, 4], true),
+                    'is_working_day' => $existing?->is_working_day ?? in_array($weekday, config('hr.attendance.default_work_days', [0, 1, 2, 3, 4]), true),
                     'start_time' => $existing?->start_time ? substr((string) $existing->start_time, 0, 5) : ($schedule?->start_time ? substr((string) $schedule->start_time, 0, 5) : '08:00'),
                     'end_time' => $existing?->end_time ? substr((string) $existing->end_time, 0, 5) : ($schedule?->end_time ? substr((string) $schedule->end_time, 0, 5) : '16:00'),
                     'grace_minutes' => $existing?->grace_minutes ?? ($schedule?->grace_minutes ?? 15),

@@ -30,6 +30,34 @@
     </div>
   </div>
 
+  @if ($announcements->isNotEmpty())
+    <div class="card mb-16">
+      <div class="card-head">
+        <div class="card-title">{{ __('إعلانات الإجازات') }}</div>
+        <div class="right">
+          <a class="btn btn-ghost btn-sm" href="{{ route('admin.announcements.index') }}">{{ __('كل الإعلانات') }}</a>
+        </div>
+      </div>
+      <div class="card-body" style="display:grid;gap:10px">
+        @foreach ($announcements as $item)
+          <a class="announce-card is-pinned" href="{{ route('admin.announcements.show', $item) }}">
+            <div class="stat-icon {{ $item->as_holiday ? 'amber' : 'green' }}" style="width:36px;height:36px">
+              <svg class="i i-sm"><use href="{{ asset('ui/assets/icons.svg') }}#i-calendar-check"></use></svg>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div class="p-name">{{ $item->title }}</div>
+              <div class="small muted">
+                {{ $item->start_date->format('Y-m-d') }} → {{ $item->end_date->format('Y-m-d') }}
+                · {{ $item->daysCount() }} {{ __('يوم') }} · {{ $item->targetLabel() }}
+              </div>
+            </div>
+            <span class="badge b-info">{{ $item->leaveType?->name_ar ?: __('إعلان') }}</span>
+          </a>
+        @endforeach
+      </div>
+    </div>
+  @endif
+
   <div class="card">
     <div class="card-body">
       @forelse ($notifications as $notification)

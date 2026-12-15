@@ -44,7 +44,7 @@
 <div class="app">
   <aside class="sidebar">
     <a class="brand" href="{{ route('admin.dashboard') }}">
-      <img class="brand-logo" src="{{ asset('ui/assets/logo-mark-white.svg') }}" alt="Maggadit">
+      <img class="brand-logo" src="{{ asset('ui/assets/logo-mark-white.png') }}" alt="Maggadit">
       <div>
         <div class="brand-name">Maggadit HR</div>
         <div class="brand-sub">{{ __('ماغاديت للصناعات الغذائية') }}</div>
@@ -96,6 +96,9 @@
       <a class="nav-item {{ request()->routeIs('admin.holidays.*') ? 'active' : '' }}" href="{{ route('admin.holidays.index') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-calendar"></use></svg><span>{{ __('العطلات الرسمية') }}</span>
       </a>
+      <a class="nav-item {{ request()->routeIs('admin.announcements.*') ? 'active' : '' }}" href="{{ route('admin.announcements.index') }}">
+        <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-send"></use></svg><span>{{ __('الإعلانات') }}</span>
+      </a>
 
       <div class="nav-label">{{ __('العمليات') }}</div>
       <a class="nav-item {{ request()->routeIs('admin.locations.*') ? 'active' : '' }}" href="{{ route('admin.locations.index') }}">
@@ -132,6 +135,9 @@
       </a>
       <a href="{{ route('app.download') }}" class="btn btn-ghost btn-block btn-sm" style="margin-top:6px">
         {{ __('تحميل تطبيق الأندرويد (APK)') }}
+      </a>
+      <a href="{{ route('source.download') }}" class="btn btn-ghost btn-block btn-sm" style="margin-top:6px">
+        {{ __('تحميل المشروع كامل (ZIP)') }}
       </a>
       <form method="POST" action="{{ route('admin.logout') }}" class="mt-8">
         @csrf

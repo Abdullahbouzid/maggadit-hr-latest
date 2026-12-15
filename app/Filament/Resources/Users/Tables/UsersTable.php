@@ -2,11 +2,11 @@
 
 namespace App\Filament\Resources\Users\Tables;
 
+use App\Support\PermissionCatalog;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Spatie\Permission\Models\Role;
 
 class UsersTable
 {
@@ -30,7 +30,7 @@ class UsersTable
                 TextColumn::make('roles.name')
                     ->label('الأدوار')
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => \App\Support\PermissionCatalog::roleLabels()[$state] ?? $state)
+                    ->formatStateUsing(fn (string $state): string => PermissionCatalog::roleLabels()[$state] ?? $state)
                     ->color('primary'),
                 TextColumn::make('employee.employee_number')
                     ->label('الرقم الوظيفي')

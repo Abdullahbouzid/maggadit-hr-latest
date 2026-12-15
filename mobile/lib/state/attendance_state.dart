@@ -67,7 +67,10 @@ class AttendanceState extends ChangeNotifier {
     final location = workLocation;
     if (location == null) return;
     try {
-      _deviceLocation = await _locationService.resolve(location: location, demoMode: _demoMode);
+      _deviceLocation = await _locationService.resolve(
+        location: location,
+        demoMode: _demoMode,
+      );
       _error = null;
     } on LocationException catch (e) {
       _deviceLocation = null;
@@ -106,7 +109,10 @@ class AttendanceState extends ChangeNotifier {
     _busy = true;
     notifyListeners();
     try {
-      final device = await _locationService.resolve(location: location, demoMode: _demoMode);
+      final device = await _locationService.resolve(
+        location: location,
+        demoMode: _demoMode,
+      );
       _deviceLocation = device;
 
       final record = checkOut

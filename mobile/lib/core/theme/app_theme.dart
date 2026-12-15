@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'app_colors.dart';
 
 class AppTheme {
@@ -48,7 +49,10 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 14,
+        ),
         hintStyle: const TextStyle(color: AppColors.ink400, fontSize: 13),
         labelStyle: const TextStyle(color: AppColors.ink500, fontSize: 13),
         border: OutlineInputBorder(
@@ -73,7 +77,9 @@ class AppTheme {
           backgroundColor: AppColors.brand500,
           foregroundColor: AppColors.white,
           minimumSize: const Size.fromHeight(50),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(13),
+          ),
           textStyle: const TextStyle(
             fontFamily: 'Tajawal',
             fontSize: 15,
@@ -84,9 +90,16 @@ class AppTheme {
       snackBarTheme: const SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: AppColors.ink900,
-        contentTextStyle: TextStyle(fontFamily: 'Tajawal', color: AppColors.white),
+        contentTextStyle: TextStyle(
+          fontFamily: 'Tajawal',
+          color: AppColors.white,
+        ),
       ),
-      dividerTheme: const DividerThemeData(color: AppColors.ink150, thickness: 1, space: 1),
+      dividerTheme: const DividerThemeData(
+        color: AppColors.ink150,
+        thickness: 1,
+        space: 1,
+      ),
     );
   }
 }

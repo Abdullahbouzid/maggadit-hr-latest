@@ -10,10 +10,12 @@ class NotificationState extends ChangeNotifier {
   final HrRepository _repo;
 
   List<AppNotification> _items = const [];
+  List<AppAnnouncement> _announcements = const [];
   int _unread = 0;
   bool _loading = false;
 
   List<AppNotification> get items => _items;
+  List<AppAnnouncement> get announcements => _announcements;
   int get unread => _unread;
   bool get loading => _loading;
 
@@ -24,6 +26,7 @@ class NotificationState extends ChangeNotifier {
       final result = await _repo.notifications();
       _items = result.items;
       _unread = result.unread;
+      _announcements = await _repo.announcements();
     } on ApiException {
       // Silent: the bell badge simply keeps its last value.
     }

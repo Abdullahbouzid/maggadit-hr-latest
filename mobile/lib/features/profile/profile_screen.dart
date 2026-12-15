@@ -25,7 +25,12 @@ class ProfileScreen extends StatelessWidget {
             subtitle: employee?.jobPosition ?? 'بيانات الموظف',
             child: Row(
               children: [
-                MAvatar(text: employee?.initial ?? 'م', size: 54, color: Colors.white24, textColor: Colors.white),
+                MAvatar(
+                  text: employee?.initial ?? 'م',
+                  size: 54,
+                  color: Colors.white24,
+                  textColor: Colors.white,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -33,12 +38,19 @@ class ProfileScreen extends StatelessWidget {
                     children: [
                       Text(
                         employee?.name ?? '—',
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Colors.white),
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
                       ),
                       const SizedBox(height: 3),
                       Text(
                         '${employee?.employeeNumber ?? ''} · ${employee?.department ?? ''}',
-                        style: const TextStyle(fontSize: 11, color: Colors.white54),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: Colors.white54,
+                        ),
                       ),
                     ],
                   ),
@@ -55,8 +67,14 @@ class ProfileScreen extends StatelessWidget {
                 MCard(
                   child: Column(
                     children: [
-                      MKeyValue(label: 'موقع العمل', value: employee?.workLocation?.name ?? '—'),
-                      MKeyValue(label: 'ساعات العمل اليومية', value: '${employee?.dailyHours ?? 8} ساعة'),
+                      MKeyValue(
+                        label: 'موقع العمل',
+                        value: employee?.workLocation?.name ?? '—',
+                      ),
+                      MKeyValue(
+                        label: 'ساعات العمل اليومية',
+                        value: '${employee?.dailyHours ?? 8} ساعة',
+                      ),
                       MKeyValue(
                         label: 'بداية الدوام',
                         value: employee?.scheduleStart?.substring(0, 5) ?? '—',
@@ -67,7 +85,9 @@ class ProfileScreen extends StatelessWidget {
                       ),
                       MKeyValue(
                         label: 'نطاق الموقع',
-                        value: employee?.workLocation == null ? '—' : '${employee!.workLocation!.radiusM} متر',
+                        value: employee?.workLocation == null
+                            ? '—'
+                            : '${employee!.workLocation!.radiusM} متر',
                       ),
                     ],
                   ),
@@ -77,8 +97,14 @@ class ProfileScreen extends StatelessWidget {
                 MCard(
                   child: Column(
                     children: [
-                      MKeyValue(label: 'البريد الإلكتروني', value: employee?.email ?? '—'),
-                      MKeyValue(label: 'رقم الهاتف', value: employee?.phone ?? '—'),
+                      MKeyValue(
+                        label: 'البريد الإلكتروني',
+                        value: employee?.email ?? '—',
+                      ),
+                      MKeyValue(
+                        label: 'رقم الهاتف',
+                        value: employee?.phone ?? '—',
+                      ),
                     ],
                   ),
                 ),
@@ -92,7 +118,9 @@ class ProfileScreen extends StatelessWidget {
                         icon: Icons.beach_access_outlined,
                         label: 'العطلات الرسمية',
                         onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const HolidaysScreen()),
+                          MaterialPageRoute(
+                            builder: (_) => const HolidaysScreen(),
+                          ),
                         ),
                       ),
                       const Divider(height: 1),
@@ -100,7 +128,9 @@ class ProfileScreen extends StatelessWidget {
                         icon: Icons.notifications_none_rounded,
                         label: 'الإشعارات',
                         onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const NotificationsScreen()),
+                          MaterialPageRoute(
+                            builder: (_) => const NotificationsScreen(),
+                          ),
                         ),
                       ),
                       const Divider(height: 1),
@@ -126,10 +156,15 @@ class ProfileScreen extends StatelessWidget {
                     minimumSize: const Size.fromHeight(48),
                     foregroundColor: AppColors.danger600,
                     side: const BorderSide(color: AppColors.danger100),
-                    backgroundColor: AppColors.danger100.withValues(alpha: 0.35),
+                    backgroundColor: AppColors.danger100.withValues(
+                      alpha: 0.35,
+                    ),
                   ),
                   icon: const Icon(Icons.logout_rounded, size: 18),
-                  label: const Text('تسجيل الخروج', style: TextStyle(fontWeight: FontWeight.w700)),
+                  label: const Text(
+                    'تسجيل الخروج',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
                 ),
                 const SizedBox(height: 12),
                 const Center(
@@ -148,7 +183,12 @@ class ProfileScreen extends StatelessWidget {
 }
 
 class _MenuRow extends StatelessWidget {
-  const _MenuRow({required this.icon, required this.label, required this.onTap, this.trailing});
+  const _MenuRow({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.trailing,
+  });
 
   final IconData icon;
   final String label;
@@ -165,11 +205,26 @@ class _MenuRow extends StatelessWidget {
           children: [
             Icon(icon, size: 18, color: AppColors.brand600),
             const SizedBox(width: 10),
-            Expanded(child: Text(label, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600))),
+            Expanded(
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
             if (trailing != null)
-              Text(trailing!, style: const TextStyle(fontSize: 11, color: AppColors.ink400)),
+              Text(
+                trailing!,
+                style: const TextStyle(fontSize: 11, color: AppColors.ink400),
+              ),
             const SizedBox(width: 4),
-            const Icon(Icons.chevron_left_rounded, size: 17, color: AppColors.ink300),
+            const Icon(
+              Icons.chevron_left_rounded,
+              size: 17,
+              color: AppColors.ink300,
+            ),
           ],
         ),
       ),

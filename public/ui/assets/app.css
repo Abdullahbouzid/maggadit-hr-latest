@@ -620,3 +620,12 @@ html[data-theme="dark"] .theme-toggle .i-moon { display: none; }
 html[data-theme="dark"] svg text { fill: #D9D4E6; }
 html[data-theme="dark"] svg circle[stroke="#F1EFF5"] { stroke: #2B2736; }
 html[data-theme="dark"] svg line { stroke: #332E3F; }
+
+/* Announcement feed cards (shared by /admin/announcements and the notifications centre) */
+.announce-card {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--surface);
+  color: inherit; text-decoration: none; transition: border-color .15s ease, transform .15s ease;
+}
+.announce-card:hover { border-color: var(--brand-300); transform: translateY(-1px); }
+.announce-card.is-pinned { background: linear-gradient(180deg, var(--brand-50), var(--surface)); border-color: var(--brand-200); }

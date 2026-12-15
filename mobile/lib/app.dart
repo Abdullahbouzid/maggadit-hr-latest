@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'core/theme/app_colors.dart';
+import 'core/widgets/brand_logo.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/login_screen.dart';
 import 'features/shell/app_shell.dart';
@@ -66,7 +67,10 @@ class _PhoneFrame extends StatelessWidget {
                 ],
               ),
               child: MediaQuery(
-                data: MediaQuery.of(context).copyWith(size: Size(412, height - 18), padding: EdgeInsets.zero),
+                data: MediaQuery.of(context).copyWith(
+                  size: Size(412, height - 18),
+                  padding: EdgeInsets.zero,
+                ),
                 child: child,
               ),
             ),
@@ -105,11 +109,7 @@ class _SplashScreen extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Image.asset(
-                'assets/branding/app_cover.png',
-                width: 220,
-                filterQuality: FilterQuality.high,
-              ),
+              const BrandLogoPlate(size: 232),
               const SizedBox(height: 26),
               SizedBox(
                 width: 22,

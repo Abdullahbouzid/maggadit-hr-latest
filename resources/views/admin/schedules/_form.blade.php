@@ -48,7 +48,15 @@
   <div class="divider mt-16"></div>
   <div class="row between" style="align-items:center;margin-bottom:10px">
     <div class="card-title" style="font-size:13px">{{ __('أيام العمل والأوقات لكل يوم') }}</div>
-    <div class="small muted">{{ __('أي يوم بدون علامة = راحة أسبوعية') }}</div>
+    <div class="small muted">{{ __('أي يوم بدون علامة = راحة أسبوعية. الجمعة والسبت يومان عاديان إن فعّلتهما.') }}</div>
+  </div>
+
+  <div class="row wrap" style="gap:8px;margin-bottom:10px;align-items:center">
+    <span class="small muted">{{ __('اختيار سريع:') }}</span>
+    <button type="button" class="btn btn-ghost btn-sm" data-day-preset="0,1,2,3,4">{{ __('الأحد – الخميس') }}</button>
+    <button type="button" class="btn btn-ghost btn-sm" data-day-preset="6,0,1,2,3,4">{{ __('السبت – الخميس') }}</button>
+    <button type="button" class="btn btn-ghost btn-sm" data-day-preset="1,2,3,4,5">{{ __('الإثنين – الجمعة') }}</button>
+    <button type="button" class="btn btn-ghost btn-sm" data-day-preset="0,1,2,3,4,5,6">{{ __('كل الأيام (٧)') }}</button>
   </div>
 
   <div class="table-wrap">
@@ -85,3 +93,18 @@
     <a class="btn btn-ghost" href="{{ $schedule ? route('admin.schedules.show', $schedule) : route('admin.schedules.index') }}">{{ __('إلغاء') }}</a>
   </div>
 </form>
+
+<script>
+  document.querySelectorAll('[data-day-preset]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var preset = button.dataset.dayPreset.split(',');
+      document.querySelectorAll('input[name^="days["][name$="[is_working_day]"]').forEach(function (box) {
+        var match = box.name.match(/days\[(\d)\]/);
+        if (!match) return;
+        box.checked = preset.indexOf(match[1]) !== -1;
+        var row = box.closest('tr');
+        if (row) row.classList.toggle('is-off', !box.checked);
+      });
+    });
+  });
+</script>

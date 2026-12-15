@@ -30,9 +30,9 @@ class _LeaveScreenState extends State<LeaveScreen> {
   }
 
   Future<void> _openRequest() async {
-    final created = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => const LeaveRequestScreen()),
-    );
+    final created = await Navigator.of(
+      context,
+    ).push<bool>(MaterialPageRoute(builder: (_) => const LeaveRequestScreen()));
     if (created == true && mounted) {
       setState(() => _tab = 1);
     }
@@ -48,18 +48,29 @@ class _LeaveScreenState extends State<LeaveScreen> {
         backgroundColor: AppColors.brand500,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add_rounded, size: 20),
-        label: const Text('طلب إجازة', style: TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.w700)),
+        label: const Text(
+          'طلب إجازة',
+          style: TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.w700),
+        ),
       ),
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
           MHeader(
             title: 'الإجازات',
-            subtitle: '${numberLabel(state.balances.fold<double>(0, (sum, b) => sum + b.balanceDays))} يوم متبقٍ · ${state.pendingCount} طلب قيد الانتظار',
-            trailing: MIconButton(icon: Icons.refresh_rounded, onTap: state.load),
+            subtitle:
+                '${numberLabel(state.balances.fold<double>(0, (sum, b) => sum + b.balanceDays))} يوم متبقٍ · ${state.pendingCount} طلب قيد الانتظار',
+            trailing: MIconButton(
+              icon: Icons.refresh_rounded,
+              onTap: state.load,
+            ),
             child: Row(
               children: [
-                _TabChip(label: 'رصيدي', active: _tab == 0, onTap: () => setState(() => _tab = 0)),
+                _TabChip(
+                  label: 'رصيدي',
+                  active: _tab == 0,
+                  onTap: () => setState(() => _tab = 0),
+                ),
                 const SizedBox(width: 8),
                 _TabChip(
                   label: 'طلباتي (${state.requests.length})',
@@ -74,9 +85,15 @@ class _LeaveScreenState extends State<LeaveScreen> {
             child: state.loading
                 ? const Padding(
                     padding: EdgeInsets.symmetric(vertical: 60),
-                    child: Center(child: CircularProgressIndicator(color: AppColors.brand500)),
+                    child: Center(
+                      child: CircularProgressIndicator(
+                        color: AppColors.brand500,
+                      ),
+                    ),
                   )
-                : (_tab == 0 ? _BalancesTab(state: state) : _RequestsTab(state: state)),
+                : (_tab == 0
+                      ? _BalancesTab(state: state)
+                      : _RequestsTab(state: state)),
           ),
         ],
       ),
@@ -85,7 +102,11 @@ class _LeaveScreenState extends State<LeaveScreen> {
 }
 
 class _TabChip extends StatelessWidget {
-  const _TabChip({required this.label, required this.active, required this.onTap});
+  const _TabChip({
+    required this.label,
+    required this.active,
+    required this.onTap,
+  });
 
   final String label;
   final bool active;
@@ -100,7 +121,9 @@ class _TabChip extends StatelessWidget {
         decoration: BoxDecoration(
           color: active ? Colors.white : Colors.white.withValues(alpha: 0.10),
           borderRadius: BorderRadius.circular(99),
-          border: Border.all(color: Colors.white.withValues(alpha: active ? 0 : 0.16)),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: active ? 0 : 0.16),
+          ),
         ),
         child: Text(
           label,
@@ -123,7 +146,10 @@ class _BalancesTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (state.balances.isEmpty) {
-      return const MEmpty(icon: Icons.beach_access_outlined, text: 'لا توجد أرصدة إجازات بعد');
+      return const MEmpty(
+        icon: Icons.beach_access_outlined,
+        text: 'لا توجد أرصدة إجازات بعد',
+      );
     }
 
     return Column(
@@ -148,11 +174,20 @@ class _BalancesTab extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(balance.type, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
+                            Text(
+                              balance.type,
+                              style: const TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
                             const SizedBox(height: 2),
                             Text(
                               'الرصيد السنوي ${numberLabel(balance.annualDays)} يوم · المستخدم ${numberLabel(used)}',
-                              style: const TextStyle(fontSize: 10.5, color: AppColors.ink400),
+                              style: const TextStyle(
+                                fontSize: 10.5,
+                                color: AppColors.ink400,
+                              ),
                             ),
                           ],
                         ),
@@ -162,9 +197,19 @@ class _BalancesTab extends StatelessWidget {
                         children: [
                           Text(
                             numberLabel(remaining),
-                            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.brand700),
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.brand700,
+                            ),
                           ),
-                          const Text('يوم', style: TextStyle(fontSize: 9.5, color: AppColors.ink400)),
+                          const Text(
+                            'يوم',
+                            style: TextStyle(
+                              fontSize: 9.5,
+                              color: AppColors.ink400,
+                            ),
+                          ),
                         ],
                       ),
                     ],
@@ -176,20 +221,35 @@ class _BalancesTab extends StatelessWidget {
                       value: ratio.toDouble(),
                       minHeight: 6,
                       backgroundColor: AppColors.ink100,
-                      valueColor: const AlwaysStoppedAnimation(AppColors.brand400),
+                      valueColor: const AlwaysStoppedAnimation(
+                        AppColors.brand400,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      const Icon(Icons.schedule_rounded, size: 12, color: AppColors.ink400),
+                      const Icon(
+                        Icons.schedule_rounded,
+                        size: 12,
+                        color: AppColors.ink400,
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         '${numberLabel(balance.balanceHours)} ساعة متاحة',
-                        style: const TextStyle(fontSize: 10, color: AppColors.ink400),
+                        style: const TextStyle(
+                          fontSize: 10,
+                          color: AppColors.ink400,
+                        ),
                       ),
                       const Spacer(),
-                      const Text('يشمل التحويل بين الأيام والساعات', style: TextStyle(fontSize: 9.5, color: AppColors.ink300)),
+                      const Text(
+                        'يشمل التحويل بين الأيام والساعات',
+                        style: TextStyle(
+                          fontSize: 9.5,
+                          color: AppColors.ink300,
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -208,12 +268,20 @@ class _BalancesTab extends StatelessWidget {
           child: const Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.info_outline_rounded, size: 16, color: AppColors.brand600),
+              Icon(
+                Icons.info_outline_rounded,
+                size: 16,
+                color: AppColors.brand600,
+              ),
               SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'أي شحن أو خصم للرصيد يُسجَّل في سجل حركات مستقل مع الرصيد قبل وبعد، ولا يمكن تعديل الرصيد مباشرة.',
-                  style: TextStyle(fontSize: 10.5, color: AppColors.brand700, height: 1.6),
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    color: AppColors.brand700,
+                    height: 1.6,
+                  ),
                 ),
               ),
             ],
@@ -233,11 +301,23 @@ class _RequestsTab extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('إلغاء الطلب', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-        content: const Text('سيُعاد الرصيد إلى حسابك إذا كان الطلب معتمداً. هل تريد المتابعة؟', style: TextStyle(fontSize: 13)),
+        title: const Text(
+          'إلغاء الطلب',
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+        ),
+        content: const Text(
+          'سيُعاد الرصيد إلى حسابك إذا كان الطلب معتمداً. هل تريد المتابعة؟',
+          style: TextStyle(fontSize: 13),
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('تراجع')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('إلغاء الطلب')),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('تراجع'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('إلغاء الطلب'),
+          ),
         ],
       ),
     );
@@ -247,12 +327,18 @@ class _RequestsTab extends StatelessWidget {
       await state.cancel(id);
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تم إلغاء الطلب.'), backgroundColor: AppColors.success600),
+        const SnackBar(
+          content: Text('تم إلغاء الطلب.'),
+          backgroundColor: AppColors.success600,
+        ),
       );
     } on ApiException catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message), backgroundColor: AppColors.danger600),
+        SnackBar(
+          content: Text(e.message),
+          backgroundColor: AppColors.danger600,
+        ),
       );
     }
   }
@@ -282,25 +368,42 @@ class _RequestsTab extends StatelessWidget {
                       Expanded(
                         child: Text(
                           request.type,
-                          style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800),
+                          style: const TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
-                      MBadge(request.statusLabel, tone: leaveTone(request.status)),
+                      MBadge(
+                        request.statusLabel,
+                        tone: leaveTone(request.status),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      const Icon(Icons.date_range_rounded, size: 14, color: AppColors.ink400),
+                      const Icon(
+                        Icons.date_range_rounded,
+                        size: 14,
+                        color: AppColors.ink400,
+                      ),
                       const SizedBox(width: 5),
                       Text(
                         '${formatShortDate(request.startDate)} — ${formatShortDate(request.endDate)}',
-                        style: const TextStyle(fontSize: 11.5, color: AppColors.ink600),
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          color: AppColors.ink600,
+                        ),
                       ),
                       const Spacer(),
                       Text(
                         request.durationLabel,
-                        style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.brand700),
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.brand700,
+                        ),
                       ),
                     ],
                   ),
@@ -310,22 +413,30 @@ class _RequestsTab extends StatelessWidget {
                       request.reason!,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 11, color: AppColors.ink500),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.ink500,
+                      ),
                     ),
                   ],
-                  if (request.decisionNotes != null && request.decisionNotes!.isNotEmpty) ...[
+                  if (request.decisionNotes != null &&
+                      request.decisionNotes!.isNotEmpty) ...[
                     const SizedBox(height: 6),
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: request.status == 'rejected' ? AppColors.danger100 : AppColors.success100,
+                        color: request.status == 'rejected'
+                            ? AppColors.danger100
+                            : AppColors.success100,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
                         request.decisionNotes!,
                         style: TextStyle(
                           fontSize: 10.5,
-                          color: request.status == 'rejected' ? AppColors.danger600 : AppColors.success600,
+                          color: request.status == 'rejected'
+                              ? AppColors.danger600
+                              : AppColors.success600,
                         ),
                       ),
                     ),
@@ -333,12 +444,19 @@ class _RequestsTab extends StatelessWidget {
                   const Divider(height: 18),
                   Row(
                     children: [
-                      const Icon(Icons.route_rounded, size: 13, color: AppColors.ink400),
+                      const Icon(
+                        Icons.route_rounded,
+                        size: 13,
+                        color: AppColors.ink400,
+                      ),
                       const SizedBox(width: 5),
                       const Expanded(
                         child: Text(
                           'المدير المباشر ← الموارد البشرية',
-                          style: TextStyle(fontSize: 10, color: AppColors.ink400),
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: AppColors.ink400,
+                          ),
                         ),
                       ),
                       if (request.canCancel)
@@ -351,7 +469,11 @@ class _RequestsTab extends StatelessWidget {
                           ),
                           child: const Text(
                             'إلغاء الطلب',
-                            style: TextStyle(fontSize: 11, color: AppColors.danger600, fontWeight: FontWeight.w700),
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: AppColors.danger600,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                     ],

@@ -33,12 +33,12 @@ class AttendanceService
         $today = $now->toDateString();
         $rule = $this->schedules->for($employee, $now);
 
-        $this->assertPunchInAllowed($employee, $rule, $now, $point, $distance);
+        $this->assertPunchInAllowed($employee, $rule, $now, $point, $distance, $location);
 
         $open = $this->openRecord($employee);
 
         if ($open !== null) {
-            $this->logEvent($employee, null, 'check_in', $point, $distance, 'rejected', 'already_checked_in', $open);
+            $this->logEvent($employee, null, 'check_in', $point, $distance, 'rejected', 'already_checked_in', $open, $location);
 
             throw AttendanceException::alreadyCheckedIn();
         }
@@ -49,7 +49,7 @@ class AttendanceService
             ->first();
 
         if ($existing !== null) {
-            $this->logEvent($employee, $existing, 'check_in', $point, $distance, 'rejected', 'already_checked_out', $existing);
+            $this->logEvent($employee, $existing, 'check_in', $point, $distance, 'rejected', 'already_checked_out', $existing, $location);
 
             throw AttendanceException::alreadyCheckedOut();
         }
@@ -76,7 +76,7 @@ class AttendanceService
                 'status' => $lateMinutes > 0 ? AttendanceStatus::Late : AttendanceStatus::Present,
             ]);
 
-            $this->logEvent($employee, $record, 'check_in', $point, $distance, 'accepted', null, $record);
+            $this->logEvent($employee, $record, 'check_in', $point, $distance, 'accepted', null, $record, $location);
 
             return $record;
         });
@@ -104,12 +104,12 @@ class AttendanceService
         if (config('hr.attendance.enforce_punch_windows', true)
             && $rule->punchOutTo !== null
             && Carbon::now()->greaterThan($rule->punchOutTo)) {
-            $this->logEvent($employee, $record, 'check_out', $point, $distance, 'rejected', 'punch_out_window_closed', $record);
+            $this->logEvent($employee, $record, 'check_out', $point, $distance, 'rejected', 'punch_out_window_closed', $record, $location);
 
             throw AttendanceException::punchOutWindowClosed($rule->punchOutTo->format('H:i'));
         }
 
-        return DB::transaction(function () use ($employee, $record, $point, $distance, $rule): AttendanceRecord {
+        return DB::transaction(function () use ($employee, $record, $point, $distance, $rule, $location): AttendanceRecord {
             $record->forceFill([
                 'check_out_at' => Carbon::now(),
                 'check_out_lat' => $point->latitude,
@@ -126,7 +126,7 @@ class AttendanceService
             $this->recalculate($employee, $record);
             $record->save();
 
-            $this->logEvent($employee, $record, 'check_out', $point, $distance, 'accepted', null, $record);
+            $this->logEvent($employee, $record, 'check_out', $point, $distance, 'accepted', null, $record, $location);
 
             return $record->refresh();
         });
@@ -307,7 +307,7 @@ class AttendanceService
     private function assertWithinGeofence(Employee $employee, WorkLocation $location, GeoPoint $point, string $type): float
     {
         if ($point->isMock && ! config('hr.attendance.allow_mock_location', false)) {
-            $this->logEvent($employee, null, $type, $point, null, 'rejected', 'mock_location');
+            $this->logEvent($employee, null, $type, $point, null, 'rejected', 'mock_location', null, $location);
 
             throw AttendanceException::mockLocationDetected();
         }
@@ -320,7 +320,7 @@ class AttendanceService
         );
 
         if ($distance > (float) $location->geofence_radius_m) {
-            $this->logEvent($employee, null, $type, $point, $distance, 'rejected', 'outside_geofence');
+            $this->logEvent($employee, null, $type, $point, $distance, 'rejected', 'outside_geofence', null, $location);
 
             throw AttendanceException::outsideGeofence((int) round($distance), (int) $location->geofence_radius_m);
         }
@@ -339,10 +339,10 @@ class AttendanceService
         return $at->greaterThan($allowed) ? (int) $allowed->diffInMinutes($at) : 0;
     }
 
-    private function assertPunchInAllowed(Employee $employee, ScheduleRule $rule, CarbonInterface $now, GeoPoint $point, float $distance): void
+    private function assertPunchInAllowed(Employee $employee, ScheduleRule $rule, CarbonInterface $now, GeoPoint $point, float $distance, ?WorkLocation $location = null): void
     {
         if (! $rule->isWorkingDay && ! config('hr.attendance.allow_offday_punch', false)) {
-            $this->logEvent($employee, null, 'check_in', $point, $distance, 'rejected', 'not_working_day');
+            $this->logEvent($employee, null, 'check_in', $point, $distance, 'rejected', 'not_working_day', null, $location);
 
             throw AttendanceException::notWorkingDay();
         }
@@ -356,7 +356,7 @@ class AttendanceService
                 ? 'punch_too_early'
                 : 'punch_window_closed';
 
-            $this->logEvent($employee, null, 'check_in', $point, $distance, 'rejected', $reason);
+            $this->logEvent($employee, null, 'check_in', $point, $distance, 'rejected', $reason, null, $location);
 
             throw $reason === 'punch_too_early'
                 ? AttendanceException::punchTooEarly($rule->punchInFrom->format('H:i'))
@@ -415,10 +415,12 @@ class AttendanceService
         string $result,
         ?string $reason = null,
         ?AttendanceRecord $related = null,
+        ?WorkLocation $location = null,
     ): AttendanceEvent {
         return AttendanceEvent::query()->create([
             'attendance_record_id' => $record?->id ?? $related?->id,
             'employee_id' => $employee->id,
+            'work_location_id' => $location?->id,
             'type' => $type,
             'event_at' => Carbon::now(),
             'latitude' => $point->latitude,

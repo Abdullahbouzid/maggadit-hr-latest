@@ -35,15 +35,15 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
       final message = checkOut ? await state.checkOut() : await state.checkIn();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: AppColors.success600,
-        ),
+        SnackBar(content: Text(message), backgroundColor: AppColors.success600),
       );
     } on ApiException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message), backgroundColor: AppColors.danger600),
+        SnackBar(
+          content: Text(e.message),
+          backgroundColor: AppColors.danger600,
+        ),
       );
       await state.load();
     }
@@ -58,8 +58,10 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
     final distance = state.distanceMeters.round();
     final radius = location?.radiusM ?? 0;
 
-    final canCheckIn = inside && !state.isCheckedIn && record?.checkOut == null && !state.busy;
-    final canCheckOut = state.isCheckedIn &&
+    final canCheckIn =
+        inside && !state.isCheckedIn && record?.checkOut == null && !state.busy;
+    final canCheckOut =
+        state.isCheckedIn &&
         (inside || !(state.today?.requiresGeofenceCheckout ?? true)) &&
         !state.busy;
 
@@ -70,7 +72,10 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
           MHeader(
             title: 'تسجيل الحضور والانصراف',
             subtitle: location?.name ?? 'جارٍ تحميل موقع العمل…',
-            trailing: MIconButton(icon: Icons.refresh_rounded, onTap: state.load),
+            trailing: MIconButton(
+              icon: Icons.refresh_rounded,
+              onTap: state.load,
+            ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
@@ -80,7 +85,11 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                 if (state.loading)
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 60),
-                    child: Center(child: CircularProgressIndicator(color: AppColors.brand500)),
+                    child: Center(
+                      child: CircularProgressIndicator(
+                        color: AppColors.brand500,
+                      ),
+                    ),
                   )
                 else ...[
                   MCard(
@@ -90,22 +99,52 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                       children: [
                         Row(
                           children: [
-                            const Text('النطاق الجغرافي', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                            const Text(
+                              'النطاق الجغرافي',
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                             const Spacer(),
                             MBadge(
                               inside ? 'داخل النطاق' : 'خارج النطاق',
-                              tone: inside ? BadgeTone.success : BadgeTone.danger,
+                              tone: inside
+                                  ? BadgeTone.success
+                                  : BadgeTone.danger,
                             ),
                           ],
                         ),
                         const SizedBox(height: 10),
-                        MRadarMap(inside: inside, distanceRatio: state.distanceRatio),
+                        MRadarMap(
+                          inside: inside,
+                          distanceRatio: state.distanceRatio,
+                        ),
                         const SizedBox(height: 12),
                         Row(
                           children: [
-                            Expanded(child: _Metric(label: 'المسافة عن الموقع', value: '$distance م', tone: inside ? AppColors.success600 : AppColors.danger600)),
-                            Expanded(child: _Metric(label: 'نطاق السماح', value: '$radius م')),
-                            Expanded(child: _Metric(label: 'دقة GPS', value: '${state.deviceLocation?.accuracy.round() ?? '—'} م')),
+                            Expanded(
+                              child: _Metric(
+                                label: 'المسافة عن الموقع',
+                                value: '$distance م',
+                                tone: inside
+                                    ? AppColors.success600
+                                    : AppColors.danger600,
+                              ),
+                            ),
+                            Expanded(
+                              child: _Metric(
+                                label: 'نطاق السماح',
+                                value: '$radius م',
+                              ),
+                            ),
+                            Expanded(
+                              child: _Metric(
+                                label: 'دقة GPS',
+                                value:
+                                    '${state.deviceLocation?.accuracy.round() ?? '—'} م',
+                              ),
+                            ),
                           ],
                         ),
                         if (!inside) ...[
@@ -118,12 +157,20 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                             ),
                             child: Row(
                               children: [
-                                const Icon(Icons.error_outline_rounded, size: 16, color: AppColors.danger600),
+                                const Icon(
+                                  Icons.error_outline_rounded,
+                                  size: 16,
+                                  color: AppColors.danger600,
+                                ),
                                 const SizedBox(width: 7),
                                 Expanded(
                                   child: Text(
                                     'أنت خارج نطاق العمل بمسافة ${(distance - radius).clamp(0, 99999)} متر. اقترب من الموقع لتفعيل زر التسجيل.',
-                                    style: const TextStyle(fontSize: 11, color: AppColors.danger600, height: 1.5),
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: AppColors.danger600,
+                                      height: 1.5,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -140,17 +187,28 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                             ),
                             child: Row(
                               children: [
-                                const Icon(Icons.gps_off_rounded, size: 16, color: AppColors.warning600),
+                                const Icon(
+                                  Icons.gps_off_rounded,
+                                  size: 16,
+                                  color: AppColors.warning600,
+                                ),
                                 const SizedBox(width: 7),
                                 Expanded(
                                   child: Text(
                                     state.error!,
-                                    style: const TextStyle(fontSize: 11, color: AppColors.warning600, height: 1.5),
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: AppColors.warning600,
+                                      height: 1.5,
+                                    ),
                                   ),
                                 ),
                                 TextButton(
                                   onPressed: state.refreshLocation,
-                                  child: const Text('إعادة المحاولة', style: TextStyle(fontSize: 11)),
+                                  child: const Text(
+                                    'إعادة المحاولة',
+                                    style: TextStyle(fontSize: 11),
+                                  ),
                                 ),
                               ],
                             ),
@@ -162,10 +220,19 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                           dense: true,
                           value: state.demoMode,
                           activeThumbColor: AppColors.brand500,
-                          title: const Text('استخدام موقع تجريبي', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                          title: const Text(
+                            'استخدام موقع تجريبي',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                           subtitle: const Text(
                             'للمعاينة على المتصفح — التحقق النهائي يتم دائماً على الخادم',
-                            style: TextStyle(fontSize: 10.5, color: AppColors.ink400),
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              color: AppColors.ink400,
+                            ),
                           ),
                           onChanged: state.setDemoMode,
                         ),
@@ -179,13 +246,24 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                         child: SizedBox(
                           height: 52,
                           child: FilledButton.icon(
-                            onPressed: canCheckIn ? () => _punch(checkOut: false) : null,
+                            onPressed: canCheckIn
+                                ? () => _punch(checkOut: false)
+                                : null,
                             style: FilledButton.styleFrom(
                               backgroundColor: AppColors.success500,
                               disabledBackgroundColor: AppColors.ink200,
                             ),
-                            icon: state.busy ? const SizedBox.shrink() : const Icon(Icons.fingerprint_rounded, size: 20),
-                            label: Text(state.isCheckedIn ? 'الحضور مسجّل' : 'تسجيل الحضور'),
+                            icon: state.busy
+                                ? const SizedBox.shrink()
+                                : const Icon(
+                                    Icons.fingerprint_rounded,
+                                    size: 20,
+                                  ),
+                            label: Text(
+                              state.isCheckedIn
+                                  ? 'الحضور مسجّل'
+                                  : 'تسجيل الحضور',
+                            ),
                           ),
                         ),
                       ),
@@ -194,13 +272,19 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                         child: SizedBox(
                           height: 52,
                           child: FilledButton.icon(
-                            onPressed: canCheckOut ? () => _punch(checkOut: true) : null,
+                            onPressed: canCheckOut
+                                ? () => _punch(checkOut: true)
+                                : null,
                             style: FilledButton.styleFrom(
                               backgroundColor: AppColors.brand700,
                               disabledBackgroundColor: AppColors.ink200,
                             ),
                             icon: const Icon(Icons.logout_rounded, size: 19),
-                            label: Text(record?.checkOut != null ? 'الانصراف مسجّل' : 'تسجيل الانصراف'),
+                            label: Text(
+                              record?.checkOut != null
+                                  ? 'الانصراف مسجّل'
+                                  : 'تسجيل الانصراف',
+                            ),
                           ),
                         ),
                       ),
@@ -214,34 +298,58 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                         children: [
                           Row(
                             children: [
-                              MBadge(record.statusLabel, tone: attendanceTone(record.status)),
+                              MBadge(
+                                record.statusLabel,
+                                tone: attendanceTone(record.status),
+                              ),
                               const Spacer(),
                               Text(
                                 formatDate(record.workDate),
-                                style: const TextStyle(fontSize: 11, color: AppColors.ink400),
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: AppColors.ink400,
+                                ),
                               ),
                             ],
                           ),
                           const Divider(height: 20),
-                          MKeyValue(label: 'وقت الحضور', value: formatTime(record.checkIn)),
-                          MKeyValue(label: 'وقت الانصراف', value: formatTime(record.checkOut)),
-                          MKeyValue(label: 'ساعات العمل', value: minutesLabel(record.workedMinutes)),
+                          MKeyValue(
+                            label: 'وقت الحضور',
+                            value: formatTime(record.checkIn),
+                          ),
+                          MKeyValue(
+                            label: 'وقت الانصراف',
+                            value: formatTime(record.checkOut),
+                          ),
+                          MKeyValue(
+                            label: 'ساعات العمل',
+                            value: minutesLabel(record.workedMinutes),
+                          ),
                           MKeyValue(
                             label: 'دقائق التأخير',
                             value: minutesLabel(record.lateMinutes),
-                            valueColor: record.lateMinutes > 0 ? AppColors.warning600 : null,
+                            valueColor: record.lateMinutes > 0
+                                ? AppColors.warning600
+                                : null,
                           ),
                           MKeyValue(
                             label: 'العمل الإضافي',
                             value: minutesLabel(record.overtimeMinutes),
-                            valueColor: record.overtimeMinutes > 0 ? AppColors.success600 : null,
+                            valueColor: record.overtimeMinutes > 0
+                                ? AppColors.success600
+                                : null,
                           ),
                           MKeyValue(
                             label: 'المسافة عند الحضور',
-                            value: record.checkInDistanceM == null ? '—' : '${record.checkInDistanceM} م',
+                            value: record.checkInDistanceM == null
+                                ? '—'
+                                : '${record.checkInDistanceM} م',
                           ),
                           if (record.isManual)
-                            const MKeyValue(label: 'طريقة التسجيل', value: 'تسجيل يدوي من الإدارة'),
+                            const MKeyValue(
+                              label: 'طريقة التسجيل',
+                              value: 'تسجيل يدوي من الإدارة',
+                            ),
                         ],
                       ),
                     ),
@@ -262,12 +370,20 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.shield_outlined, size: 17, color: AppColors.brand600),
+                        const Icon(
+                          Icons.shield_outlined,
+                          size: 17,
+                          color: AppColors.brand600,
+                        ),
                         const SizedBox(width: 8),
                         const Expanded(
                           child: Text(
                             'يُحسب الوقت على الخادم، ويُرفض أي تسجيل خارج النطاق أو بموقع وهمي. محاولات الرفض تُسجَّل للمراجعة الإدارية.',
-                            style: TextStyle(fontSize: 10.5, color: AppColors.brand700, height: 1.6),
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              color: AppColors.brand700,
+                              height: 1.6,
+                            ),
                           ),
                         ),
                       ],
@@ -295,11 +411,18 @@ class _Metric extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Text(label, style: const TextStyle(fontSize: 9.5, color: AppColors.ink400)),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 9.5, color: AppColors.ink400),
+        ),
         const SizedBox(height: 3),
         Text(
           value,
-          style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: tone ?? AppColors.ink900),
+          style: TextStyle(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w800,
+            color: tone ?? AppColors.ink900,
+          ),
         ),
       ],
     );

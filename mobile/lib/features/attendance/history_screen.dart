@@ -30,9 +30,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Widget build(BuildContext context) {
     final state = context.watch<AttendanceState>();
     final records = state.history;
-    final totalWorked = records.fold<int>(0, (sum, record) => sum + record.workedMinutes);
-    final totalLate = records.fold<int>(0, (sum, record) => sum + record.lateMinutes);
-    final totalOvertime = records.fold<int>(0, (sum, record) => sum + record.overtimeMinutes);
+    final totalWorked = records.fold<int>(
+      0,
+      (sum, record) => sum + record.workedMinutes,
+    );
+    final totalLate = records.fold<int>(
+      0,
+      (sum, record) => sum + record.lateMinutes,
+    );
+    final totalOvertime = records.fold<int>(
+      0,
+      (sum, record) => sum + record.overtimeMinutes,
+    );
 
     return Scaffold(
       body: ListView(
@@ -42,7 +51,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
             title: 'سجل الحضور والانصراف',
             subtitle: formatMonthYear(DateTime.now()),
             showBack: true,
-            trailing: MIconButton(icon: Icons.refresh_rounded, onTap: state.load),
+            trailing: MIconButton(
+              icon: Icons.refresh_rounded,
+              onTap: state.load,
+            ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
@@ -51,17 +63,42 @@ class _HistoryScreenState extends State<HistoryScreen> {
               children: [
                 Row(
                   children: [
-                    Expanded(child: _SummaryCard(label: 'أيام العمل', value: '${records.where((r) => r.checkIn != null).length}', unit: 'يوم')),
+                    Expanded(
+                      child: _SummaryCard(
+                        label: 'أيام العمل',
+                        value:
+                            '${records.where((r) => r.checkIn != null).length}',
+                        unit: 'يوم',
+                      ),
+                    ),
                     const SizedBox(width: 8),
-                    Expanded(child: _SummaryCard(label: 'إجمالي الساعات', value: numberLabel(totalWorked / 60), unit: 'ساعة')),
+                    Expanded(
+                      child: _SummaryCard(
+                        label: 'إجمالي الساعات',
+                        value: numberLabel(totalWorked / 60),
+                        unit: 'ساعة',
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    Expanded(child: _SummaryCard(label: 'التأخير', value: minutesLabel(totalLate), unit: '')),
+                    Expanded(
+                      child: _SummaryCard(
+                        label: 'التأخير',
+                        value: minutesLabel(totalLate),
+                        unit: '',
+                      ),
+                    ),
                     const SizedBox(width: 8),
-                    Expanded(child: _SummaryCard(label: 'الإضافي', value: minutesLabel(totalOvertime), unit: '')),
+                    Expanded(
+                      child: _SummaryCard(
+                        label: 'الإضافي',
+                        value: minutesLabel(totalOvertime),
+                        unit: '',
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 18),
@@ -69,15 +106,24 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 if (state.loading)
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 40),
-                    child: Center(child: CircularProgressIndicator(color: AppColors.brand500)),
+                    child: Center(
+                      child: CircularProgressIndicator(
+                        color: AppColors.brand500,
+                      ),
+                    ),
                   )
                 else if (records.isEmpty)
-                  const MEmpty(icon: Icons.history_toggle_off_rounded, text: 'لا توجد سجلات لهذا الشهر')
+                  const MEmpty(
+                    icon: Icons.history_toggle_off_rounded,
+                    text: 'لا توجد سجلات لهذا الشهر',
+                  )
                 else
-                  ...records.map((record) => Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: _RecordTile(record: record),
-                      )),
+                  ...records.map(
+                    (record) => Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: _RecordTile(record: record),
+                    ),
+                  ),
               ],
             ),
           ),
@@ -104,11 +150,18 @@ class _RecordTile extends StatelessWidget {
                 children: [
                   Text(
                     '${record.workDate.day}',
-                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, height: 1.1),
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      height: 1.1,
+                    ),
                   ),
                   Text(
                     formatShortDate(record.workDate).split(' ').last,
-                    style: const TextStyle(fontSize: 10, color: AppColors.ink400),
+                    style: const TextStyle(
+                      fontSize: 10,
+                      color: AppColors.ink400,
+                    ),
                   ),
                 ],
               ),
@@ -119,13 +172,33 @@ class _RecordTile extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.login_rounded, size: 13, color: AppColors.success500),
+                        const Icon(
+                          Icons.login_rounded,
+                          size: 13,
+                          color: AppColors.success500,
+                        ),
                         const SizedBox(width: 4),
-                        Text(formatTime(record.checkIn), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                        Text(
+                          formatTime(record.checkIn),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                         const SizedBox(width: 12),
-                        const Icon(Icons.logout_rounded, size: 13, color: AppColors.info500),
+                        const Icon(
+                          Icons.logout_rounded,
+                          size: 13,
+                          color: AppColors.info500,
+                        ),
                         const SizedBox(width: 4),
-                        Text(formatTime(record.checkOut), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                        Text(
+                          formatTime(record.checkOut),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 4),
@@ -133,7 +206,10 @@ class _RecordTile extends StatelessWidget {
                       'عمل ${minutesLabel(record.workedMinutes)}'
                       '${record.lateMinutes > 0 ? ' · تأخير ${record.lateMinutes} د' : ''}'
                       '${record.overtimeMinutes > 0 ? ' · إضافي ${record.overtimeMinutes} د' : ''}',
-                      style: const TextStyle(fontSize: 10.5, color: AppColors.ink400),
+                      style: const TextStyle(
+                        fontSize: 10.5,
+                        color: AppColors.ink400,
+                      ),
                     ),
                   ],
                 ),
@@ -145,12 +221,19 @@ class _RecordTile extends StatelessWidget {
             const Divider(height: 16),
             Row(
               children: [
-                const Icon(Icons.sticky_note_2_outlined, size: 13, color: AppColors.ink400),
+                const Icon(
+                  Icons.sticky_note_2_outlined,
+                  size: 13,
+                  color: AppColors.ink400,
+                ),
                 const SizedBox(width: 5),
                 Expanded(
                   child: Text(
                     record.notes!,
-                    style: const TextStyle(fontSize: 10.5, color: AppColors.ink500),
+                    style: const TextStyle(
+                      fontSize: 10.5,
+                      color: AppColors.ink500,
+                    ),
                   ),
                 ),
               ],
@@ -163,7 +246,11 @@ class _RecordTile extends StatelessWidget {
 }
 
 class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({required this.label, required this.value, required this.unit});
+  const _SummaryCard({
+    required this.label,
+    required this.value,
+    required this.unit,
+  });
 
   final String label;
   final String value;
@@ -176,19 +263,30 @@ class _SummaryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 10.5, color: AppColors.ink400)),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 10.5, color: AppColors.ink400),
+          ),
           const SizedBox(height: 3),
           RichText(
             text: TextSpan(
               children: [
                 TextSpan(
                   text: value,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.ink900),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.ink900,
+                  ),
                 ),
                 if (unit.isNotEmpty)
                   TextSpan(
                     text: ' $unit',
-                    style: const TextStyle(fontSize: 10, color: AppColors.ink400, fontWeight: FontWeight.w600),
+                    style: const TextStyle(
+                      fontSize: 10,
+                      color: AppColors.ink400,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
               ],
             ),

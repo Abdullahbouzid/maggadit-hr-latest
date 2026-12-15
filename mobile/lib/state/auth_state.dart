@@ -62,7 +62,10 @@ class AuthState extends ChangeNotifier {
   Future<bool> login(String employeeNumber, String password) async {
     _error = null;
     try {
-      final result = await _repo.login(employeeNumber: employeeNumber.trim(), password: password);
+      final result = await _repo.login(
+        employeeNumber: employeeNumber.trim(),
+        password: password,
+      );
       _repo.client.token = result.token;
       _employee = result.employee;
       await _store.save(result.token, result.employee.toJson());

@@ -15,12 +15,19 @@ class HrRepository {
 
   ApiClient get client => _api;
 
-  Future<LoginResult> login({required String employeeNumber, required String password, String? deviceName}) async {
-    final body = await _api.post('/auth/login', body: {
-      'employee_number': employeeNumber,
-      'password': password,
-      'device_name': deviceName ?? 'flutter-app',
-    });
+  Future<LoginResult> login({
+    required String employeeNumber,
+    required String password,
+    String? deviceName,
+  }) async {
+    final body = await _api.post(
+      '/auth/login',
+      body: {
+        'employee_number': employeeNumber,
+        'password': password,
+        'device_name': deviceName ?? 'flutter-app',
+      },
+    );
     return LoginResult(
       token: body['token'] as String,
       employee: Employee.fromJson(body['employee'] as Map<String, dynamic>),
@@ -45,7 +52,10 @@ class HrRepository {
   }
 
   Future<List<AttendanceRecord>> attendanceHistory({String? month}) async {
-    final body = await _api.get('/attendance', query: month == null ? null : {'month': month});
+    final body = await _api.get(
+      '/attendance',
+      query: month == null ? null : {'month': month},
+    );
     return (body['data'] as List<dynamic>)
         .whereType<Map<String, dynamic>>()
         .map(AttendanceRecord.fromJson)
@@ -58,12 +68,15 @@ class HrRepository {
     required double accuracy,
     required bool isMock,
   }) async {
-    final body = await _api.post('/attendance/check-in', body: {
-      'latitude': latitude,
-      'longitude': longitude,
-      'accuracy': accuracy,
-      'is_mock': isMock,
-    });
+    final body = await _api.post(
+      '/attendance/check-in',
+      body: {
+        'latitude': latitude,
+        'longitude': longitude,
+        'accuracy': accuracy,
+        'is_mock': isMock,
+      },
+    );
     return AttendanceRecord.fromJson(body['data'] as Map<String, dynamic>);
   }
 
@@ -73,12 +86,15 @@ class HrRepository {
     required double accuracy,
     required bool isMock,
   }) async {
-    final body = await _api.post('/attendance/check-out', body: {
-      'latitude': latitude,
-      'longitude': longitude,
-      'accuracy': accuracy,
-      'is_mock': isMock,
-    });
+    final body = await _api.post(
+      '/attendance/check-out',
+      body: {
+        'latitude': latitude,
+        'longitude': longitude,
+        'accuracy': accuracy,
+        'is_mock': isMock,
+      },
+    );
     return AttendanceRecord.fromJson(body['data'] as Map<String, dynamic>);
   }
 
@@ -114,14 +130,17 @@ class HrRepository {
     String? reason,
     double? hours,
   }) async {
-    final body = await _api.post('/leaves', body: {
-      'leave_type_id': leaveTypeId,
-      'start_date': startDate,
-      'end_date': endDate,
-      'unit': unit,
-      if (hours != null) 'hours': hours,
-      if (reason != null && reason.isNotEmpty) 'reason': reason,
-    });
+    final body = await _api.post(
+      '/leaves',
+      body: {
+        'leave_type_id': leaveTypeId,
+        'start_date': startDate,
+        'end_date': endDate,
+        'unit': unit,
+        if (hours != null) 'hours': hours,
+        if (reason != null && reason.isNotEmpty) 'reason': reason,
+      },
+    );
     return LeaveRequestItem.fromJson(body['data'] as Map<String, dynamic>);
   }
 
@@ -135,6 +154,14 @@ class HrRepository {
         .toList();
   }
 
+  Future<List<AppAnnouncement>> announcements() async {
+    final body = await _api.get('/announcements');
+    return (body['data'] as List<dynamic>)
+        .whereType<Map<String, dynamic>>()
+        .map(AppAnnouncement.fromJson)
+        .toList();
+  }
+
   Future<({List<AppNotification> items, int unread})> notifications() async {
     final body = await _api.get('/notifications');
     final items = (body['data'] as List<dynamic>)
@@ -145,5 +172,6 @@ class HrRepository {
     return (items: items, unread: (meta['unread'] as num?)?.toInt() ?? 0);
   }
 
-  Future<void> markAllNotificationsRead() => _api.post('/notifications/read-all');
+  Future<void> markAllNotificationsRead() =>
+      _api.post('/notifications/read-all');
 }

@@ -24,7 +24,8 @@ class LeaveState extends ChangeNotifier {
   bool get submitting => _submitting;
   String? get error => _error;
 
-  int get pendingCount => _requests.where((request) => request.isPending).length;
+  int get pendingCount =>
+      _requests.where((request) => request.isPending).length;
 
   Future<void> load() async {
     _loading = true;

@@ -6,7 +6,12 @@ import '../theme/app_colors.dart';
 
 /// Vector version of the Maggadit diamond mark (no SVG dependency).
 class MaggaditMark extends StatelessWidget {
-  const MaggaditMark({super.key, this.size = 64, this.white = true, this.accent = AppColors.brand500});
+  const MaggaditMark({
+    super.key,
+    this.size = 64,
+    this.white = true,
+    this.accent = AppColors.brand500,
+  });
 
   final double size;
   final bool white;
@@ -17,7 +22,9 @@ class MaggaditMark extends StatelessWidget {
     return SizedBox(
       width: size,
       height: size,
-      child: CustomPaint(painter: _MarkPainter(white: white, accent: accent)),
+      child: CustomPaint(
+        painter: _MarkPainter(white: white, accent: accent),
+      ),
     );
   }
 }
@@ -42,10 +49,18 @@ class _MarkPainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.miter
       ..color = white ? Colors.white : AppColors.brand800;
 
-    final outer = Rect.fromCenter(center: Offset.zero, width: side * 0.58, height: side * 0.58);
+    final outer = Rect.fromCenter(
+      center: Offset.zero,
+      width: side * 0.58,
+      height: side * 0.58,
+    );
     canvas.drawRect(outer, stroke);
 
-    final inner = Rect.fromCenter(center: Offset.zero, width: side * 0.28, height: side * 0.28);
+    final inner = Rect.fromCenter(
+      center: Offset.zero,
+      width: side * 0.28,
+      height: side * 0.28,
+    );
     canvas.drawRect(inner, stroke);
 
     final accentPaint = Paint()..color = accent;
@@ -63,13 +78,20 @@ class _MarkPainter extends CustomPainter {
     }
 
     canvas.drawRect(
-      Rect.fromCenter(center: Offset.zero, width: side * 0.055, height: side * 0.055),
-      white ? (Paint()..color = Colors.white) : (Paint()..color = AppColors.brand800),
+      Rect.fromCenter(
+        center: Offset.zero,
+        width: side * 0.055,
+        height: side * 0.055,
+      ),
+      white
+          ? (Paint()..color = Colors.white)
+          : (Paint()..color = AppColors.brand800),
     );
 
     canvas.restore();
   }
 
   @override
-  bool shouldRepaint(covariant _MarkPainter oldDelegate) => oldDelegate.white != white || oldDelegate.accent != accent;
+  bool shouldRepaint(covariant _MarkPainter oldDelegate) =>
+      oldDelegate.white != white || oldDelegate.accent != accent;
 }

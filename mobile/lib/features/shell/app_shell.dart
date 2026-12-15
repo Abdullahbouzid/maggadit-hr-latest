@@ -19,7 +19,10 @@ class AppShell extends StatefulWidget {
 }
 
 class _AppShellState extends State<AppShell> {
-  int _index = (int.tryParse(Uri.base.queryParameters['tab'] ?? '') ?? 0).clamp(0, 4);
+  int _index = (int.tryParse(Uri.base.queryParameters['tab'] ?? '') ?? 0).clamp(
+    0,
+    4,
+  );
   bool _bootstrapped = false;
 
   @override
@@ -54,7 +57,11 @@ class _AppShellState extends State<AppShell> {
           color: Colors.white,
           border: const Border(top: BorderSide(color: AppColors.ink150)),
           boxShadow: [
-            BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 16, offset: const Offset(0, -4)),
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.04),
+              blurRadius: 16,
+              offset: const Offset(0, -4),
+            ),
           ],
         ),
         child: SafeArea(
@@ -146,14 +153,21 @@ class _NavItem extends StatelessWidget {
                     top: -4,
                     right: -7,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 1,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.danger500,
                         borderRadius: BorderRadius.circular(99),
                       ),
                       child: Text(
                         badge > 9 ? '9+' : '$badge',
-                        style: const TextStyle(fontSize: 8, color: Colors.white, fontWeight: FontWeight.w800),
+                        style: const TextStyle(
+                          fontSize: 8,
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
                   ),

@@ -155,7 +155,7 @@ class LeaveRequestService
 
     public function countDays(Employee $employee, LeaveType $type, CarbonInterface $start, CarbonInterface $end): float
     {
-        $workingDays = $employee->workSchedule?->working_days ?? [0, 1, 2, 3, 4];
+        $workingDays = $employee->workSchedule?->working_days ?? config('hr.attendance.default_work_days', [0, 1, 2, 3, 4]);
         $days = 0.0;
         $cursor = Carbon::parse($start->toDateString());
         $last = Carbon::parse($end->toDateString());

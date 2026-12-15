@@ -11,6 +11,7 @@ use App\Models\EmployeeLeaveBalance;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
 use App\Models\User;
+use App\Models\WorkSchedule;
 use App\Services\Leave\LeaveBalanceService;
 use App\Services\Leave\LeaveRequestService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -90,6 +91,37 @@ class LeaveManagementTest extends TestCase
         $transaction = $service->charge($this->employee, $this->annual, LeaveTransactionType::Add, 1, LeaveUnit::HalfDay);
 
         $this->assertSame(4 * 60, $transaction->minutes);
+    }
+
+    public function test_leave_days_count_friday_when_it_is_a_working_day(): void
+    {
+        $schedule = WorkSchedule::query()->create([
+            'name' => 'أسبوع كامل',
+            'type' => 'fixed',
+            'daily_hours' => 8,
+            'start_time' => '08:00',
+            'end_time' => '16:00',
+            'work_days' => [5],
+            'is_active' => true,
+        ]);
+
+        $schedule->days()->create([
+            'weekday' => 5,
+            'is_working_day' => true,
+            'start_time' => '08:00',
+            'end_time' => '16:00',
+        ]);
+
+        $this->employee->update(['work_schedule_id' => $schedule->id]);
+
+        $days = app(LeaveRequestService::class)->countDays(
+            $this->employee->refresh(),
+            $this->annual,
+            Carbon::parse('2026-03-06'),
+            Carbon::parse('2026-03-06'),
+        );
+
+        $this->assertSame(1.0, $days);
     }
 
     public function test_approving_request_deducts_balance(): void

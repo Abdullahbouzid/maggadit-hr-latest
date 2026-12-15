@@ -8,6 +8,12 @@ return [
         'default_geofence_radius_m' => env('ATTENDANCE_DEFAULT_RADIUS_M', 100),
         'allow_offday_punch' => env('ATTENDANCE_ALLOW_OFFDAY_PUNCH', false),
         'enforce_punch_windows' => env('ATTENDANCE_ENFORCE_PUNCH_WINDOWS', true),
+        // Weekdays treated as working days when a schedule has no explicit day rules.
+        // 0 = Sunday ... 6 = Saturday, so any day (including Friday/Saturday) can be configured.
+        'default_work_days' => array_values(array_map('intval', array_filter(
+            array_map('trim', explode(',', (string) env('HR_DEFAULT_WORK_DAYS', '0,1,2,3,4'))),
+            fn (string $day): bool => $day !== ''
+        ))),
     ],
 
     'leave' => [

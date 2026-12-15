@@ -26,7 +26,10 @@ class MRadarMap extends StatelessWidget {
         height: height,
         color: const Color(0xFFF1EEF6),
         child: CustomPaint(
-          painter: _RadarPainter(inside: inside, ratio: distanceRatio.clamp(0.05, 1.6).toDouble()),
+          painter: _RadarPainter(
+            inside: inside,
+            ratio: distanceRatio.clamp(0.05, 1.6).toDouble(),
+          ),
           child: const SizedBox.expand(),
         ),
       ),
@@ -85,10 +88,17 @@ class _RadarPainter extends CustomPainter {
     // employee dot
     final angle = -math.pi / 3.4;
     final distance = maxRadius * ratio;
-    final dot = Offset(center.dx + math.cos(angle) * distance, center.dy + math.sin(angle) * distance);
-    canvas.drawLine(center, dot, Paint()
-      ..color = accent.withValues(alpha: 0.45)
-      ..strokeWidth = 1.4);
+    final dot = Offset(
+      center.dx + math.cos(angle) * distance,
+      center.dy + math.sin(angle) * distance,
+    );
+    canvas.drawLine(
+      center,
+      dot,
+      Paint()
+        ..color = accent.withValues(alpha: 0.45)
+        ..strokeWidth = 1.4,
+    );
     canvas.drawCircle(dot, 12, Paint()..color = accent.withValues(alpha: 0.16));
     canvas.drawCircle(dot, 6, Paint()..color = accent);
     canvas.drawCircle(dot, 2.2, Paint()..color = Colors.white);
