@@ -23,15 +23,27 @@ class MBadge extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(99)),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(99),
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(width: 5, height: 5, decoration: BoxDecoration(color: fg, shape: BoxShape.circle)),
+          Container(
+            width: 5,
+            height: 5,
+            decoration: BoxDecoration(color: fg, shape: BoxShape.circle),
+          ),
           const SizedBox(width: 5),
           Text(
             text,
-            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: fg, height: 1.2),
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: fg,
+              height: 1.2,
+            ),
           ),
         ],
       ),
@@ -40,19 +52,19 @@ class MBadge extends StatelessWidget {
 }
 
 BadgeTone attendanceTone(String status) => switch (status) {
-      'present' => BadgeTone.success,
-      'late' => BadgeTone.warning,
-      'absent' => BadgeTone.danger,
-      'leave' => BadgeTone.info,
-      'overtime' => BadgeTone.brand,
-      'half_day' => BadgeTone.info,
-      'incomplete' => BadgeTone.warning,
-      _ => BadgeTone.neutral,
-    };
+  'present' => BadgeTone.success,
+  'late' => BadgeTone.warning,
+  'absent' => BadgeTone.danger,
+  'leave' => BadgeTone.info,
+  'overtime' => BadgeTone.brand,
+  'half_day' => BadgeTone.info,
+  'incomplete' => BadgeTone.warning,
+  _ => BadgeTone.neutral,
+};
 
 BadgeTone leaveTone(String status) => switch (status) {
-      'approved' => BadgeTone.success,
-      'rejected' => BadgeTone.danger,
-      'pending' => BadgeTone.warning,
-      _ => BadgeTone.neutral,
-    };
+  'approved' => BadgeTone.success,
+  'rejected' => BadgeTone.danger,
+  'pending' => BadgeTone.warning,
+  _ => BadgeTone.neutral,
+};

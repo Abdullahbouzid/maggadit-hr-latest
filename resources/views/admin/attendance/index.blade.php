@@ -131,7 +131,9 @@
               <td><div class="table-actions">
                 <a class="btn btn-ghost btn-sm" href="{{ route('admin.attendance.show', $record) }}">{{ __('عرض') }}</a>
                 @if ((int) ($record->raw_late_minutes ?? $record->late_minutes) > 0)
-                  <a class="btn btn-ghost btn-sm" href="{{ route('admin.attendance.justify.form', $record) }}">{{ __('تبرير') }}</a>
+                  @canany(['attendance.update', 'attendance.approve'])
+                    <a class="btn btn-ghost btn-sm" href="{{ route('admin.attendance.justify.form', $record) }}">{{ __('تبرير') }}</a>
+                  @endcanany
                 @endif
                 @can('attendance.delete')
                   @include('admin.partials.delete-form', [

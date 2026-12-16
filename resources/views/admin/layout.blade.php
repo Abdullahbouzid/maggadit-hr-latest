@@ -44,7 +44,7 @@
 <div class="app">
   <aside class="sidebar">
     <a class="brand" href="{{ route('admin.dashboard') }}">
-      <img class="brand-logo" src="{{ asset('ui/assets/logo-mark-white.svg') }}" alt="Maggadit">
+      <img class="brand-logo" src="{{ asset('ui/assets/logo-mark-white.png') }}" alt="Maggadit">
       <div>
         <div class="brand-name">Maggadit HR</div>
         <div class="brand-sub">{{ __('ماغاديت للصناعات الغذائية') }}</div>
@@ -57,67 +57,104 @@
       </a>
 
       <div class="nav-label">{{ __('الموظفون') }}</div>
+      @can('employees.view')
       <a class="nav-item {{ request()->routeIs('admin.employees.*') ? 'active' : '' }}" href="{{ route('admin.employees.index') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-users"></use></svg><span>{{ __('الموظفون') }}</span>
         @if (($navEmployeeCount ?? 0) > 0)<span class="nav-badge">{{ $navEmployeeCount }}</span>@endif
       </a>
+      @endcan
+      @can('departments.view')
       <a class="nav-item {{ request()->routeIs('admin.departments.*') ? 'active' : '' }}" href="{{ route('admin.departments.index') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-layers"></use></svg><span>{{ __('الأقسام والمسميات') }}</span>
       </a>
+      @endcan
 
+      @can('work-schedules.view')
       <a class="nav-item {{ request()->routeIs('admin.schedules.*') ? 'active' : '' }}" href="{{ route('admin.schedules.index') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-clock"></use></svg>
         {{ __('جداول وأنواع الدوام') }}
       </a>
+      @endcan
+      @can('employees.transfer')
       <a class="nav-item {{ request()->routeIs('admin.transfers.*') ? 'active' : '' }}" href="{{ route('admin.transfers.index') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-arrow-left"></use></svg><span>{{ __('التنقلات بين المواقع') }}</span>
       </a>
+      @endcan
 
       <div class="nav-label">{{ __('الحضور والانصراف') }}</div>
+      @can('attendance.view')
       <a class="nav-item {{ request()->routeIs('admin.attendance.index') ? 'active' : '' }}" href="{{ route('admin.attendance.index') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-clock"></use></svg><span>{{ __('سجلات الحضور') }}</span>
       </a>
+      @endcan
+      @can('attendance.review')
       <a class="nav-item {{ request()->routeIs('admin.attendance.review') ? 'active' : '' }}" href="{{ route('admin.attendance.review') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-shield-check"></use></svg><span>{{ __('مراجعة المحاولات') }}</span>
         @if (($navRejectedCount ?? 0) > 0)<span class="nav-badge amber">{{ $navRejectedCount }}</span>@endif
       </a>
+      @endcan
 
       <div class="nav-label">{{ __('الإجازات') }}</div>
+      @can('leave-requests.view')
       <a class="nav-item {{ request()->routeIs('admin.leave-requests.*') ? 'active' : '' }}" href="{{ route('admin.leave-requests.index') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-calendar-check"></use></svg><span>{{ __('طلبات الإجازات') }}</span>
         @if (($navPendingLeaves ?? 0) > 0)<span class="nav-badge amber">{{ $navPendingLeaves }}</span>@endif
       </a>
+      @endcan
+      @can('leave-balances.view')
       <a class="nav-item {{ request()->routeIs('admin.leave-balances.*') ? 'active' : '' }}" href="{{ route('admin.leave-balances.index') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-wallet"></use></svg><span>{{ __('أرصدة الإجازات') }}</span>
       </a>
+      @endcan
+      @can('leave-types.view')
       <a class="nav-item {{ request()->routeIs('admin.leave-types.*') ? 'active' : '' }}" href="{{ route('admin.leave-types.index') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-list"></use></svg><span>{{ __('أنواع الإجازات') }}</span>
       </a>
+      @endcan
+      @can('holidays.view')
       <a class="nav-item {{ request()->routeIs('admin.holidays.*') ? 'active' : '' }}" href="{{ route('admin.holidays.index') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-calendar"></use></svg><span>{{ __('العطلات الرسمية') }}</span>
       </a>
+      @endcan
+      @can('announcements.view')
+      <a class="nav-item {{ request()->routeIs('admin.announcements.*') ? 'active' : '' }}" href="{{ route('admin.announcements.index') }}">
+        <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-send"></use></svg><span>{{ __('الإعلانات') }}</span>
+      </a>
+      @endcan
 
       <div class="nav-label">{{ __('العمليات') }}</div>
+      @can('work-locations.view')
       <a class="nav-item {{ request()->routeIs('admin.locations.*') ? 'active' : '' }}" href="{{ route('admin.locations.index') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-map-pin"></use></svg><span>{{ __('مواقع العمل') }}</span>
       </a>
+      @endcan
+      @can('reports.view')
       <a class="nav-item {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}" href="{{ route('admin.reports.index') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-chart"></use></svg><span>{{ __('مركز التقارير') }}</span>
       </a>
+      @endcan
+      @can('notifications.view')
       <a class="nav-item {{ request()->routeIs('admin.notifications.*') ? 'active' : '' }}" href="{{ route('admin.notifications.index') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-bell"></use></svg><span>{{ __('الإشعارات') }}</span>
       </a>
+      @endcan
 
       <div class="nav-label">{{ __('النظام') }}</div>
+      @can('users.view')
       <a class="nav-item {{ request()->routeIs('admin.users.*') ? 'active' : '' }}" href="{{ route('admin.users.index') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-shield"></use></svg><span>{{ __('المستخدمون والأدوار') }}</span>
       </a>
+      @endcan
+      @can('audit.view')
       <a class="nav-item {{ request()->routeIs('admin.audit.*') ? 'active' : '' }}" href="{{ route('admin.audit.index') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-list"></use></svg><span>{{ __('سجل التدقيق') }}</span>
       </a>
+      @endcan
+      @can('settings.view')
       <a class="nav-item {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}" href="{{ route('admin.settings.index') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-settings"></use></svg><span>{{ __('إعدادات النظام') }}</span>
       </a>
+      @endcan
     </nav>
     <div class="sidebar-foot">
       <div class="user-chip">
@@ -127,12 +164,6 @@
           <div class="u-role">{{ __('ui.roles.'.(auth()->user()?->getRoleNames()->first() ?? 'employee')) }}</div>
         </div>
       </div>
-      <a href="/app/" target="_blank" rel="noopener" class="btn btn-ghost btn-block btn-sm" style="margin-top:8px">
-        {{ __('تطبيق الموظف ↗') }}
-      </a>
-      <a href="{{ route('app.download') }}" class="btn btn-ghost btn-block btn-sm" style="margin-top:6px">
-        {{ __('تحميل تطبيق الأندرويد (APK)') }}
-      </a>
       <form method="POST" action="{{ route('admin.logout') }}" class="mt-8">
         @csrf
         <button class="btn btn-ghost btn-block btn-sm" type="submit">{{ __('تسجيل الخروج') }}</button>
@@ -177,7 +208,15 @@
         <div class="alert alert-success"><svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-check-circle"></use></svg> {{ session('status') }}</div>
       @endif
       @if ($errors->any())
-        <div class="alert alert-danger"><svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-x-circle"></use></svg> {{ $errors->first() }}</div>
+        <div class="alert alert-danger" style="align-items:flex-start">
+          <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-x-circle"></use></svg>
+          <div>
+            <div>{{ __('تعذّر الحفظ، يرجى تصحيح ما يلي:') }}</div>
+            <ul style="margin:6px 0 0; padding-inline-start:18px; font-weight:500; line-height:1.9">
+              @foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach
+            </ul>
+          </div>
+        </div>
       @endif
 
       @yield('content')
@@ -200,6 +239,132 @@
       if (! confirm(el.dataset.confirm)) e.preventDefault();
     });
   });
+
+  // Block submit until every required field is filled; mark and name the missing ones.
+  (function () {
+    var MSG_REQUIRED = @json(__('هذا الحقل مطلوب'));
+    var MSG_INVALID = @json(__('القيمة المدخلة غير صحيحة'));
+    var MSG_SUMMARY = @json(__('تعذّر الحفظ، الحقول التالية مطلوبة:'));
+    var MSG_RANGE = @json(__('القيمة خارج النطاق المسموح'));
+
+    function labelOf(el) {
+      var field = el.closest('.field');
+      var label = (field && field.querySelector('label')) || (el.labels && el.labels[0]);
+      var text = label ? label.textContent.replace('*', '').trim() : '';
+      return text || el.name || el.id || '';
+    }
+
+    function messageFor(el) {
+      var v = el.validity || {};
+      if (v.valueMissing || (el.type !== 'checkbox' && el.type !== 'radio' && !String(el.value).trim())) return MSG_REQUIRED;
+      if (v.rangeUnderflow || v.rangeOverflow) return MSG_RANGE;
+      return MSG_INVALID;
+    }
+
+    function errorNode(el) {
+      var box = el.closest('.field') || el.parentElement;
+      if (!box) return null;
+      var node = box.querySelector(':scope > .field-error');
+      if (!node) {
+        node = document.createElement('div');
+        node.className = 'field-error';
+        box.appendChild(node);
+      }
+      return node;
+    }
+
+    function mark(el, message) {
+      el.classList.add('is-invalid');
+      el.setAttribute('aria-invalid', 'true');
+      var node = errorNode(el);
+      if (node) node.textContent = message;
+    }
+
+    function clear(el) {
+      el.classList.remove('is-invalid');
+      el.removeAttribute('aria-invalid');
+      var box = el.closest('.field') || el.parentElement;
+      var node = box && box.querySelector(':scope > .field-error');
+      if (node) node.remove();
+    }
+
+    function fields(form) {
+      return Array.prototype.filter.call(
+        form.querySelectorAll('[required]'),
+        function (el) { return el.willValidate; }
+      );
+    }
+
+    function check(el) {
+      if (el.type === 'checkbox' || el.type === 'radio') {
+        var group = el.type === 'radio' ? form_of(el).querySelectorAll('[name="' + el.name + '"]') : [el];
+        return Array.prototype.some.call(group, function (input) { return input.checked; });
+      }
+      return el.checkValidity() && String(el.value).trim() !== '';
+    }
+
+    function form_of(el) { return el.form || el.closest('form'); }
+
+    function summary(form) {
+      var box = form.querySelector(':scope > .form-alert');
+      if (!box) {
+        box = document.createElement('div');
+        box.className = 'alert alert-danger form-alert';
+        box.setAttribute('role', 'alert');
+        form.insertBefore(box, form.firstElementChild);
+      }
+      return box;
+    }
+
+    function clearSummary(form) {
+      var box = form.querySelector(':scope > .form-alert');
+      if (box) box.remove();
+    }
+
+    function init(form) {
+      if (form.dataset.validate === 'off' || form.dataset.validated) return;
+      form.dataset.validated = '1';
+      form.setAttribute('novalidate', 'novalidate');
+
+      fields(form).forEach(function (el) {
+        el.setAttribute('aria-required', 'true');
+        var field = el.closest('.field');
+        var label = field && field.querySelector('label');
+        if (label && !label.querySelector('.req')) {
+          var star = document.createElement('span');
+          star.className = 'req';
+          star.textContent = '*';
+          label.appendChild(star);
+        }
+        var handler = function () {
+          if (!check(el)) return;
+          clear(el);
+          var remaining = fields(form).filter(function (input) { return !check(input); });
+          if (!remaining.length) clearSummary(form);
+        };
+        el.addEventListener('input', handler);
+        el.addEventListener('change', handler);
+      });
+
+      form.addEventListener('submit', function (e) {
+        var missing = fields(form).filter(function (el) { return !check(el); });
+        if (!missing.length) { clearSummary(form); return; }
+        e.preventDefault();
+        missing.forEach(function (el) { mark(el, messageFor(el)); });
+        var box = summary(form);
+        var names = [];
+        missing.forEach(function (el) {
+          var name = labelOf(el);
+          if (names.indexOf(name) === -1) names.push(name);
+        });
+        box.textContent = MSG_SUMMARY + ' ' + names.join('، ');
+        missing[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        try { missing[0].focus({ preventScroll: true }); } catch (err) {}
+      }, true);
+    }
+
+    document.querySelectorAll('main.content form').forEach(init);
+  })();
 </script>
 @stack('scripts')
 </body>

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Users\Schemas;
 
+use App\Support\PermissionCatalog;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -47,7 +48,7 @@ class UserForm
                                 ->multiple()
                                 ->preload()
                                 ->searchable()
-                                ->getOptionLabelFromRecordUsing(fn ($record): string => \App\Support\PermissionCatalog::roleLabels()[$record->name] ?? $record->name)
+                                ->getOptionLabelFromRecordUsing(fn ($record): string => PermissionCatalog::roleLabels()[$record->name] ?? $record->name)
                                 ->required(),
                             Select::make('locale')
                                 ->label('اللغة')

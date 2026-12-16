@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Models\LeaveAnnouncement;
 use App\Services\Audit\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,6 +22,11 @@ class NotificationController extends Controller
         return view('admin.notifications.index', [
             'notifications' => $query->paginate(25)->withQueryString(),
             'unread' => DatabaseNotification::query()->whereNull('read_at')->count(),
+            'announcements' => LeaveAnnouncement::query()
+                ->visible()
+                ->orderByDesc('start_date')
+                ->limit(6)
+                ->get(),
         ]);
     }
 

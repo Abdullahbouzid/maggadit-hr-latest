@@ -13,6 +13,7 @@ class AttendanceEvent extends Model
     protected $fillable = [
         'attendance_record_id',
         'employee_id',
+        'work_location_id',
         'type',
         'event_at',
         'latitude',
@@ -44,5 +45,10 @@ class AttendanceEvent extends Model
     public function employee(): BelongsTo
     {
         return $this->belongsTo(Employee::class);
+    }
+
+    public function workLocation(): BelongsTo
+    {
+        return $this->belongsTo(WorkLocation::class);
     }
 }

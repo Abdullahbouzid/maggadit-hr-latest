@@ -97,9 +97,12 @@ class LeaveBalanceService
     public function deductForRequest(LeaveRequest $request, ?User $actor = null): LeaveBalanceTransaction
     {
         $type = $request->leaveType;
-        $minutes = $request->days > 0
-            ? $this->minutesFor($request->employee, LeaveUnit::Days, (float) $request->days)
-            : $this->minutesFor($request->employee, LeaveUnit::Hours, (float) $request->hours);
+        [$quantity, $unit] = $this->requestedQuantity($request);
+        $minutes = $this->minutesFor($request->employee, $unit, $quantity);
+
+        if ($minutes <= 0) {
+            throw new InvalidArgumentException('لا يمكن اعتماد طلب إجازة بدون مدة صالحة.');
+        }
 
         $year = (int) $request->start_date->year;
         $balance = $this->ensureBalance($request->employee, $type, $year);
@@ -108,7 +111,7 @@ class LeaveBalanceService
             throw new InvalidArgumentException('رصيد الإجازة غير كافٍ لاعتماد الطلب.');
         }
 
-        return DB::transaction(function () use ($request, $balance, $minutes, $type, $actor): LeaveBalanceTransaction {
+        return DB::transaction(function () use ($request, $balance, $minutes, $type, $actor, $quantity, $unit): LeaveBalanceTransaction {
             $before = $balance->balance_minutes;
             $after = $before - $minutes;
 
@@ -122,8 +125,8 @@ class LeaveBalanceService
                 'leave_type_id' => $type->id,
                 'leave_request_id' => $request->id,
                 'type' => LeaveTransactionType::Deduct,
-                'quantity' => $request->days > 0 ? $request->days : $request->hours,
-                'unit' => $request->days > 0 ? LeaveUnit::Days : LeaveUnit::Hours,
+                'quantity' => $quantity,
+                'unit' => $unit,
                 'minutes' => -$minutes,
                 'balance_before_minutes' => $before,
                 'balance_after_minutes' => $after,
@@ -137,9 +140,8 @@ class LeaveBalanceService
     {
         DB::transaction(function () use ($request, $actor): void {
             $type = $request->leaveType;
-            $minutes = $request->days > 0
-                ? $this->minutesFor($request->employee, LeaveUnit::Days, (float) $request->days)
-                : $this->minutesFor($request->employee, LeaveUnit::Hours, (float) $request->hours);
+            [$quantity, $unit] = $this->requestedQuantity($request);
+            $minutes = $this->minutesFor($request->employee, $unit, $quantity);
 
             $balance = $this->ensureBalance($request->employee, $type, (int) $request->start_date->year);
             $before = $balance->balance_minutes;
@@ -154,8 +156,8 @@ class LeaveBalanceService
                 'leave_type_id' => $type->id,
                 'leave_request_id' => $request->id,
                 'type' => LeaveTransactionType::Add,
-                'quantity' => $request->days > 0 ? $request->days : $request->hours,
-                'unit' => $request->days > 0 ? LeaveUnit::Days : LeaveUnit::Hours,
+                'quantity' => $quantity,
+                'unit' => $unit,
                 'minutes' => $minutes,
                 'balance_before_minutes' => $before,
                 'balance_after_minutes' => $before + $minutes,
@@ -163,5 +165,17 @@ class LeaveBalanceService
                 'created_by' => $actor?->id,
             ]);
         });
+    }
+
+    /**
+     * @return array{0: float, 1: LeaveUnit}
+     */
+    private function requestedQuantity(LeaveRequest $request): array
+    {
+        if ((float) $request->days > 0) {
+            return [(float) $request->days, LeaveUnit::Days];
+        }
+
+        return [(float) ($request->hours ?? 0), LeaveUnit::Hours];
     }
 }

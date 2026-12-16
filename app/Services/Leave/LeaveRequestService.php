@@ -39,6 +39,10 @@ class LeaveRequestService
         $days = $this->countDays($employee, $type, $start, $end);
         $hours = $unit === LeaveUnit::Hours ? (float) ($data['hours'] ?? 0) : null;
 
+        if ($unit !== LeaveUnit::Hours && $days <= 0) {
+            throw new LeaveException('الفترة المحددة لا تحتوي على أيام عمل (عطلة رسمية أو راحة أسبوعية).');
+        }
+
         if ($unit === LeaveUnit::Hours && ($hours === null || $hours <= 0)) {
             throw new LeaveException('عدد الساعات مطلوب لطلب إجازة بالساعات.');
         }
@@ -155,7 +159,7 @@ class LeaveRequestService
 
     public function countDays(Employee $employee, LeaveType $type, CarbonInterface $start, CarbonInterface $end): float
     {
-        $workingDays = $employee->workSchedule?->working_days ?? [0, 1, 2, 3, 4];
+        $workingDays = $employee->workSchedule?->working_days ?? config('hr.attendance.default_work_days', [0, 1, 2, 3, 4]);
         $days = 0.0;
         $cursor = Carbon::parse($start->toDateString());
         $last = Carbon::parse($end->toDateString());

@@ -7,6 +7,7 @@ use App\Models\Employee;
 use App\Models\JobPosition;
 use App\Models\User;
 use App\Models\WorkLocation;
+use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -18,7 +19,7 @@ class OrgStructureTest extends TestCase
     {
         parent::setUp();
 
-        $this->seed(\Database\Seeders\RolesAndPermissionsSeeder::class);
+        $this->seed(RolesAndPermissionsSeeder::class);
     }
 
     private function admin(): User

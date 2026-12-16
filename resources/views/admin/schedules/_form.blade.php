@@ -30,7 +30,7 @@
     <div class="field"><label>{{ __('بداية وقت بصمة الانصراف') }}</label><input class="input mono" type="time" name="punch_out_from" value="{{ old('punch_out_from', $schedule?->punch_out_from ? substr((string) $schedule->punch_out_from, 0, 5) : '') }}"></div>
     <div class="field"><label>{{ __('نهاية وقت بصمة الانصراف') }}</label><input class="input mono" type="time" name="punch_out_to" value="{{ old('punch_out_to', $schedule?->punch_out_to ? substr((string) $schedule->punch_out_to, 0, 5) : '') }}"></div>
     <div class="field"><label>{{ __('سماح الانصراف المبكر (دقائق)') }}</label><input class="input mono" type="number" min="0" max="180" name="early_leave_grace_minutes" value="{{ old('early_leave_grace_minutes', $schedule?->early_leave_grace_minutes ?? 0) }}"></div>
-    <div class="field"><label>{{ __('الحد الأدنى للعمل الإضافي (دقائق)') }}</label><input class="input mono" type="number" min="0" max="240" name="overtime_minimum_minutes" value="{{ old('overtime_minimum_minutes', $schedule?->overtime_minimum_minutes ?? 0) }}"></div>
+    <div class="field"><label>{{ __('الحد الأدنى للعمل الإضافي (دقائق)') }}</label><input class="input mono" type="number" min="0" max="240" name="overtime_minimum_minutes" value="{{ old('overtime_minimum_minutes', $schedule?->overtime_minimum_minutes ?? config('hr.attendance.overtime_minimum_minutes', 30)) }}"></div>
     <div class="field"><label>{{ __('ملاحظات') }}</label><input class="input" name="notes" value="{{ old('notes', $schedule?->notes) }}"></div>
     <div class="field">
       <label>{{ __('خيارات') }}</label>
@@ -48,7 +48,15 @@
   <div class="divider mt-16"></div>
   <div class="row between" style="align-items:center;margin-bottom:10px">
     <div class="card-title" style="font-size:13px">{{ __('أيام العمل والأوقات لكل يوم') }}</div>
-    <div class="small muted">{{ __('أي يوم بدون علامة = راحة أسبوعية') }}</div>
+    <div class="small muted">{{ __('أي يوم بدون علامة = راحة أسبوعية. الجمعة والسبت يومان عاديان إن فعّلتهما.') }}</div>
+  </div>
+
+  <div class="row wrap" style="gap:8px;margin-bottom:10px;align-items:center">
+    <span class="small muted">{{ __('اختيار سريع:') }}</span>
+    <button type="button" class="btn btn-ghost btn-sm" data-day-preset="0,1,2,3,4">{{ __('الأحد – الخميس') }}</button>
+    <button type="button" class="btn btn-ghost btn-sm" data-day-preset="6,0,1,2,3,4">{{ __('السبت – الخميس') }}</button>
+    <button type="button" class="btn btn-ghost btn-sm" data-day-preset="1,2,3,4,5">{{ __('الإثنين – الجمعة') }}</button>
+    <button type="button" class="btn btn-ghost btn-sm" data-day-preset="0,1,2,3,4,5,6">{{ __('كل الأيام (٧)') }}</button>
   </div>
 
   <div class="table-wrap">
@@ -85,3 +93,18 @@
     <a class="btn btn-ghost" href="{{ $schedule ? route('admin.schedules.show', $schedule) : route('admin.schedules.index') }}">{{ __('إلغاء') }}</a>
   </div>
 </form>
+
+<script>
+  document.querySelectorAll('[data-day-preset]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var preset = button.dataset.dayPreset.split(',');
+      document.querySelectorAll('input[name^="days["][name$="[is_working_day]"]').forEach(function (box) {
+        var match = box.name.match(/days\[(\d)\]/);
+        if (!match) return;
+        box.checked = preset.indexOf(match[1]) !== -1;
+        var row = box.closest('tr');
+        if (row) row.classList.toggle('is-off', !box.checked);
+      });
+    });
+  });
+</script>

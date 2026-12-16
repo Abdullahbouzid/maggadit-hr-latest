@@ -2,18 +2,20 @@
 
 namespace Tests\Feature;
 
+use App\Models\AttendanceEvent;
 use App\Models\AttendanceRecord;
 use App\Models\Department;
 use App\Models\Employee;
 use App\Models\EmployeeTransfer;
 use App\Models\JobPosition;
-use App\Models\OfficialHoliday;
-use App\Models\WorkSchedule;
-use App\Models\WorkShift;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
+use App\Models\OfficialHoliday;
 use App\Models\User;
 use App\Models\WorkLocation;
+use App\Models\WorkSchedule;
+use App\Models\WorkShift;
+use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
@@ -27,7 +29,7 @@ class AdminPanelTest extends TestCase
         parent::setUp();
 
         Carbon::setTestNow(Carbon::parse('2026-03-02 09:00:00'));
-        $this->seed(\Database\Seeders\RolesAndPermissionsSeeder::class);
+        $this->seed(RolesAndPermissionsSeeder::class);
     }
 
     public function test_guest_is_redirected_to_custom_login(): void
@@ -76,7 +78,7 @@ class AdminPanelTest extends TestCase
 
         LeaveRequest::query()->create([
             'employee_id' => $employee->id,
-            'leave_type_id' => \App\Models\LeaveType::query()->create([
+            'leave_type_id' => LeaveType::query()->create([
                 'code' => 'ANNUAL',
                 'name_ar' => 'إجازة سنوية',
                 'annual_days' => 20,
@@ -92,6 +94,20 @@ class AdminPanelTest extends TestCase
             'reason' => 'طلب تجريبي',
             'status' => 'pending',
             'submitted_at' => now(),
+        ]);
+
+        AttendanceEvent::query()->create([
+            'employee_id' => $employee->id,
+            'work_location_id' => $location->id,
+            'type' => 'check_in',
+            'event_at' => now(),
+            'latitude' => 32.8900,
+            'longitude' => 13.1950,
+            'distance_m' => 480,
+            'accuracy_m' => 12.5,
+            'device' => 'Android 14 · Pixel 7',
+            'result' => 'rejected',
+            'rejection_reason' => 'outside_geofence',
         ]);
 
         foreach ([

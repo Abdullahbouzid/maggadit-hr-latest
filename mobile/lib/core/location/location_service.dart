@@ -33,11 +33,11 @@ class LocationService {
   /// Demo points sit ~25 m from the work location so the preview flow can be
   /// exercised without a GPS-capable device. The server still validates.
   DeviceLocation demoPoint(WorkLocationInfo location) => DeviceLocation(
-        latitude: location.latitude + 0.00022,
-        longitude: location.longitude + 0.00016,
-        accuracy: 8,
-        source: 'demo',
-      );
+    latitude: location.latitude + 0.00022,
+    longitude: location.longitude + 0.00016,
+    accuracy: 8,
+    source: 'demo',
+  );
 
   Future<DeviceLocation> resolve({
     required WorkLocationInfo location,
@@ -55,8 +55,11 @@ class LocationService {
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
       }
-      if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
-        throw LocationException('تم رفض صلاحية الموقع. لا يمكن تسجيل الحضور بدونها.');
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        throw LocationException(
+          'تم رفض صلاحية الموقع. لا يمكن تسجيل الحضور بدونها.',
+        );
       }
 
       final position = await Geolocator.getCurrentPosition(
@@ -75,7 +78,9 @@ class LocationService {
     } on LocationException {
       rethrow;
     } catch (_) {
-      throw LocationException('تعذّر تحديد موقعك الحالي. تأكد من تشغيل GPS وأعد المحاولة.');
+      throw LocationException(
+        'تعذّر تحديد موقعك الحالي. تأكد من تشغيل GPS وأعد المحاولة.',
+      );
     }
   }
 }

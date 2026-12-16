@@ -96,6 +96,14 @@ Blade gotcha: `@php ... @endphp` must span multiple lines; a single-line block c
 - Seeders: `WorkScheduleSeeder` (morning 08–16, evening 16–00, alternating Sun/Tue/Thu morning + Mon/Wed evening, shifts صباحي/مسائي/ليلي, employees split 6/3/3, backfills day rows for legacy schedules). `AttendanceDemoSeeder` follows each employee's resolved rule.
 - Tests: `tests/Feature/WorkScheduleTest.php` (resolver per-day rules, punch windows, grace/late, overtime threshold, early leave, absences vs holidays, justification, admin CRUD + assignment, permission gates).
 
+## Leave announcements (`/admin/announcements`)
+- `leave_announcements` (title/body ar+en, date range, `target_type` = all|departments|employees, `leave_type_id`, flags `marks_attendance`, `as_holiday`, `deducts_balance`, `notify_employees`, `applied_at`, `records_count`, `created_by`) + pivots `leave_announcement_department` / `leave_announcement_employee`.
+- `App\Services\Leave\LeaveAnnouncementService`: `apply()` walks each working day of the range for the targeted employees, creates `attendance_records` with `status = leave|holiday`, `leave_announcement_id`, note = title, and **never overwrites** an existing row (counted as `skipped`); optional balance deduction goes through `LeaveBalanceService`; each targeted employee with a user gets a database notification (`type = announcement`). `revert()` deletes only the rows it generated (balance ledger entries are not reversed).
+- Announcements are *not* `OfficialHoliday` rows: holidays stay company-wide and drive leave-day counting; announcements target audiences and write attendance directly.
+- Routes/controller: `AnnouncementController` (index/create/store/show/edit/update/destroy/apply/revert) with `announcements.{view,create,update,delete}` gates; nav item «الإعلانات» under الإجازات.
+- Shared feed: `/admin/notifications` renders active announcements (`.announce-card` in `app.css`) above the personal notifications; `GET /api/v1/announcements` returns the ones targeting the caller's employee (`targetsEmployee()`), and the Flutter `NotificationsScreen` lists them above the notification list (`NotificationState.announcements`).
+- Tests: `tests/Feature/LeaveAnnouncementTest.php` (department targeting, holiday status, no-overwrite, notification, revert, balance deduction, API scoping, permission gates, panel create).
+
 ## Local environment (resets outside /workspace)
 - Only `/workspace` survives between sessions: PHP/MariaDB packages and `/var/lib/mysql` are gone after a reset. MariaDB data dir is kept at `.runtime/mysql`; logs in `.runtime/logs`.
 - Bootstrap: `sudo apt-get install -y php-cli php-mbstring php-xml php-curl php-zip php-bcmath php-mysql php-intl php-gd php-sqlite3 mariadb-server`; `sudo -u mysql /usr/sbin/mariadbd --datadir=/workspace/project/.runtime/mysql --socket=/tmp/mysqld.sock --port=3306 --bind-address=127.0.0.1 --skip-log-bin &`; `php artisan migrate --force && php artisan db:seed --force`; `php artisan serve --host=0.0.0.0 --port=12000`.
@@ -104,7 +112,7 @@ Blade gotcha: `@php ... @endphp` must span multiple lines; a single-line block c
 - `phpunit.xml` uses `<server>` entries (not `<env>`): the shell exports `APP_ENV=local` / `DB_CONNECTION=mysql`, and Laravel's immutable env repository reads `$_SERVER` first — `<env>` alone would run tests against the dev MySQL DB.
 
 ## Mobile branding assets
-- `mobile/assets/branding/app_icon_source.png` is the approved artwork (1254², rounded square, black corners). `scripts/build-brand-assets.py` derives everything from it: `app_icon.png` (full-bleed square, corners filled with a matching gradient), `app_cover.png` (rounded, used by the Flutter splash + login), Android legacy/round mipmaps, adaptive-icon foreground (white mark only, safe-zone padded) + `drawable/ic_launcher_background.xml` gradient, per-density `splash_cover.png`, PWA icons and `public/ui/assets/app-icon.png`. Re-run it after replacing the source image; never hand-edit the generated PNGs.
+- `mobile/assets/branding/app_icon_source.png` is the approved artwork (1024², charcoal `#494C53` background, white/purple diamond mark above the Maggadit wordmark). `scripts/build-brand-assets.py` derives everything from it and samples the background colour from the artwork itself: `app_icon.png` (full-bleed square), `app_cover.png` (rounded, legacy), Android legacy/round mipmaps, adaptive-icon foreground (mark only, safe-zone padded) + a solid `drawable/ic_launcher_background.xml`, per-density `splash_cover.png`, `values/colors.xml` splash colour, PWA icons, `public/ui/assets/app-icon.png` and the admin marks `logo-mark-white.png` / `logo-mark-brand.png` / `logo-full.png`. Re-run it after replacing the source image; never hand-edit the generated PNGs. In-app branding uses `BrandLogoPlate` (`mobile/lib/core/widgets/brand_logo.dart`) — the full lockup clipped to a rounded card with a soft shadow, shared by the splash and login screens.
 - Android splash is the native `launch_background.xml` layer-list (deep `@color/splash_background` + centred `@drawable/splash_cover`); the in-app `_SplashScreen` and the login hero show the same cover so there is no visual jump.
 
 ## Android release build
@@ -112,6 +120,7 @@ Blade gotcha: `@php ... @endphp` must span multiple lines; a single-line block c
 - Toolchain lives outside the repo: JDK 21 (`openjdk-21-jdk-headless`) and the SDK at `/workspace/android-sdk` (cmdline-tools + platform-tools + platforms;android-36 + build-tools;36.0.0). `mobile/android/local.properties` points `sdk.dir` there; `flutter config --android-sdk /workspace/android-sdk` after a reset.
 - Build: `cd mobile && flutter build apk --release --dart-define=API_BASE_URL=https://attendance.maggadit-projects.com/api/v1` (the default in `api_config.dart` is the same URL; web builds resolve `/api/v1` from `Uri.base.origin`).
 - Publish: copy the APK to `public/downloads/maggadit-hr-latest.apk` (+ a versioned copy); `GET /download/app` (`route('app.download')`, linked from the admin sidebar) streams it as `maggadit-hr.apk`. Web bundle: `flutter build web --release --base-href=/app/` then replace `public/app/`.
+- Source archive: `python3 scripts/package-source.py` writes `public/downloads/maggadit-hr-source-latest.zip` (+ dated copy) excluding `.env`, `vendor/`, `node_modules/`, `.git`, `.runtime`, `mobile/build`, `mobile/.dart_tool`, `local.properties`, storage caches and `public/downloads/`. Served by `GET /download/source` (`route('source.download')`). Never add real `.env` files to that archive — it is publicly downloadable.
 
 ## Theme (dark / light) & bilingual UI (ar / en)
 - Theme lives on `<html data-theme="light|dark">`. Server renders it from the `theme` cookie (default `light`), the inline `<head>` script re-applies `localStorage['maggadit-theme']` before paint to avoid a flash, and `#theme-toggle` in the topbar (and on the login page) flips `data-theme`, writes `localStorage` **and** the `theme` cookie so the next request renders correctly.
@@ -123,3 +132,22 @@ Blade gotcha: `@php ... @endphp` must span multiple lines; a single-line block c
 - Structured strings (enum labels, role names, theme/language labels) live in `lang/{ar,en}/ui.php` under `ui.*`. Enum `getLabel()` methods return `__("ui.enums.<group>.{$this->value}")`, so statuses translate everywhere (badges, filters, API-free UI) without touching call sites.
 - When adding UI text: wrap it in `__()`, then add the English entry to `lang/en.json` (or `ui.php` for structured data). `tests/Feature/LocalizationTest.php` fails the suite if any `__()` key used in a view is missing from `en.json`, so the dictionary cannot silently drift.
 - Flash messages and validation strings in `app/Http/Controllers/Admin/*` are also `__()`-wrapped with entries in `en.json`.
+
+## Multi-location attendance
+- `employee_work_locations` (pivot: `is_primary`, `valid_from`, `valid_to`) holds every location an employee may punch from. `Employee::locations()` is the pivot relation; `Employee::workLocation` stays the reporting/default location.
+- `AttendanceService::locationsFor()` returns the assigned set (active + currently valid, primary first) and falls back to the primary location when the pivot is empty. `checkIn`/`checkOut` resolve the nearest assigned location, so a punch is accepted from any assigned site inside its own geofence — never from an unassigned one.
+- Admin UI: `GET admin/transfers/locations` (`EmployeeLocationController@index`) renders the assignment matrix; `POST admin/transfers/locations/{employee}` (`@sync`) replaces the pivot rows in one transaction and keeps the primary location in sync with `employees.work_location_id`.
+- API `GET /api/v1/attendance/today` returns `work_locations[]` (id, name, lat/lng, radius_m, is_primary) next to the legacy single `work_location` object. The Flutter `AttendanceState.workLocation` getter picks the nearest allowed location from the device fix (primary while no fix exists) and blocks `checkIn` client-side when outside every geofence; the server still re-validates.
+- Route actions must match controller method names — `Route::get(..., [X::class, 'index'])` broke silently as a 500 (`BadMethodCallException`) when the method was named `locations`.
+
+## Leave balance guards
+- `LeaveBalanceService::requestedQuantity()` derives `[quantity, unit]` from `days`/`hours` once; `deductForRequest()` throws `InvalidArgumentException` when the derived minutes are `<= 0`, so a zero-duration request can never write a `leave_balance_transactions` row with a null `quantity` (that used to surface as a MySQL integrity 500 on approve).
+- `LeaveRequestService::submit()` rejects day-based requests whose period contains no working days (weekend/holiday only) with a `LeaveException`.
+- `LeaveRequestController` catches `LeaveException|InvalidArgumentException` on approve/reject — balance errors become a flash error, not a 500.
+
+## Admin form validation (client side)
+
+- `resources/views/admin/layout.blade.php` installs a blocking validator on every `main.content form`: it sets `novalidate`, adds a red `*` to the label of each `[required]` control, and on submit marks empty/invalid fields (`.is-invalid` + `.field-error` text), inserts a `.form-alert` summary naming the missing fields, then focuses and scrolls to the first one.
+- The summary clears as soon as every required field becomes valid. Server-side errors render as a full list (not just `first()`).
+- New forms must mark server-required inputs with `required` to get this UX; server rules remain the source of truth.
+- Styles live in `public/ui/assets/app.css` (`.req`, `.is-invalid`, `.field-error`, `.form-alert`).

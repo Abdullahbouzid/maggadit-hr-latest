@@ -28,7 +28,47 @@ class AttendanceState extends ChangeNotifier {
   bool get demoMode => _demoMode;
   String? get error => _error;
 
-  WorkLocationInfo? get workLocation => _today?.workLocation;
+  /// The location used for the current punch attempt: the one recorded on
+  /// today's record while checked in, otherwise the closest assigned location.
+  WorkLocationInfo? get workLocation {
+    final record = _today?.record;
+    final locations = _today?.allowedLocations ?? const <WorkLocationInfo>[];
+    if (locations.isEmpty) return _today?.workLocation;
+
+    if (record?.checkIn != null) {
+      final matched = _today?.workLocation;
+      if (matched != null) return matched;
+    }
+
+    final device = _deviceLocation;
+    if (device == null) {
+      return locations.firstWhere(
+        (item) => item.isPrimary,
+        orElse: () => locations.first,
+      );
+    }
+
+    var best = locations.first;
+    var bestDistance = double.infinity;
+    for (final candidate in locations) {
+      final distance = distanceInMeters(
+        fromLat: device.latitude,
+        fromLng: device.longitude,
+        toLat: candidate.latitude,
+        toLng: candidate.longitude,
+      );
+      if (distance < bestDistance) {
+        best = candidate;
+        bestDistance = distance;
+      }
+    }
+
+    return best;
+  }
+
+  List<WorkLocationInfo> get allowedLocations =>
+      _today?.allowedLocations ?? const [];
+
   bool get isCheckedIn => _today?.isCheckedIn ?? false;
   bool get hasCheckedOutToday => _today?.record?.checkOut != null;
 
@@ -67,7 +107,10 @@ class AttendanceState extends ChangeNotifier {
     final location = workLocation;
     if (location == null) return;
     try {
-      _deviceLocation = await _locationService.resolve(location: location, demoMode: _demoMode);
+      _deviceLocation = await _locationService.resolve(
+        location: location,
+        demoMode: _demoMode,
+      );
       _error = null;
     } on LocationException catch (e) {
       _deviceLocation = null;
@@ -103,10 +146,23 @@ class AttendanceState extends ChangeNotifier {
       throw ApiException('لا يوجد موقع عمل معتمد لهذا الحساب.');
     }
 
+    final blockedOutsideGeofence =
+        !checkOut && !demoMode && !insideGeofence && allowedLocations.isNotEmpty;
+
+    if (blockedOutsideGeofence) {
+      throw ApiException(
+        'أنت خارج نطاق جميع مواقع العمل المسندة لك. اقترب من الموقع لمسافة '
+        '${location.radiusM} متر أو أقل.',
+      );
+    }
+
     _busy = true;
     notifyListeners();
     try {
-      final device = await _locationService.resolve(location: location, demoMode: _demoMode);
+      final device = await _locationService.resolve(
+        location: location,
+        demoMode: _demoMode,
+      );
       _deviceLocation = device;
 
       final record = checkOut
@@ -127,6 +183,7 @@ class AttendanceState extends ChangeNotifier {
         record: record,
         isCheckedIn: record.checkIn != null && record.checkOut == null,
         workLocation: location,
+        workLocations: _today?.workLocations ?? [location],
         serverTime: DateTime.now(),
         requiresGeofenceCheckout: _today?.requiresGeofenceCheckout ?? true,
       );

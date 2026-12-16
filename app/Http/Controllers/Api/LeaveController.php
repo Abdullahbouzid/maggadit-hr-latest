@@ -8,6 +8,7 @@ use App\Http\Requests\Api\StoreLeaveRequest;
 use App\Models\Employee;
 use App\Models\EmployeeLeaveBalance;
 use App\Models\LeaveRequest;
+use App\Models\LeaveType;
 use App\Services\Leave\LeaveBalanceService;
 use App\Services\Leave\LeaveRequestService;
 use Illuminate\Http\JsonResponse;
@@ -45,11 +46,11 @@ class LeaveController extends Controller
 
     public function types(): JsonResponse
     {
-        $types = \App\Models\LeaveType::query()
+        $types = LeaveType::query()
             ->where('is_active', true)
             ->orderBy('sort_order')
             ->get()
-            ->map(fn (\App\Models\LeaveType $t) => [
+            ->map(fn (LeaveType $t) => [
                 'id' => $t->id,
                 'name' => $t->name_ar,
                 'annual_days' => (float) $t->annual_days,

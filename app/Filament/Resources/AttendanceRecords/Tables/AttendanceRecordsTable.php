@@ -4,6 +4,7 @@ namespace App\Filament\Resources\AttendanceRecords\Tables;
 
 use App\Enums\AttendanceStatus;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\DatePicker;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
@@ -64,8 +65,8 @@ class AttendanceRecordsTable
                     ->options(AttendanceStatus::class),
                 Filter::make('work_date')
                     ->form([
-                        \Filament\Forms\Components\DatePicker::make('from')->label('من تاريخ'),
-                        \Filament\Forms\Components\DatePicker::make('until')->label('إلى تاريخ'),
+                        DatePicker::make('from')->label('من تاريخ'),
+                        DatePicker::make('until')->label('إلى تاريخ'),
                     ])
                     ->query(fn ($query, array $data) => $query
                         ->when($data['from'] ?? null, fn ($q, $d) => $q->whereDate('work_date', '>=', $d))

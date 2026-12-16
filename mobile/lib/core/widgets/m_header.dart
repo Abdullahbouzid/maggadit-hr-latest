@@ -27,7 +27,10 @@ class MHeader extends StatelessWidget {
       width: double.infinity,
       decoration: const BoxDecoration(
         gradient: AppColors.headerGradient,
-        borderRadius: BorderRadius.only(bottomLeft: Radius.circular(26), bottomRight: Radius.circular(26)),
+        borderRadius: BorderRadius.only(
+          bottomLeft: Radius.circular(26),
+          bottomRight: Radius.circular(26),
+        ),
       ),
       child: SafeArea(
         bottom: false,
@@ -44,7 +47,11 @@ class MHeader extends StatelessWidget {
                         padding: const EdgeInsets.only(left: 8),
                         child: GestureDetector(
                           onTap: () => Navigator.of(context).maybePop(),
-                          child: const Icon(Icons.arrow_forward_ios_rounded, size: 16, color: Colors.white70),
+                          child: const Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            size: 16,
+                            color: Colors.white70,
+                          ),
                         ),
                       ),
                     Expanded(
@@ -54,14 +61,21 @@ class MHeader extends StatelessWidget {
                           if (title != null)
                             Text(
                               title!,
-                              style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: Colors.white),
+                              style: const TextStyle(
+                                fontSize: 19,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
+                              ),
                             ),
                           if (subtitle != null)
                             Padding(
                               padding: const EdgeInsets.only(top: 2),
                               child: Text(
                                 subtitle!,
-                                style: const TextStyle(fontSize: 11.5, color: Colors.white54),
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  color: Colors.white54,
+                                ),
                               ),
                             ),
                         ],
@@ -70,10 +84,7 @@ class MHeader extends StatelessWidget {
                     if (trailing != null) trailing!,
                   ],
                 ),
-              if (child != null) ...[
-                const SizedBox(height: 12),
-                child!,
-              ],
+              if (child != null) ...[const SizedBox(height: 12), child!],
             ],
           ),
         ),
@@ -83,7 +94,13 @@ class MHeader extends StatelessWidget {
 }
 
 class MIconButton extends StatelessWidget {
-  const MIconButton({super.key, required this.icon, this.onTap, this.dot = false, this.tone});
+  const MIconButton({
+    super.key,
+    required this.icon,
+    this.onTap,
+    this.dot = false,
+    this.tone,
+  });
 
   final IconData icon;
   final VoidCallback? onTap;
@@ -128,7 +145,13 @@ class MIconButton extends StatelessWidget {
 }
 
 class MAvatar extends StatelessWidget {
-  const MAvatar({super.key, required this.text, this.size = 42, this.color = AppColors.brand100, this.textColor = AppColors.brand700});
+  const MAvatar({
+    super.key,
+    required this.text,
+    this.size = 42,
+    this.color = AppColors.brand100,
+    this.textColor = AppColors.brand700,
+  });
 
   final String text;
   final double size;
@@ -141,10 +164,17 @@ class MAvatar extends StatelessWidget {
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(size * 0.32)),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(size * 0.32),
+      ),
       child: Text(
         text,
-        style: TextStyle(fontSize: size * 0.38, fontWeight: FontWeight.w800, color: textColor),
+        style: TextStyle(
+          fontSize: size * 0.38,
+          fontWeight: FontWeight.w800,
+          color: textColor,
+        ),
       ),
     );
   }

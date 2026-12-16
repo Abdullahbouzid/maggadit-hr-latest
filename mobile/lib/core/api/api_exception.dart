@@ -1,10 +1,5 @@
 class ApiException implements Exception {
-  ApiException(
-    this.message, {
-    this.statusCode,
-    this.reason,
-    this.context,
-  });
+  ApiException(this.message, {this.statusCode, this.reason, this.context});
 
   final String message;
   final int? statusCode;

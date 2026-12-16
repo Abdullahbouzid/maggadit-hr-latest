@@ -12,6 +12,9 @@
     </div>
     <div class="page-actions">
       <a class="btn btn-outline" href="{{ route('admin.employees.index') }}">{{ __('الموظفون') }}</a>
+      <a class="btn btn-outline" href="{{ route('admin.transfers.locations') }}">
+        <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-map-pin"></use></svg> {{ __('مواقع متعددة') }}
+      </a>
       <a class="btn btn-primary" href="{{ route('admin.transfers.create') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-plus"></use></svg> {{ __('نقل موظف') }}
       </a>

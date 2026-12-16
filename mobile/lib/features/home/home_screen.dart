@@ -30,7 +30,11 @@ class HomeScreen extends StatelessWidget {
     return RefreshIndicator(
       color: AppColors.brand500,
       onRefresh: () async {
-        await Future.wait([attendance.load(), leave.load(), notifications.load()]);
+        await Future.wait([
+          attendance.load(),
+          leave.load(),
+          notifications.load(),
+        ]);
       },
       child: ListView(
         padding: EdgeInsets.zero,
@@ -42,21 +46,35 @@ class HomeScreen extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    MAvatar(text: employee?.initial ?? 'م', size: 44, color: Colors.white24, textColor: Colors.white),
+                    MAvatar(
+                      text: employee?.initial ?? 'م',
+                      size: 44,
+                      color: Colors.white24,
+                      textColor: Colors.white,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            DateTime.now().hour < 12 ? 'صباح الخير' : 'مساء الخير',
-                            style: const TextStyle(fontSize: 11.5, color: Colors.white54),
+                            DateTime.now().hour < 12
+                                ? 'صباح الخير'
+                                : 'مساء الخير',
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              color: Colors.white54,
+                            ),
                           ),
                           Text(
                             employee?.name ?? '—',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white),
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
                           ),
                         ],
                       ),
@@ -71,18 +89,28 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    const Icon(Icons.place_outlined, size: 13, color: Colors.white38),
+                    const Icon(
+                      Icons.place_outlined,
+                      size: 13,
+                      color: Colors.white38,
+                    ),
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(
                         '${formatWeekday(DateTime.now())} · ${employee?.workLocation?.name ?? 'بدون موقع'}',
-                        style: const TextStyle(fontSize: 11, color: Colors.white54),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: Colors.white54,
+                        ),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 14),
-                _TodayCard(attendance: attendance, onOpenAttendance: () => onNavigateTab(1)),
+                _TodayCard(
+                  attendance: attendance,
+                  onOpenAttendance: () => onNavigateTab(1),
+                ),
               ],
             ),
           ),
@@ -103,7 +131,8 @@ class HomeScreen extends StatelessWidget {
                     Expanded(
                       child: _SummaryTile(
                         label: 'أيام الحضور',
-                        value: '${attendance.history.where((r) => r.checkIn != null).length}',
+                        value:
+                            '${attendance.history.where((r) => r.checkIn != null).length}',
                         unit: 'يوم',
                       ),
                     ),
@@ -111,7 +140,12 @@ class HomeScreen extends StatelessWidget {
                     Expanded(
                       child: _SummaryTile(
                         label: 'ساعات العمل',
-                        value: numberLabel(attendance.history.fold<double>(0, (sum, r) => sum + r.workedMinutes / 60)),
+                        value: numberLabel(
+                          attendance.history.fold<double>(
+                            0,
+                            (sum, r) => sum + r.workedMinutes / 60,
+                          ),
+                        ),
                         unit: 'س',
                       ),
                     ),
@@ -119,7 +153,8 @@ class HomeScreen extends StatelessWidget {
                     Expanded(
                       child: _SummaryTile(
                         label: 'التأخير',
-                        value: '${attendance.history.fold<int>(0, (sum, r) => sum + r.lateMinutes)}',
+                        value:
+                            '${attendance.history.fold<int>(0, (sum, r) => sum + r.lateMinutes)}',
                         unit: 'د',
                       ),
                     ),
@@ -144,7 +179,9 @@ class HomeScreen extends StatelessWidget {
                         label: 'طلب إجازة',
                         tone: AppColors.brand600,
                         onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const LeaveRequestScreen()),
+                          MaterialPageRoute(
+                            builder: (_) => const LeaveRequestScreen(),
+                          ),
                         ),
                       ),
                     ),
@@ -159,7 +196,9 @@ class HomeScreen extends StatelessWidget {
                         label: 'سجل الحضور',
                         tone: AppColors.info600,
                         onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const HistoryScreen()),
+                          MaterialPageRoute(
+                            builder: (_) => const HistoryScreen(),
+                          ),
                         ),
                       ),
                     ),
@@ -170,7 +209,9 @@ class HomeScreen extends StatelessWidget {
                         label: 'العطلات الرسمية',
                         tone: AppColors.warning600,
                         onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const HolidaysScreen()),
+                          MaterialPageRoute(
+                            builder: (_) => const HolidaysScreen(),
+                          ),
                         ),
                       ),
                     ),
@@ -183,13 +224,21 @@ class HomeScreen extends StatelessWidget {
                   onAction: () => onNavigateTab(2),
                 ),
                 if (leave.balances.isEmpty)
-                  const MEmpty(icon: Icons.beach_access_outlined, text: 'لا توجد أرصدة مسجّلة بعد')
+                  const MEmpty(
+                    icon: Icons.beach_access_outlined,
+                    text: 'لا توجد أرصدة مسجّلة بعد',
+                  )
                 else
-                  ...leave.balances.take(3).map(
+                  ...leave.balances
+                      .take(3)
+                      .map(
                         (balance) => Padding(
                           padding: const EdgeInsets.only(bottom: 8),
                           child: MCard(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
                             child: Row(
                               children: [
                                 Container(
@@ -199,14 +248,25 @@ class HomeScreen extends StatelessWidget {
                                     color: AppColors.brand100,
                                     borderRadius: BorderRadius.circular(11),
                                   ),
-                                  child: const Icon(Icons.event_available_outlined, size: 18, color: AppColors.brand600),
+                                  child: const Icon(
+                                    Icons.event_available_outlined,
+                                    size: 18,
+                                    color: AppColors.brand600,
+                                  ),
                                 ),
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      Text(balance.type, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                                      Text(
+                                        balance.type,
+                                        style: const TextStyle(
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
                                       const SizedBox(height: 4),
                                       ClipRRect(
                                         borderRadius: BorderRadius.circular(99),
@@ -214,7 +274,10 @@ class HomeScreen extends StatelessWidget {
                                           value: balance.usedRatio,
                                           minHeight: 5,
                                           backgroundColor: AppColors.ink100,
-                                          valueColor: const AlwaysStoppedAnimation(AppColors.brand400),
+                                          valueColor:
+                                              const AlwaysStoppedAnimation(
+                                                AppColors.brand400,
+                                              ),
                                         ),
                                       ),
                                     ],
@@ -226,9 +289,18 @@ class HomeScreen extends StatelessWidget {
                                   children: [
                                     Text(
                                       numberLabel(balance.balanceDays),
-                                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                                      style: const TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w800,
+                                      ),
                                     ),
-                                    const Text('يوم متبقٍ', style: TextStyle(fontSize: 10, color: AppColors.ink400)),
+                                    const Text(
+                                      'يوم متبقٍ',
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        color: AppColors.ink400,
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ],
@@ -242,12 +314,23 @@ class HomeScreen extends StatelessWidget {
                   MCard(
                     child: Column(
                       children: [
-                        MKeyValue(label: 'الحضور', value: formatTime(record.checkIn)),
-                        MKeyValue(label: 'الانصراف', value: formatTime(record.checkOut)),
-                        MKeyValue(label: 'ساعات العمل', value: minutesLabel(record.workedMinutes)),
+                        MKeyValue(
+                          label: 'الحضور',
+                          value: formatTime(record.checkIn),
+                        ),
+                        MKeyValue(
+                          label: 'الانصراف',
+                          value: formatTime(record.checkOut),
+                        ),
+                        MKeyValue(
+                          label: 'ساعات العمل',
+                          value: minutesLabel(record.workedMinutes),
+                        ),
                         MKeyValue(
                           label: 'المسافة عند الحضور',
-                          value: record.checkInDistanceM == null ? '—' : '${record.checkInDistanceM} م',
+                          value: record.checkInDistanceM == null
+                              ? '—'
+                              : '${record.checkInDistanceM} م',
                         ),
                       ],
                     ),
@@ -275,9 +358,21 @@ class _TodayCard extends StatelessWidget {
     final checkedOut = record?.checkOut != null;
 
     final (title, subtitle, tone) = switch ((checkedIn, checkedOut)) {
-      (true, _) => ('أنت في الدوام الآن', 'بداية الدوام ${formatTime(record?.checkIn)}', BadgeTone.success),
-      (false, true) => ('انتهى دوامك اليوم', 'إجمالي العمل ${minutesLabel(record?.workedMinutes ?? 0)}', BadgeTone.info),
-      _ => ('لم تسجل الحضور بعد', 'سيتم التحقق من موقعك على الخادم', BadgeTone.warning),
+      (true, _) => (
+        'أنت في الدوام الآن',
+        'بداية الدوام ${formatTime(record?.checkIn)}',
+        BadgeTone.success,
+      ),
+      (false, true) => (
+        'انتهى دوامك اليوم',
+        'إجمالي العمل ${minutesLabel(record?.workedMinutes ?? 0)}',
+        BadgeTone.info,
+      ),
+      _ => (
+        'لم تسجل الحضور بعد',
+        'سيتم التحقق من موقعك على الخادم',
+        BadgeTone.warning,
+      ),
     };
 
     return MCard(
@@ -291,13 +386,19 @@ class _TodayCard extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: tone == BadgeTone.success ? AppColors.success100 : AppColors.warning100,
+                  color: tone == BadgeTone.success
+                      ? AppColors.success100
+                      : AppColors.warning100,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
-                  tone == BadgeTone.success ? Icons.verified_user_outlined : Icons.schedule_rounded,
+                  tone == BadgeTone.success
+                      ? Icons.verified_user_outlined
+                      : Icons.schedule_rounded,
                   size: 20,
-                  color: tone == BadgeTone.success ? AppColors.success600 : AppColors.warning600,
+                  color: tone == BadgeTone.success
+                      ? AppColors.success600
+                      : AppColors.warning600,
                 ),
               ),
               const SizedBox(width: 10),
@@ -305,14 +406,28 @@ class _TodayCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                     const SizedBox(height: 2),
-                    Text(subtitle, style: const TextStyle(fontSize: 11, color: AppColors.ink400)),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.ink400,
+                      ),
+                    ),
                   ],
                 ),
               ),
               MBadge(
-                checkedIn ? 'داخل الدوام' : (checkedOut ? 'منتهي' : 'قيد الانتظار'),
+                checkedIn
+                    ? 'داخل الدوام'
+                    : (checkedOut ? 'منتهي' : 'قيد الانتظار'),
                 tone: tone,
               ),
             ],
@@ -320,15 +435,27 @@ class _TodayCard extends StatelessWidget {
           const Divider(height: 20),
           Row(
             children: [
-              const Text('الوقت الحالي', style: TextStyle(fontSize: 11.5, color: AppColors.ink500)),
+              const Text(
+                'الوقت الحالي',
+                style: TextStyle(fontSize: 11.5, color: AppColors.ink500),
+              ),
               const Spacer(),
               Text(
                 formatTime(DateTime.now()),
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
               const SizedBox(width: 8),
               if (record != null && record.lateMinutes > 0)
-                Text('تأخير ${record.lateMinutes} د', style: const TextStyle(fontSize: 11, color: AppColors.warning600)),
+                Text(
+                  'تأخير ${record.lateMinutes} د',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.warning600,
+                  ),
+                ),
             ],
           ),
           const SizedBox(height: 10),
@@ -337,12 +464,19 @@ class _TodayCard extends StatelessWidget {
             child: FilledButton.icon(
               onPressed: checkedOut ? null : onOpenAttendance,
               style: FilledButton.styleFrom(
-                backgroundColor: checkedIn ? AppColors.info500 : AppColors.success500,
+                backgroundColor: checkedIn
+                    ? AppColors.info500
+                    : AppColors.success500,
                 minimumSize: const Size.fromHeight(40),
               ),
-              icon: Icon(checkedIn ? Icons.logout_rounded : Icons.fingerprint_rounded, size: 18),
+              icon: Icon(
+                checkedIn ? Icons.logout_rounded : Icons.fingerprint_rounded,
+                size: 18,
+              ),
               label: Text(
-                checkedOut ? 'تم إنهاء الدوام اليوم' : (checkedIn ? 'تسجيل الانصراف' : 'تسجيل الحضور الآن'),
+                checkedOut
+                    ? 'تم إنهاء الدوام اليوم'
+                    : (checkedIn ? 'تسجيل الانصراف' : 'تسجيل الحضور الآن'),
                 style: const TextStyle(fontSize: 13),
               ),
             ),
@@ -354,7 +488,11 @@ class _TodayCard extends StatelessWidget {
 }
 
 class _SummaryTile extends StatelessWidget {
-  const _SummaryTile({required this.label, required this.value, required this.unit});
+  const _SummaryTile({
+    required this.label,
+    required this.value,
+    required this.unit,
+  });
 
   final String label;
   final String value;
@@ -367,18 +505,29 @@ class _SummaryTile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 10.5, color: AppColors.ink400)),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 10.5, color: AppColors.ink400),
+          ),
           const SizedBox(height: 3),
           RichText(
             text: TextSpan(
               children: [
                 TextSpan(
                   text: value,
-                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.ink900),
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.ink900,
+                  ),
                 ),
                 TextSpan(
                   text: ' $unit',
-                  style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: AppColors.ink400),
+                  style: const TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.ink400,
+                  ),
                 ),
               ],
             ),
@@ -390,7 +539,12 @@ class _SummaryTile extends StatelessWidget {
 }
 
 class _QuickAction extends StatelessWidget {
-  const _QuickAction({required this.icon, required this.label, required this.tone, required this.onTap});
+  const _QuickAction({
+    required this.icon,
+    required this.label,
+    required this.tone,
+    required this.onTap,
+  });
 
   final IconData icon;
   final String label;
@@ -407,14 +561,24 @@ class _QuickAction extends StatelessWidget {
           Container(
             width: 34,
             height: 34,
-            decoration: BoxDecoration(color: tone.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(
+              color: tone.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(10),
+            ),
             child: Icon(icon, size: 17, color: tone),
           ),
           const SizedBox(width: 9),
           Expanded(
-            child: Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+            child: Text(
+              label,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+            ),
           ),
-          const Icon(Icons.chevron_left_rounded, size: 16, color: AppColors.ink300),
+          const Icon(
+            Icons.chevron_left_rounded,
+            size: 16,
+            color: AppColors.ink300,
+          ),
         ],
       ),
     );

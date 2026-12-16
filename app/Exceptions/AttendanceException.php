@@ -14,12 +14,16 @@ class AttendanceException extends RuntimeException
         parent::__construct($message);
     }
 
-    public static function outsideGeofence(int $distance, int $radius): self
+    public static function outsideGeofence(int $distance, int $radius, ?string $locationName = null): self
     {
+        $message = $locationName !== null
+            ? "أنت خارج نطاق «{$locationName}». المسافة الحالية {$distance} متر والنطاق المسموح {$radius} متر."
+            : "أنت خارج نطاق موقع العمل. المسافة الحالية {$distance} متر والنطاق المسموح {$radius} متر.";
+
         return new self(
             'outside_geofence',
-            "أنت خارج نطاق موقع العمل. المسافة الحالية {$distance} متر والنطاق المسموح {$radius} متر.",
-            ['distance_m' => $distance, 'radius_m' => $radius],
+            $message,
+            ['distance_m' => $distance, 'radius_m' => $radius, 'location' => $locationName],
         );
     }
 
