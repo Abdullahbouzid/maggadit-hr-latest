@@ -309,25 +309,7 @@ class AttendanceService
      * @return \Illuminate\Support\Collection<int, WorkLocation>
      */
     public function locationsFor(Employee $employee): \Illuminate\Support\Collection
-    /**
-     * Every location the employee may punch from today (primary + assigned, honouring validity dates).
-     *
-     * @return \Illuminate\Support\Collection<int, WorkLocation>
-     */
-    public function locationsFor(Employee $employee): \Illuminate\Support\Collection
     {
-        $today = Carbon::now()->toDateString();
-
-        $assigned = $employee->locations()
-            ->where('work_locations.is_active', true)
-            ->where(fn ($q) => $q->whereNull('employee_work_locations.valid_from')
-                ->orWhereDate('employee_work_locations.valid_from', '<=', $today))
-            ->where(fn ($q) => $q->whereNull('employee_work_locations.valid_to')
-                ->orWhereDate('employee_work_locations.valid_to', '>=', $today))
-            ->get();
-
-        if ($employee->workLocation !== null && $employee->workLocation->is_active) {
-            $assigned->push($employee->workLocation);
         $today = Carbon::now()->toDateString();
 
         $assigned = $employee->locations()
@@ -346,18 +328,8 @@ class AttendanceService
             ->filter(fn (WorkLocation $location): bool => $location->latitude !== null && $location->longitude !== null)
             ->unique('id')
             ->values();
-        return $assigned
-            ->filter(fn (WorkLocation $location): bool => $location->latitude !== null && $location->longitude !== null)
-            ->unique('id')
-            ->values();
     }
 
-    /**
-     * Resolve the nearest allowed location and assert the punch falls inside its geofence.
-     *
-     * @return array{0: WorkLocation, 1: float}
-     */
-    private function resolveLocation(Employee $employee, GeoPoint $point, string $type): array
     /**
      * Resolve the nearest allowed location and assert the punch falls inside its geofence.
      *
@@ -405,46 +377,7 @@ class AttendanceService
         $distance = (float) $nearest['distance'];
 
         $this->logEvent($employee, null, $type, $point, $distance, 'rejected', 'outside_geofence', null, $location);
-        $locations = $this->locationsFor($employee);
-
-        if ($locations->isEmpty()) {
-            throw AttendanceException::missingLocation();
-        }
-
-        $measured = $locations->map(function (WorkLocation $location) use ($point): array {
-            return [
-                'location' => $location,
-                'distance' => Geo::distanceMeters(
-                    $point->latitude,
-                    $point->longitude,
-                    (float) $location->latitude,
-                    (float) $location->longitude,
-                ),
-            ];
-        })->sortBy('distance')->values();
-
-        foreach ($measured as $candidate) {
-            /** @var WorkLocation $location */
-            $location = $candidate['location'];
-            $distance = (float) $candidate['distance'];
-
-            if ($distance <= (float) $location->geofence_radius_m) {
-                return [$location, $distance];
-            }
-        }
-
-        $nearest = $measured->first();
-        /** @var WorkLocation $location */
-        $location = $nearest['location'];
-        $distance = (float) $nearest['distance'];
-
-        $this->logEvent($employee, null, $type, $point, $distance, 'rejected', 'outside_geofence', null, $location);
-
-        throw AttendanceException::outsideGeofence(
-            (int) round($distance),
-            (int) $location->geofence_radius_m,
-            $location->name_ar,
-        );
+        
         throw AttendanceException::outsideGeofence(
             (int) round($distance),
             (int) $location->geofence_radius_m,

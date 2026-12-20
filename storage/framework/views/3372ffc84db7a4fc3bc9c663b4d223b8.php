@@ -134,7 +134,9 @@
               <td><div class="table-actions">
                 <a class="btn btn-ghost btn-sm" href="<?php echo e(route('admin.attendance.show', $record)); ?>"><?php echo e(__('عرض')); ?></a>
                 <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if((int) ($record->raw_late_minutes ?? $record->late_minutes) > 0): ?>
-                  <a class="btn btn-ghost btn-sm" href="<?php echo e(route('admin.attendance.justify.form', $record)); ?>"><?php echo e(__('تبرير')); ?></a>
+                  <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->any(['attendance.update', 'attendance.approve'])): ?>
+                    <a class="btn btn-ghost btn-sm" href="<?php echo e(route('admin.attendance.justify.form', $record)); ?>"><?php echo e(__('تبرير')); ?></a>
+                  <?php endif; ?>
                 <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                 <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('attendance.delete')): ?>
                   <?php echo $__env->make('admin.partials.delete-form', [

@@ -106,6 +106,12 @@
                   <div class="table-actions">
                     <a class="btn btn-ghost btn-sm" href="<?php echo e(route('admin.departments.show', $department)); ?>"><?php echo e(__('عرض')); ?></a>
                     <a class="btn btn-ghost btn-sm" href="<?php echo e(route('admin.departments.edit', $department)); ?>"><?php echo e(__('تعديل')); ?></a>
+                    <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('departments.delete')): ?>
+                      <?php echo $__env->make('admin.partials.delete-form', [
+                        'action' => route('admin.departments.destroy', $department),
+                        'confirm' => __('حذف قسم').' '.$department->name_ar.'؟ '.__('لا يمكن الحذف إذا كان القسم يحتوي على موظفين.'),
+                      ], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+                    <?php endif; ?>
                   </div>
                 </td>
               </tr>
@@ -141,6 +147,12 @@
                   <div class="table-actions">
                     <a class="btn btn-ghost btn-sm" href="<?php echo e(route('admin.job-positions.show', $position)); ?>"><?php echo e(__('عرض')); ?></a>
                     <a class="btn btn-ghost btn-sm" href="<?php echo e(route('admin.job-positions.edit', $position)); ?>"><?php echo e(__('تعديل')); ?></a>
+                    <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('job-positions.delete')): ?>
+                      <?php echo $__env->make('admin.partials.delete-form', [
+                        'action' => route('admin.job-positions.destroy', $position),
+                        'confirm' => __('حذف المسمى الوظيفي').' '.$position->title_ar.'؟',
+                      ], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+                    <?php endif; ?>
                   </div>
                 </td>
               </tr>

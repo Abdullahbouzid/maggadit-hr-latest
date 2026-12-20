@@ -82,13 +82,22 @@
                   <?php echo e($leave->status->getLabel()); ?>
 
                 </span>
+                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($leave->decision_notes): ?>
+                  <div class="sub" style="max-width:200px" title="<?php echo e($leave->decision_notes); ?>"><?php echo e(\Illuminate\Support\Str::limit($leave->decision_notes, 45)); ?></div>
+                <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
               </td>
               <td class="small"><?php echo e($leave->decidedBy?->name ?? '—'); ?></td>
               <td>
                 <div class="table-actions">
                   <a class="btn btn-ghost btn-sm" href="<?php echo e(route('admin.leave-requests.show', $leave)); ?>"><?php echo e(__('عرض')); ?></a>
                   <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($leave->status->value === 'pending'): ?>
-                    <a class="btn btn-ghost btn-sm" href="<?php echo e(route('admin.leave-requests.reject.form', $leave)); ?>"><?php echo e(__('رفض')); ?></a>
+                    <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('leave-requests.approve')): ?>
+                      <form class="inline-form" method="POST" action="<?php echo e(route('admin.leave-requests.approve', $leave)); ?>" data-confirm="<?php echo e(__('اعتماد طلب إجازة')); ?> <?php echo e($leave->employee?->full_name_ar); ?> <?php echo e(__('وخصم')); ?> <?php echo e(rtrim(rtrim(number_format((float) $leave->days, 2), '0'), '.')); ?> <?php echo e(__('يوم من الرصيد؟')); ?>">
+                        <?php echo csrf_field(); ?>
+                        <button class="btn btn-primary btn-sm" type="submit"><?php echo e(__('اعتماد')); ?></button>
+                      </form>
+                      <a class="btn btn-danger btn-sm" href="<?php echo e(route('admin.leave-requests.reject.form', $leave)); ?>"><?php echo e(__('رفض')); ?></a>
+                    <?php endif; ?>
                   <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
                   <?php if (app(\Illuminate\Contracts\Auth\Access\Gate::class)->check('leave-requests.delete')): ?>
                     <?php echo $__env->make('admin.partials.delete-form', [

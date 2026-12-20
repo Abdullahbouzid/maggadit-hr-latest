@@ -10,6 +10,10 @@
     </div>
     <div class="page-actions">
       <a class="btn btn-outline" href="<?php echo e(route('admin.employees.index')); ?>"><?php echo e(__('الموظفون')); ?></a>
+      <a class="btn btn-outline" href="<?php echo e(route('admin.transfers.locations')); ?>">
+        <svg class="i"><use href="<?php echo e(asset('ui/assets/icons.svg')); ?>#i-map-pin"></use></svg> <?php echo e(__('مواقع متعددة')); ?>
+
+      </a>
       <a class="btn btn-primary" href="<?php echo e(route('admin.transfers.create')); ?>">
         <svg class="i"><use href="<?php echo e(asset('ui/assets/icons.svg')); ?>#i-plus"></use></svg> <?php echo e(__('نقل موظف')); ?>
 
