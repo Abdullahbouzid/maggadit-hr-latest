@@ -1,4 +1,4 @@
-# Maggadit HR — Attendance & Leave Management System
+# Maggadit Attendance — Attendance & Leave Management System
 
 Custom Blade admin (Arabic RTL, design-faithful) + REST API for a Flutter employee app. Filament is installed but **no longer used** — do not add Filament resources/pages.
 
@@ -104,13 +104,21 @@ Blade gotcha: `@php ... @endphp` must span multiple lines; a single-line block c
 - Shared feed: `/admin/notifications` renders active announcements (`.announce-card` in `app.css`) above the personal notifications; `GET /api/v1/announcements` returns the ones targeting the caller's employee (`targetsEmployee()`), and the Flutter `NotificationsScreen` lists them above the notification list (`NotificationState.announcements`).
 - Tests: `tests/Feature/LeaveAnnouncementTest.php` (department targeting, holiday status, no-overwrite, notification, revert, balance deduction, API scoping, permission gates, panel create).
 
-## Leave announcements (`/admin/announcements`)
-- `leave_announcements` (title/body ar+en, date range, `target_type` = all|departments|employees, `leave_type_id`, flags `marks_attendance`, `as_holiday`, `deducts_balance`, `notify_employees`, `applied_at`, `records_count`, `created_by`) + pivots `leave_announcement_department` / `leave_announcement_employee`.
-- `App\Services\Leave\LeaveAnnouncementService`: `apply()` walks each working day of the range for the targeted employees, creates `attendance_records` with `status = leave|holiday`, `leave_announcement_id`, note = title, and **never overwrites** an existing row (counted as `skipped`); optional balance deduction goes through `LeaveBalanceService`; each targeted employee with a user gets a database notification (`type = announcement`). `revert()` deletes only the rows it generated (balance ledger entries are not reversed).
-- Announcements are *not* `OfficialHoliday` rows: holidays stay company-wide and drive leave-day counting; announcements target audiences and write attendance directly.
-- Routes/controller: `AnnouncementController` (index/create/store/show/edit/update/destroy/apply/revert) with `announcements.{view,create,update,delete}` gates; nav item «الإعلانات» under الإجازات.
-- Shared feed: `/admin/notifications` renders active announcements (`.announce-card` in `app.css`) above the personal notifications; `GET /api/v1/announcements` returns the ones targeting the caller's employee (`targetsEmployee()`), and the Flutter `NotificationsScreen` lists them above the notification list (`NotificationState.announcements`).
-- Tests: `tests/Feature/LeaveAnnouncementTest.php` (department targeting, holiday status, no-overwrite, notification, revert, balance deduction, API scoping, permission gates, panel create).
+## Multi-location punching & transfer log
+- `employee_work_locations` (pivot: `is_primary`, `valid_from`, `valid_to`) extends the single `employees.work_location_id`. `AttendanceService::locationsFor(Employee)` returns every punchable location today (primary + assigned, honouring validity dates and `is_active`) and the geofence check accepts any of them.
+- `/admin/transfers` («مواقع الموظفين») is a **read view of employees with their locations** (primary, assigned chips, effective count) with a search box and location filter; `/admin/transfers/locations?employee={id}` edits assignments (`TransferController::syncLocations`, primary is force-included), and `/admin/transfers/history` keeps the old `employee_transfers` log (`TransferController::history`).
+- `/admin/employees/{id}` renders «مواقع تسجيل الحضور والانصراف» from the same service (rows come from the pivot plus a synthesized primary row so the table is complete), showing city, coordinates, radius, validity and `أساسي · فعّال` state.
+
+## Approving rejected punch attempts
+- `POST /admin/attendance/review/{event}/approve` (`attendance.review.approve`) → `AttendanceController::approveEvent` → `AttendanceService::approveRejectedEvent($event, $reason, $user)`. The geofence is bypassed deliberately; the **justification is mandatory** (`min:5`), stored on the event `meta.approval_reason`, in `attendance_adjustments.reason`, in the record `notes`, and in `AuditLogger` (`attendance.review.approved`). Only `result = rejected` events can be approved, a check-in needs no existing record for the day, a check-out needs a check-in, and the employee gets a notification.
+- `/admin/attendance/review` has two tabs: «مرفوضة» (approve form inside a `<details>` per row + reason filter) and «معتمدة» (`?result=approved`, shows the stored justification and a link to the record).
+
+## Notifications (in-app + FCM push)
+- `App\Services\Notifications\NotificationService` is the single entry point: it writes the `notifications` row (`type` + `title`/`body` in `data`) and mirrors it to the user's `device_tokens` through `PushSender`. Call sites: check-in/out (`Api\AttendanceController`), leave submit/approve/reject (`LeaveRequestService`), manual balance top-ups (`LeaveBalanceService::charge`, deductions are silent), announcements (`LeaveAnnouncementService`).
+- `PushSender` speaks FCM **HTTP v1** with a service-account JWT cached in `Cache` (`fcm.access_token`); it needs `services.fcm.project_id` + `services.fcm.service_account` (`FCM_PROJECT_ID`, `FCM_SERVICE_ACCOUNT` = single-line JSON). Without credentials it logs `push.skipped.not_configured` and the in-app notification still lands; `UNREGISTERED`/`NOT_FOUND` responses prune the token row.
+- API: `POST /api/v1/device-tokens` (`token`, `platform`, `device_name`, `app_version`) and `DELETE /api/v1/device-tokens` (`token`), both behind `auth:sanctum`; table `device_tokens` (`user_id`, unique `token`, `last_seen_at`).
+- Flutter: `HrRepository.registerDeviceToken()` / `unregisterDeviceToken()` (needs `ApiClient.delete`), called from `AuthState._registerPushToken()` after sign-in using `--dart-define=FCM_TOKEN=...`; wire `firebase_messaging` to feed that value. `NotificationsScreen` already lists announcements above the personal feed (`NotificationState.announcements`).
+- Tests: `tests/Feature/Api/NotificationDeliveryTest.php` (token register/delete, API feed + read-all, check-in notification, real JWT+FCM call against `Http::fake`, UNREGISTERED pruning, skip without credentials) and `tests/Feature/AttendanceReviewApprovalTest.php`, `tests/Feature/EmployeeLocationsAdminTest.php`.
 
 ## Local environment (resets outside /workspace)
 - Only `/workspace` survives between sessions: PHP/MariaDB packages and `/var/lib/mysql` are gone after a reset. MariaDB data dir is kept at `.runtime/mysql`; logs in `.runtime/logs`.
@@ -119,8 +127,17 @@ Blade gotcha: `@php ... @endphp` must span multiple lines; a single-line block c
 - Migration ordering matters on MariaDB 11: `leave_balance_transactions` (FK → `leave_requests`) is created after `leave_requests` in `2026_12_13_151000_create_leave_tables.php`.
 - `phpunit.xml` uses `<server>` entries (not `<env>`): the shell exports `APP_ENV=local` / `DB_CONNECTION=mysql`, and Laravel's immutable env repository reads `$_SERVER` first — `<env>` alone would run tests against the dev MySQL DB.
 
+## Branding & naming
+- Product name is **Maggadit Attendance** (`APP_NAME`, `CFBundleDisplayName`, `android:label`, web manifest, Flutter `MaterialApp.title`). Only the in-app mark changed: `BrandLogoPlate` renders `assets/branding/logo_mark_white.png` (white artwork) on a charcoal `#494C53` plate — the launcher icon still comes from `app_icon.png`.
+- Legal pages for store review: `GET /privacy` and `GET /support` (`resources/views/legal/*`, public, bilingual, contact from `config('hr.brand.legal_email')` / `LEGAL_CONTACT_EMAIL`, default `support@maggadit.com`). The support page also links the production console `https://attendance.maggadit-projects.com/login` (`APP_URL`).
+- App login screens never prefill or advertise credentials (guarded by `mobile/test/login_screen_test.dart`); demo accounts live only in the seeders.
+
+## iOS build (prepared, built on macOS)
+- `mobile/ios` is generated with bundle id `com.maggadit.attendance`, display name `Maggadit Attendance`, `NSLocationWhenInUseUsageDescription` only (no background location), `ITSAppUsesNonExemptEncryption=false`, and a registered `PrivacyInfo.xcprivacy` (location/name/email/phone/user-id collected for app functionality; UserDefaults + file timestamp + disk space + boot time API reasons).
+- Icons + launch image live in `Assets.xcassets` and are generated from `assets/branding/app_icon.png` / `logo_mark_white.png`; launch background is `#494C53`.
+- Building/signing requires macOS + Xcode — `flutter build ipa --export-options-plist=ios/ExportOptions.plist`. Full publishing + App Review checklist: `docs/ios-release.md`.
+
 ## Mobile branding assets
-- `mobile/assets/branding/app_icon_source.png` is the approved artwork (1024², charcoal `#494C53` background, white/purple diamond mark above the Maggadit wordmark). `scripts/build-brand-assets.py` derives everything from it and samples the background colour from the artwork itself: `app_icon.png` (full-bleed square), `app_cover.png` (rounded, legacy), Android legacy/round mipmaps, adaptive-icon foreground (mark only, safe-zone padded) + a solid `drawable/ic_launcher_background.xml`, per-density `splash_cover.png`, `values/colors.xml` splash colour, PWA icons, `public/ui/assets/app-icon.png` and the admin marks `logo-mark-white.png` / `logo-mark-brand.png` / `logo-full.png`. Re-run it after replacing the source image; never hand-edit the generated PNGs. In-app branding uses `BrandLogoPlate` (`mobile/lib/core/widgets/brand_logo.dart`) — the full lockup clipped to a rounded card with a soft shadow, shared by the splash and login screens.
 - `mobile/assets/branding/app_icon_source.png` is the approved artwork (1024², charcoal `#494C53` background, white/purple diamond mark above the Maggadit wordmark). `scripts/build-brand-assets.py` derives everything from it and samples the background colour from the artwork itself: `app_icon.png` (full-bleed square), `app_cover.png` (rounded, legacy), Android legacy/round mipmaps, adaptive-icon foreground (mark only, safe-zone padded) + a solid `drawable/ic_launcher_background.xml`, per-density `splash_cover.png`, `values/colors.xml` splash colour, PWA icons, `public/ui/assets/app-icon.png` and the admin marks `logo-mark-white.png` / `logo-mark-brand.png` / `logo-full.png`. Re-run it after replacing the source image; never hand-edit the generated PNGs. In-app branding uses `BrandLogoPlate` (`mobile/lib/core/widgets/brand_logo.dart`) — the full lockup clipped to a rounded card with a soft shadow, shared by the splash and login screens.
 - Android splash is the native `launch_background.xml` layer-list (deep `@color/splash_background` + centred `@drawable/splash_cover`); the in-app `_SplashScreen` and the login hero show the same cover so there is no visual jump.
 
@@ -129,7 +146,6 @@ Blade gotcha: `@php ... @endphp` must span multiple lines; a single-line block c
 - Toolchain lives outside the repo: JDK 21 (`openjdk-21-jdk-headless`) and the SDK at `/workspace/android-sdk` (cmdline-tools + platform-tools + platforms;android-36 + build-tools;36.0.0). `mobile/android/local.properties` points `sdk.dir` there; `flutter config --android-sdk /workspace/android-sdk` after a reset.
 - Build: `cd mobile && flutter build apk --release --dart-define=API_BASE_URL=https://attendance.maggadit-projects.com/api/v1` (the default in `api_config.dart` is the same URL; web builds resolve `/api/v1` from `Uri.base.origin`).
 - Publish: copy the APK to `public/downloads/maggadit-hr-latest.apk` (+ a versioned copy); `GET /download/app` (`route('app.download')`, linked from the admin sidebar) streams it as `maggadit-hr.apk`. Web bundle: `flutter build web --release --base-href=/app/` then replace `public/app/`.
-- Source archive: `python3 scripts/package-source.py` writes `public/downloads/maggadit-hr-source-latest.zip` (+ dated copy) excluding `.env`, `vendor/`, `node_modules/`, `.git`, `.runtime`, `mobile/build`, `mobile/.dart_tool`, `local.properties`, storage caches and `public/downloads/`. Served by `GET /download/source` (`route('source.download')`). Never add real `.env` files to that archive — it is publicly downloadable.
 - Source archive: `python3 scripts/package-source.py` writes `public/downloads/maggadit-hr-source-latest.zip` (+ dated copy) excluding `.env`, `vendor/`, `node_modules/`, `.git`, `.runtime`, `mobile/build`, `mobile/.dart_tool`, `local.properties`, storage caches and `public/downloads/`. Served by `GET /download/source` (`route('source.download')`). Never add real `.env` files to that archive — it is publicly downloadable.
 
 ## Theme (dark / light) & bilingual UI (ar / en)
@@ -161,3 +177,19 @@ Blade gotcha: `@php ... @endphp` must span multiple lines; a single-line block c
 - The summary clears as soon as every required field becomes valid. Server-side errors render as a full list (not just `first()`).
 - New forms must mark server-required inputs with `required` to get this UX; server rules remain the source of truth.
 - Styles live in `public/ui/assets/app.css` (`.req`, `.is-invalid`, `.field-error`, `.form-alert`).
+
+## Environment bootstrap (fresh container)
+`/usr/local/bin/php` may be missing after a runtime reset; reinstall and restart services before running anything:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y php-cli php-mbstring php-xml php-curl php-zip php-bcmath php-mysql php-intl php-sqlite3 mariadb-server openjdk-21-jdk-headless
+sudo -u mysql /usr/sbin/mariadbd --datadir=/workspace/project/.runtime/mysql --socket=/tmp/mysqld.sock --port=3306 --bind-address=127.0.0.1 --skip-log-bin &
+sudo mariadb --socket=/tmp/mysqld.sock -e "CREATE DATABASE IF NOT EXISTS maggadit_hr CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; CREATE USER IF NOT EXISTS 'maggadit'@'127.0.0.1' IDENTIFIED BY 'maggadit_dev_2026'; GRANT ALL ON maggadit_hr.* TO 'maggadit'@'127.0.0.1';"
+php artisan migrate:fresh --seed --force
+php artisan serve --host=0.0.0.0 --port=12000
+```
+
+If `.runtime/mysql` fails with `Tablespace … was not found`, move it aside (`mysql.broken-<ts>`) and run `sudo mariadb-install-db --user=mysql --datadir=/workspace/project/.runtime/mysql`.
+The shell may export a stale `APP_NAME`, which wins over `.env` — export the right value (`export APP_NAME="Maggadit Attendance"`) before starting the server.
+Android release builds need `JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ANDROID_HOME=/workspace/android-sdk`.

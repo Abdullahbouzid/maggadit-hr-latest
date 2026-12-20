@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="{{ asset('ui/assets/app-icon.png') }}">
 <link rel="apple-touch-icon" href="{{ asset('ui/assets/app-icon.png') }}">
 <meta name="theme-color" content="#6B1FBF">
-<title>{{ __('تسجيل الدخول — Maggadit HR') }}</title>
+<title>{{ __('تسجيل الدخول — Maggadit Attendance') }}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -27,7 +27,7 @@
     <div class="auth-top">
       <img class="logo-sm" src="{{ asset('ui/assets/logo-mark-brand.png') }}" alt="Maggadit">
       <div>
-        <div class="t1">Maggadit HR</div>
+        <div class="t1">Maggadit Attendance</div>
         <div class="t2">{{ __('ماغاديت للصناعات الغذائية') }}</div>
       </div>
       <div class="row" style="gap:8px;align-items:center;margin-inline-start:auto">
@@ -53,7 +53,7 @@
             <label for="id">{{ __('البريد الإلكتروني أو الرقم الوظيفي') }}</label>
             <div class="input-group">
               <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-user"></use></svg>
-              <input class="input" id="id" name="login" type="text" value="{{ old('login') }}" placeholder="{{ __('name@maggadit.ly  أو  EMP-1001') }}" required autofocus>
+              <input class="input" id="id" name="login" type="text" value="{{ old('login') }}" placeholder="{{ __('name@maggadit.com  أو  EMP-1001') }}" required autofocus>
             </div>
           </div>
           <div class="field">
@@ -80,7 +80,8 @@
         </form>
 
         <div class="auth-foot">
-          {{ __('مشكلة في الدخول؟ تواصل مع الدعم الفني ·') }} <span class="mono">support@maggadit.ly</span>
+          {{ __('مشكلة في الدخول؟ تواصل مع الدعم الفني ·') }}
+          <a class="mono" href="mailto:{{ config('hr.brand.legal_email') }}">{{ config('hr.brand.legal_email') }}</a>
         </div>
       </div>
     </div>

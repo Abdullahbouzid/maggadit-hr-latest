@@ -35,7 +35,7 @@ class AdminPanelTest extends TestCase
     public function test_guest_is_redirected_to_custom_login(): void
     {
         $this->get('/admin')->assertRedirect(route('admin.login'));
-        $this->get('/login')->assertOk()->assertSee('Maggadit HR');
+        $this->get('/login')->assertOk()->assertSee('Maggadit Attendance');
     }
 
     public function test_authenticated_admin_sees_dashboard(): void

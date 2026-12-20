@@ -34,7 +34,7 @@ class AttendanceReportWorkbook
             ->setBorder($this->border());
         $cell = (new Style())->setFontSize(10)->setBorder($this->border());
 
-        $writer->addRow(Row::fromValues(['تقرير الحضور والانصراف — Maggadit HR'], $title));
+        $writer->addRow(Row::fromValues(['تقرير الحضور والانصراف — Maggadit Attendance'], $title));
         $writer->addRow(Row::fromValues(['الفترة', $filters['from'].' → '.$filters['to']]));
         $writer->addRow(Row::fromValues([
             'السجلات', $summary['records'],

@@ -1,4 +1,4 @@
-# Maggadit HR — Employee App (Flutter)
+# Maggadit Attendance — Employee App (Flutter)
 
 Employee-facing app for attendance, leave requests and notifications.
 

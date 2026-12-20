@@ -36,6 +36,27 @@ class HrRepository {
 
   Future<void> logout() => _api.post('/auth/logout');
 
+  /// Registers the FCM/APNs token so the server can push notifications.
+  /// Pass the token produced by firebase_messaging once it is wired up.
+  Future<void> registerDeviceToken(
+    String token, {
+    String platform = 'android',
+    String? deviceName,
+    String? appVersion,
+  }) =>
+      _api.post(
+        '/device-tokens',
+        body: {
+          'token': token,
+          'platform': platform,
+          if (deviceName != null) 'device_name': deviceName,
+          if (appVersion != null) 'app_version': appVersion,
+        },
+      );
+
+  Future<void> unregisterDeviceToken(String token) =>
+      _api.delete('/device-tokens', body: {'token': token});
+
   Future<Employee> me() async {
     final body = await _api.get('/me');
     return Employee.fromJson(body['data'] as Map<String, dynamic>);

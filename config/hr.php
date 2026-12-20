@@ -18,6 +18,11 @@ return [
         ))),
     ],
 
+    'brand' => [
+        'legal_email' => env('LEGAL_CONTACT_EMAIL', 'support@maggadit.com'),
+        'legal_phone' => env('LEGAL_CONTACT_PHONE'),
+    ],
+
     'leave' => [
         'half_day_hours' => 4,
         'balance_scale' => 60,

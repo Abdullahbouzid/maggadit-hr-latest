@@ -1,4 +1,4 @@
-# Maggadit HR — Attendance & Leave Management
+# Maggadit Attendance — Attendance & Leave Management
 
 Arabic-first (RTL) HR platform: Laravel admin panel, REST API and a Flutter employee app.
 

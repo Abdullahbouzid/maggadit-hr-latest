@@ -49,7 +49,7 @@
       <div class="org">
         <div class="org-node root">
           <div class="on-t">{{ __('الإدارة العامة') }}</div>
-          <div class="on-s">Maggadit HR · {{ $totalEmployees }} {{ __('موظف') }}</div>
+          <div class="on-s">Maggadit Attendance · {{ $totalEmployees }} {{ __('موظف') }}</div>
         </div>
 
         @if ($roots->isNotEmpty())

@@ -47,4 +47,4 @@ if ! pgrep -f "artisan serve --host=0.0.0.0 --port=12000" >/dev/null 2>&1; then
   nohup php artisan serve --host=0.0.0.0 --port=12000 > storage/logs/serve.log 2>&1 &
 fi
 
-echo "Maggadit HR ready on http://127.0.0.1:12000 (admin@maggadit.ly / password)"
+echo "Maggadit Attendance ready on http://127.0.0.1:12000 (admin@maggadit.ly / password)"

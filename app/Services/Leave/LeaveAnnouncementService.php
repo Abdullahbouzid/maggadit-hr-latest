@@ -10,11 +10,11 @@ use App\Models\Employee;
 use App\Models\LeaveAnnouncement;
 use App\Models\User;
 use App\Services\Audit\AuditLogger;
+use App\Services\Notifications\NotificationService;
 use App\Services\Schedule\WorkScheduleResolver;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Throwable;
 
 class LeaveAnnouncementService
@@ -177,29 +177,20 @@ class LeaveAnnouncementService
 
     private function notify(LeaveAnnouncement $announcement, Employee $employee): void
     {
-        $user = $employee->user;
-
-        if ($user === null) {
-            return;
-        }
-
-        $body = __('من :start إلى :end · :days يوم', [
-            'start' => $announcement->start_date->format('Y-m-d'),
-            'end' => $announcement->end_date->format('Y-m-d'),
-            'days' => $announcement->daysCount(),
-        ]);
-
-        $user->notifications()->create([
-            'id' => (string) Str::uuid(),
-            'type' => 'announcement',
-            'data' => [
-                'title' => $announcement->title,
-                'body' => $body,
-                'type' => 'announcement',
-                'announcement_id' => $announcement->id,
+        app(NotificationService::class)->send(
+            $employee,
+            $announcement->title,
+            __('من :start إلى :end · :days يوم', [
+                'start' => $announcement->start_date->format('Y-m-d'),
+                'end' => $announcement->end_date->format('Y-m-d'),
+                'days' => $announcement->daysCount(),
+            ]),
+            'announcement',
+            [
+                'announcement_id' => (string) $announcement->id,
                 'start_date' => $announcement->start_date->toDateString(),
                 'end_date' => $announcement->end_date->toDateString(),
             ],
-        ]);
+        );
     }
 }

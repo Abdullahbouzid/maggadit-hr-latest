@@ -169,7 +169,7 @@ class ProfileScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 const Center(
                   child: Text(
-                    'Maggadit HR · الإصدار 1.0.0',
+                    'Maggadit Attendance · الإصدار 1.0.0',
                     style: TextStyle(fontSize: 10, color: AppColors.ink400),
                   ),
                 ),

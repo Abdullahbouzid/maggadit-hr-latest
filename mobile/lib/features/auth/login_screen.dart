@@ -13,8 +13,8 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _employeeNumber = TextEditingController(text: 'MGD-0001');
-  final _password = TextEditingController(text: 'password');
+  final _employeeNumber = TextEditingController();
+  final _password = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   bool _obscure = true;
   bool _submitting = false;
@@ -122,7 +122,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         controller: _employeeNumber,
                         textDirection: TextDirection.ltr,
                         decoration: const InputDecoration(
-                          hintText: 'MGD-0001',
+                          hintText: 'MGD-1234',
                           prefixIcon: Icon(
                             Icons.badge_outlined,
                             size: 19,
@@ -161,40 +161,24 @@ class _LoginScreenState extends State<LoginScreen> {
                             : null,
                       ),
                       const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.info_outline_rounded,
-                            size: 13,
-                            color: AppColors.ink400,
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: TextButton(
+                          onPressed: () {},
+                          style: TextButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            minimumSize: const Size(0, 0),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),
-                          const SizedBox(width: 5),
-                          const Expanded(
-                            child: Text(
-                              'حساب تجريبي: MGD-0001 / password',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: AppColors.ink400,
-                              ),
+                          child: const Text(
+                            'نسيت كلمة المرور؟',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.brand600,
                             ),
                           ),
-                          TextButton(
-                            onPressed: () {},
-                            style: TextButton.styleFrom(
-                              padding: EdgeInsets.zero,
-                              minimumSize: const Size(0, 0),
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            ),
-                            child: const Text(
-                              'نسيت كلمة المرور؟',
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.brand600,
-                              ),
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                       const SizedBox(height: 14),
                       FilledButton(
@@ -220,7 +204,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 14),
                       const Center(
                         child: Text(
-                          'الإصدار 1.0.0 · Maggadit',
+                          'الإصدار 1.0.0 · Maggadit Attendance',
                           style: TextStyle(
                             fontSize: 10.5,
                             color: AppColors.ink400,

@@ -15,7 +15,7 @@ class MaggaditApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Maggadit HR',
+      title: 'Maggadit Attendance',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.build(),
       locale: const Locale('ar'),

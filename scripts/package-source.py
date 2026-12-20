@@ -4,8 +4,8 @@
 Default: source-only archive (composer install required).
 With --full: also bundles PHP vendor/ so the project runs without composer.
 
-Writes public/downloads/maggadit-hr-<kind>-<date>.zip and refreshes
-public/downloads/maggadit-hr-<kind>-latest.zip.
+Writes public/downloads/maggadit-attendance-<kind>-<date>.zip and refreshes
+public/downloads/maggadit-attendance-<kind>-latest.zip.
 """
 
 import argparse
@@ -62,7 +62,7 @@ def build(target: Path, include_vendor: bool = False) -> None:
                 rel = f"{rel_dir}/{name}".lstrip("/")
                 if skip(rel, include_vendor):
                     continue
-                zf.write(ROOT / rel, f"maggadit-hr/{rel}")
+                zf.write(ROOT / rel, f"maggadit-attendance/{rel}")
                 count += 1
     size = target.stat().st_size / 1024 / 1024
     print(f"{target.name}: {count} files, {size:.1f} MB")
@@ -76,8 +76,8 @@ def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     stamp = datetime.date.today().strftime("%Y%m%d")
     kind = "full" if args.full else "source"
-    build(OUT_DIR / f"maggadit-hr-{kind}-{stamp}.zip", args.full)
-    build(OUT_DIR / f"maggadit-hr-{kind}-latest.zip", args.full)
+    build(OUT_DIR / f"maggadit-attendance-{kind}-{stamp}.zip", args.full)
+    build(OUT_DIR / f"maggadit-attendance-{kind}-latest.zip", args.full)
 
 
 if __name__ == "__main__":

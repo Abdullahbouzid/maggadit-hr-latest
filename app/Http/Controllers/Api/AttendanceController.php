@@ -7,6 +7,7 @@ use App\Http\Requests\Api\CheckInRequest;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
 use App\Services\Attendance\AttendanceService;
+use App\Services\Notifications\NotificationService;
 use App\Services\Schedule\WorkScheduleResolver;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,6 +18,7 @@ class AttendanceController extends Controller
     public function __construct(
         private readonly AttendanceService $attendance,
         private readonly WorkScheduleResolver $schedules,
+        private readonly NotificationService $notifications,
     ) {}
 
     public function today(Request $request): JsonResponse
@@ -85,6 +87,8 @@ class AttendanceController extends Controller
             ], 422);
         }
 
+        $this->notifyCheckIn($employee, $record);
+
         return response()->json([
             'message' => 'تم تسجيل الحضور بنجاح.',
             'data' => $this->recordPayload($record),
@@ -104,6 +108,8 @@ class AttendanceController extends Controller
                 'context' => $e->context,
             ], 422);
         }
+
+        $this->notifyCheckOut($employee, $record);
 
         return response()->json([
             'message' => 'تم تسجيل الانصراف بنجاح.',
@@ -132,6 +138,44 @@ class AttendanceController extends Controller
                 'last_page' => $records->lastPage(),
                 'total' => $records->total(),
             ],
+        ]);
+    }
+
+    private function notifyCheckIn(Employee $employee, AttendanceRecord $record): void
+    {
+        $late = (int) $record->late_minutes;
+        $body = __('تم تسجيل حضورك الساعة :time في :location.', [
+            'time' => $record->check_in_at?->format('H:i') ?? now()->format('H:i'),
+            'location' => $record->workLocation?->name_ar ?? '—',
+        ]);
+
+        if ($late > 0) {
+            $body .= ' '.trans_choice('{1}تأخرت دقيقة واحدة.|[2,*]تأخرت :count دقيقة.', $late, ['count' => $late]);
+        }
+
+        $this->notifications->send($employee, __('تسجيل حضور'), $body, 'attendance', [
+            'action' => 'check_in',
+            'record_id' => $record->id,
+            'late_minutes' => (string) $late,
+        ]);
+    }
+
+    private function notifyCheckOut(Employee $employee, AttendanceRecord $record): void
+    {
+        $hours = $record->worked_minutes !== null ? round($record->worked_minutes / 60, 1) : null;
+
+        $body = __('تم تسجيل انصرافك الساعة :time.', [
+            'time' => $record->check_out_at?->format('H:i') ?? now()->format('H:i'),
+        ]);
+
+        if ($hours !== null) {
+            $body .= ' '.__('إجمالي اليوم :hours ساعة.', ['hours' => $hours]);
+        }
+
+        $this->notifications->send($employee, __('تسجيل انصراف'), $body, 'attendance', [
+            'action' => 'check_out',
+            'record_id' => $record->id,
+            'worked_minutes' => (string) ($record->worked_minutes ?? ''),
         ]);
     }
 

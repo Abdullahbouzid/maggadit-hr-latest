@@ -1,4 +1,4 @@
-/* Maggadit HR — admin shell (sidebar + topbar) shared by all design pages */
+/* Maggadit Attendance — admin shell (sidebar + topbar) shared by all design pages */
 (function () {
   const NAV = [
     { label: "الرئيسية", items: [
@@ -70,7 +70,7 @@
     sidebar.innerHTML =
       '<a class="brand" href="dashboard.html">' +
         '<img class="brand-logo" src="../assets/logo-mark-white.svg" alt="Maggadit">' +
-        '<div><div class="brand-name">Maggadit HR</div>' +
+        '<div><div class="brand-name">Maggadit Attendance</div>' +
         '<div class="brand-sub">ماغاديت للصناعات الغذائية</div></div>' +
       "</a>" +
       '<nav class="nav">' + navHtml + "</nav>" +
@@ -86,7 +86,7 @@
   const topbar = document.getElementById("topbar");
   if (topbar) {
     topbar.innerHTML =
-      '<div class="crumbs"><span>Maggadit HR</span>' +
+      '<div class="crumbs"><span>Maggadit Attendance</span>' +
         '<svg class="i i-sm"><use href="../assets/icons.svg#i-chevron-left"></use></svg>' +
         "<b>" + (meta.crumb || "") + "</b></div>" +
       '<div class="topbar-search"><svg class="i"><use href="../assets/icons.svg#i-search"></use></svg>' +

@@ -25,7 +25,7 @@
 <body>
   <h1>تقرير الحضور والانصراف</h1>
   <div class="meta">
-    Maggadit HR — ماغاديت للصناعات الغذائية ·
+    Maggadit Attendance — ماغاديت للصناعات الغذائية ·
     الفترة {{ $filters['from'] }} → {{ $filters['to'] }} ·
     تاريخ الإصدار {{ $generatedAt->format('Y-m-d H:i') }}
   </div>
@@ -102,6 +102,6 @@
     </tbody>
   </table>
 
-  <div class="foot">أُنشئ آلياً بواسطة Maggadit HR — جميع الأوقات محسوبة بتوقيت الخادم.</div>
+  <div class="foot">أُنشئ آلياً بواسطة Maggadit Attendance — جميع الأوقات محسوبة بتوقيت الخادم.</div>
 </body>
 </html>

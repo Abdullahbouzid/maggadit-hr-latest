@@ -27,7 +27,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->brandName('Maggadit HR')
+            ->brandName('Maggadit Attendance')
             ->brandLogo(fn (): string => asset('images/logo-mark.svg'))
             ->brandLogoHeight('2.25rem')
             ->favicon(asset('favicon.svg'))

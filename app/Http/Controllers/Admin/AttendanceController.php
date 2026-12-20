@@ -111,9 +111,11 @@ class AttendanceController extends Controller
 
     public function review(Request $request): View
     {
+        $result = $request->string('result')->toString() === 'approved' ? 'approved' : 'rejected';
+
         $events = AttendanceEvent::query()
-            ->with(['employee', 'workLocation'])
-            ->where('result', 'rejected')
+            ->with(['employee', 'workLocation', 'record'])
+            ->where('result', $result)
             ->when($request->filled('reason'), fn ($q) => $q->where('rejection_reason', $request->string('reason')))
             ->latest()
             ->paginate(20)
@@ -121,8 +123,38 @@ class AttendanceController extends Controller
 
         return view('admin.attendance.review', [
             'events' => $events,
-            'reasons' => AttendanceEvent::query()->where('result', 'rejected')->distinct()->pluck('rejection_reason')->filter()->values(),
+            'result' => $result,
+            'reasons' => AttendanceEvent::query()
+                ->where('result', 'rejected')
+                ->distinct()
+                ->pluck('rejection_reason')
+                ->filter()
+                ->values(),
+            'rejectedCount' => AttendanceEvent::query()->where('result', 'rejected')->count(),
+            'approvedCount' => AttendanceEvent::query()->where('result', 'approved')->count(),
         ]);
+    }
+
+    public function approveEvent(Request $request, AttendanceEvent $event, AttendanceService $attendance): RedirectResponse
+    {
+        abort_unless($request->user()->can('attendance.approve'), 403);
+
+        $data = $request->validate([
+            'reason' => ['required', 'string', 'min:5', 'max:500'],
+        ], [
+            'reason.required' => __('سبب الموافقة مطلوب لتوثيق الاعتماد.'),
+            'reason.min' => __('اكتب سبباً واضحاً للموافقة (5 أحرف على الأقل).'),
+        ]);
+
+        try {
+            $attendance->approveRejectedEvent($event, $data['reason'], $request->user());
+        } catch (\InvalidArgumentException $e) {
+            return back()->withErrors(['reason' => $e->getMessage()]);
+        }
+
+        return redirect()
+            ->route('admin.attendance.review')
+            ->with('status', __('تم اعتماد المحاولة وتسجيلها في حضور الموظف مع توثيق سبب الموافقة.'));
     }
 
     public function create(): View

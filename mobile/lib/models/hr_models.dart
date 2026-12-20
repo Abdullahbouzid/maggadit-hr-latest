@@ -21,7 +21,6 @@ class WorkLocationInfo {
     required this.longitude,
     required this.radiusM,
     this.isPrimary = false,
-    this.isPrimary = false,
   });
 
   final int id;
@@ -29,7 +28,6 @@ class WorkLocationInfo {
   final double latitude;
   final double longitude;
   final int radiusM;
-  final bool isPrimary;
   final bool isPrimary;
 
   factory WorkLocationInfo.fromJson(Map<String, dynamic> json) =>
@@ -40,17 +38,9 @@ class WorkLocationInfo {
         longitude: _toDouble(json['longitude']),
         radiusM: _toInt(json['radius_m'], 100),
         isPrimary: json['is_primary'] == true,
-        isPrimary: json['is_primary'] == true,
       );
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'name': name,
-    'latitude': latitude,
-    'longitude': longitude,
-    'radius_m': radiusM,
-    'is_primary': isPrimary,
-  };
     'id': id,
     'name': name,
     'latitude': latitude,
@@ -193,7 +183,6 @@ class AttendanceToday {
     this.isCheckedIn = false,
     this.workLocation,
     this.workLocations = const [],
-    this.workLocations = const [],
     this.serverTime,
     this.requiresGeofenceCheckout = true,
   });
@@ -204,15 +193,8 @@ class AttendanceToday {
 
   /// Every location the employee may punch from (primary first).
   final List<WorkLocationInfo> workLocations;
-
-  /// Every location the employee may punch from (primary first).
-  final List<WorkLocationInfo> workLocations;
   final DateTime? serverTime;
   final bool requiresGeofenceCheckout;
-
-  List<WorkLocationInfo> get allowedLocations => workLocations.isNotEmpty
-      ? workLocations
-      : [if (workLocation != null) workLocation!];
 
   List<WorkLocationInfo> get allowedLocations => workLocations.isNotEmpty
       ? workLocations
@@ -223,22 +205,11 @@ class AttendanceToday {
     final location = json['work_location'];
     final locations = json['work_locations'];
 
-    final locations = json['work_locations'];
-
     return AttendanceToday(
       record: record is Map<String, dynamic>
           ? AttendanceRecord.fromJson(record)
           : null,
       isCheckedIn: json['is_checked_in'] == true,
-      workLocation: location is Map<String, dynamic>
-          ? WorkLocationInfo.fromJson(location)
-          : null,
-      workLocations: locations is List
-          ? locations
-                .whereType<Map<String, dynamic>>()
-                .map(WorkLocationInfo.fromJson)
-                .toList(growable: false)
-          : const [],
       workLocation: location is Map<String, dynamic>
           ? WorkLocationInfo.fromJson(location)
           : null,

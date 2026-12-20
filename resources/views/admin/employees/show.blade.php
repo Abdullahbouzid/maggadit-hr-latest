@@ -100,6 +100,76 @@
   </div>
 
   <div class="card mt-16">
+    <div class="card-head">
+      <div>
+        <div class="card-title">{{ __('مواقع تسجيل الحضور والانصراف') }}</div>
+        <div class="card-sub">{{ __('يمكن للموظف البصم من أي موقع مسند له ما دام داخل نطاقه الجغرافي، ويتحقق الخادم من المسافة في كل عملية.') }}</div>
+      </div>
+      <div class="right">
+        @can('employees.transfer')
+          <a class="btn btn-ghost btn-sm" href="{{ route('admin.transfers.locations', ['employee' => $employee->id]) }}">{{ __('إدارة المواقع') }}</a>
+        @endcan
+      </div>
+    </div>
+    <div class="card-body">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+        <span class="badge b-success no-dot">{{ $checkInLocations->count() }} {{ __('موقع فعّال الآن') }}</span>
+        <span class="badge b-neutral no-dot">{{ $assignedLocations->count() }} {{ __('إسناد مسجّل') }}</span>
+      </div>
+
+      @if ($assignedLocations->isEmpty())
+        <div class="muted small">
+          {{ __('لا توجد مواقع مسندة — يُستخدم الموقع الأساسي فقط:') }}
+          <b>{{ $employee->workLocation?->name_ar ?? __('غير محدد') }}</b>
+        </div>
+      @else
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>{{ __('الموقع') }}</th>
+                <th>{{ __('المدينة') }}</th>
+                <th>{{ __('الإحداثيات') }}</th>
+                <th>{{ __('نطاق السماح') }}</th>
+                <th>{{ __('الصلاحية') }}</th>
+                <th>{{ __('الحالة') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @foreach ($assignedLocations as $row)
+                @php($location = $row['location'])
+                @php($effective = $checkInLocations->contains('id', $location->id))
+                <tr>
+                  <td>
+                    <b>{{ $location->name_ar }}</b>
+                    <div class="sub mono">{{ $location->code }}</div>
+                  </td>
+                  <td class="small">{{ $location->city ?? '—' }}</td>
+                  <td class="small mono">{{ number_format((float) $location->latitude, 5) }}, {{ number_format((float) $location->longitude, 5) }}</td>
+                  <td class="num">{{ $location->geofence_radius_m }} {{ __('م') }}</td>
+                  <td class="small mono">
+                    {{ $row['valid_from'] ?? '—' }} → {{ $row['valid_to'] ?? __('مفتوح') }}
+                  </td>
+                  <td>
+                    @if ($row['is_primary'])
+                      <span class="badge b-success">{{ __('أساسي · فعّال') }}</span>
+                    @elseif ($effective)
+                      <span class="badge b-info">{{ __('فعّال') }}</span>
+                    @else
+                      <span class="badge b-warning">{{ __('غير فعّال حالياً') }}</span>
+                    @endif
+                  </td>
+                </tr>
+              @endforeach
+            </tbody>
+          </table>
+        </div>
+      @endif
+
+    </div>
+  </div>
+
+  <div class="card mt-16">
     <div class="card-head"><div class="card-title">{{ __('سجل التنقلات بين المواقع') }}</div>
       <a class="btn btn-ghost btn-sm" href="{{ route('admin.transfers.create', ['employee' => $employee->id]) }}">{{ __('تسجيل نقل') }}</a>
     </div>

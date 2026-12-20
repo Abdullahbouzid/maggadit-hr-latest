@@ -58,4 +58,15 @@
     <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-shield-check"></use></svg>
     <div>{{ __('التحقق الجغرافي يتم على الخادم دائماً، وتوقيت الخادم هو المصدر الرسمي للوقت. أي تعديل يدوي يُسجَّل في سجل التدقيق مع المستخدم المنفّذ والسبب.') }}</div>
   </div>
+
+  <div class="card mt-16">
+    <div class="card-head"><div class="card-title">{{ __('الخصوصية والدعم') }}</div></div>
+    <div class="card-body">
+      <p class="muted">{{ __('روابط عامة تظهر لمستخدمي التطبيق وتُستخدم في متاجر التطبيقات.') }}</p>
+      <div class="row gap-8 wrap">
+        <a class="btn btn-ghost" href="{{ route('legal.privacy') }}" target="_blank" rel="noopener">/privacy</a>
+        <a class="btn btn-ghost" href="{{ route('legal.support') }}" target="_blank" rel="noopener">/support</a>
+      </div>
+    </div>
+  </div>
 @endsection

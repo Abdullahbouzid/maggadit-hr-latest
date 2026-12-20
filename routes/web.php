@@ -36,19 +36,29 @@ Route::get('/locale/{locale}', function (string $locale) {
 Route::get('/login', [AuthController::class, 'showLogin'])->name('admin.login');
 Route::post('/login', [AuthController::class, 'login'])->name('admin.login.attempt');
 
+Route::view('/privacy', 'legal.privacy')->name('legal.privacy');
+Route::view('/support', 'legal.support')->name('legal.support');
+
 Route::get('/download/app', function () {
-    $apk = public_path('downloads/maggadit-hr-latest.apk');
+    $apk = public_path('downloads/maggadit-attendance-latest.apk');
     abort_unless(is_file($apk), 404);
 
-    return response()->download($apk, 'maggadit-hr.apk', ['Content-Type' => 'application/vnd.android.package-archive']);
+    return response()->download($apk, 'maggadit-attendance.apk', ['Content-Type' => 'application/vnd.android.package-archive']);
 })->name('app.download');
 
 Route::get('/download/source', function () {
-    $zip = public_path('downloads/maggadit-hr-source-latest.zip');
+    $zip = public_path('downloads/maggadit-attendance-source-latest.zip');
     abort_unless(is_file($zip), 404);
 
-    return response()->download($zip, 'maggadit-hr-source.zip', ['Content-Type' => 'application/zip']);
+    return response()->download($zip, 'maggadit-attendance-source.zip', ['Content-Type' => 'application/zip']);
 })->name('source.download');
+
+Route::get('/download/full', function () {
+    $zip = public_path('downloads/maggadit-attendance-full-latest.zip');
+    abort_unless(is_file($zip), 404);
+
+    return response()->download($zip, 'maggadit-attendance-full.zip', ['Content-Type' => 'application/zip']);
+})->name('full.download');
 
 Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
@@ -103,6 +113,7 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::get('/attendance/{record}', [AttendanceController::class, 'show'])->name('attendance.show');
     Route::get('/attendance/{record}/justify', [AttendanceController::class, 'justifyForm'])->name('attendance.justify.form');
     Route::post('/attendance/{record}/justify', [AttendanceController::class, 'justify'])->name('attendance.justify');
+    Route::post('/attendance/review/{event}/approve', [AttendanceController::class, 'approveEvent'])->name('attendance.review.approve');
     Route::delete('/attendance/review/{event}', [AttendanceController::class, 'destroyEvent'])->name('attendance.review.destroy');
     Route::delete('/attendance/{record}', [AttendanceController::class, 'destroy'])->name('attendance.destroy');
 
@@ -143,6 +154,7 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::delete('/locations/{location}', [WorkLocationController::class, 'destroy'])->name('locations.destroy');
 
     Route::get('/transfers', [TransferController::class, 'index'])->name('transfers.index');
+    Route::get('/transfers/history', [TransferController::class, 'history'])->name('transfers.history');
     Route::get('/transfers/create', [TransferController::class, 'create'])->name('transfers.create');
     Route::get('/transfers/locations', [EmployeeLocationController::class, 'index'])->name('transfers.locations');
     Route::post('/transfers/locations/{employee}', [EmployeeLocationController::class, 'sync'])->name('transfers.locations.sync');

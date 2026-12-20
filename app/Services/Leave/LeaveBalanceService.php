@@ -10,6 +10,7 @@ use App\Models\LeaveBalanceTransaction;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
 use App\Models\User;
+use App\Services\Notifications\NotificationService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -79,7 +80,7 @@ class LeaveBalanceService
                     : $balance->used_minutes,
             ])->save();
 
-            return LeaveBalanceTransaction::query()->create([
+            $transaction = LeaveBalanceTransaction::query()->create([
                 'employee_id' => $employee->id,
                 'leave_type_id' => $type->id,
                 'type' => $operation,
@@ -91,7 +92,37 @@ class LeaveBalanceService
                 'reason' => $reason,
                 'created_by' => $actor?->id,
             ]);
+
+            $this->notifyBalanceChange($employee, $type, $operation, $quantity, $unit, $after);
+
+            return $transaction;
         });
+    }
+
+    private function notifyBalanceChange(Employee $employee, LeaveType $type, LeaveTransactionType $operation, float $quantity, LeaveUnit $unit, int $balanceMinutes): void
+    {
+        if ($operation === LeaveTransactionType::Deduct) {
+            return;
+        }
+
+        $dailyHours = (float) ($employee->daily_hours ?: config('hr.attendance.daily_hours', 8));
+
+        app(NotificationService::class)->send(
+            $employee,
+            __('تحديث رصيد الإجازات'),
+            __('تمت إضافة :quantity :unit إلى رصيد :type. الرصيد الحالي :balance يوم.', [
+                'quantity' => rtrim(rtrim(number_format($quantity, 2), '0'), '.'),
+                'unit' => match ($unit) {
+                    LeaveUnit::Hours => __('ساعة'),
+                    LeaveUnit::HalfDay => __('نصف يوم'),
+                    default => __('يوم'),
+                },
+                'type' => $type->name_ar,
+                'balance' => round($balanceMinutes / 60 / max($dailyHours, 1), 2),
+            ]),
+            'leave_balance',
+            ['leave_type_id' => (string) $type->id, 'transaction' => $operation->value],
+        );
     }
 
     public function deductForRequest(LeaveRequest $request, ?User $actor = null): LeaveBalanceTransaction

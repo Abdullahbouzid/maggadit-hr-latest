@@ -46,6 +46,17 @@ class ApiClient {
     );
   }
 
+  Future<Map<String, dynamic>> delete(String path, {Map<String, dynamic>? body}) {
+    final uri = _uri(path);
+    return _send(
+      () => _client.delete(
+        uri,
+        headers: _headers,
+        body: jsonEncode(body ?? const {}),
+      ),
+    );
+  }
+
   Uri _uri(String path, [Map<String, String>? query]) {
     final uri = Uri.parse('$baseUrl${path.startsWith('/') ? '' : '/'}$path');
     return query == null
