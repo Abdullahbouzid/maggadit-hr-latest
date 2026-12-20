@@ -45,6 +45,7 @@
   <aside class="sidebar">
     <a class="brand" href="{{ route('admin.dashboard') }}">
       <img class="brand-logo" src="{{ asset('ui/assets/logo-mark-white.png') }}" alt="Maggadit">
+      <img class="brand-logo" src="{{ asset('ui/assets/logo-mark-white.png') }}" alt="Maggadit">
       <div>
         <div class="brand-name">Maggadit HR</div>
         <div class="brand-sub">{{ __('ماغاديت للصناعات الغذائية') }}</div>
@@ -217,6 +218,15 @@
             </ul>
           </div>
         </div>
+        <div class="alert alert-danger" style="align-items:flex-start">
+          <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-x-circle"></use></svg>
+          <div>
+            <div>{{ __('تعذّر الحفظ، يرجى تصحيح ما يلي:') }}</div>
+            <ul style="margin:6px 0 0; padding-inline-start:18px; font-weight:500; line-height:1.9">
+              @foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach
+            </ul>
+          </div>
+        </div>
       @endif
 
       @yield('content')
@@ -239,6 +249,132 @@
       if (! confirm(el.dataset.confirm)) e.preventDefault();
     });
   });
+
+  // Block submit until every required field is filled; mark and name the missing ones.
+  (function () {
+    var MSG_REQUIRED = @json(__('هذا الحقل مطلوب'));
+    var MSG_INVALID = @json(__('القيمة المدخلة غير صحيحة'));
+    var MSG_SUMMARY = @json(__('تعذّر الحفظ، الحقول التالية مطلوبة:'));
+    var MSG_RANGE = @json(__('القيمة خارج النطاق المسموح'));
+
+    function labelOf(el) {
+      var field = el.closest('.field');
+      var label = (field && field.querySelector('label')) || (el.labels && el.labels[0]);
+      var text = label ? label.textContent.replace('*', '').trim() : '';
+      return text || el.name || el.id || '';
+    }
+
+    function messageFor(el) {
+      var v = el.validity || {};
+      if (v.valueMissing || (el.type !== 'checkbox' && el.type !== 'radio' && !String(el.value).trim())) return MSG_REQUIRED;
+      if (v.rangeUnderflow || v.rangeOverflow) return MSG_RANGE;
+      return MSG_INVALID;
+    }
+
+    function errorNode(el) {
+      var box = el.closest('.field') || el.parentElement;
+      if (!box) return null;
+      var node = box.querySelector(':scope > .field-error');
+      if (!node) {
+        node = document.createElement('div');
+        node.className = 'field-error';
+        box.appendChild(node);
+      }
+      return node;
+    }
+
+    function mark(el, message) {
+      el.classList.add('is-invalid');
+      el.setAttribute('aria-invalid', 'true');
+      var node = errorNode(el);
+      if (node) node.textContent = message;
+    }
+
+    function clear(el) {
+      el.classList.remove('is-invalid');
+      el.removeAttribute('aria-invalid');
+      var box = el.closest('.field') || el.parentElement;
+      var node = box && box.querySelector(':scope > .field-error');
+      if (node) node.remove();
+    }
+
+    function fields(form) {
+      return Array.prototype.filter.call(
+        form.querySelectorAll('[required]'),
+        function (el) { return el.willValidate; }
+      );
+    }
+
+    function check(el) {
+      if (el.type === 'checkbox' || el.type === 'radio') {
+        var group = el.type === 'radio' ? form_of(el).querySelectorAll('[name="' + el.name + '"]') : [el];
+        return Array.prototype.some.call(group, function (input) { return input.checked; });
+      }
+      return el.checkValidity() && String(el.value).trim() !== '';
+    }
+
+    function form_of(el) { return el.form || el.closest('form'); }
+
+    function summary(form) {
+      var box = form.querySelector(':scope > .form-alert');
+      if (!box) {
+        box = document.createElement('div');
+        box.className = 'alert alert-danger form-alert';
+        box.setAttribute('role', 'alert');
+        form.insertBefore(box, form.firstElementChild);
+      }
+      return box;
+    }
+
+    function clearSummary(form) {
+      var box = form.querySelector(':scope > .form-alert');
+      if (box) box.remove();
+    }
+
+    function init(form) {
+      if (form.dataset.validate === 'off' || form.dataset.validated) return;
+      form.dataset.validated = '1';
+      form.setAttribute('novalidate', 'novalidate');
+
+      fields(form).forEach(function (el) {
+        el.setAttribute('aria-required', 'true');
+        var field = el.closest('.field');
+        var label = field && field.querySelector('label');
+        if (label && !label.querySelector('.req')) {
+          var star = document.createElement('span');
+          star.className = 'req';
+          star.textContent = '*';
+          label.appendChild(star);
+        }
+        var handler = function () {
+          if (!check(el)) return;
+          clear(el);
+          var remaining = fields(form).filter(function (input) { return !check(input); });
+          if (!remaining.length) clearSummary(form);
+        };
+        el.addEventListener('input', handler);
+        el.addEventListener('change', handler);
+      });
+
+      form.addEventListener('submit', function (e) {
+        var missing = fields(form).filter(function (el) { return !check(el); });
+        if (!missing.length) { clearSummary(form); return; }
+        e.preventDefault();
+        missing.forEach(function (el) { mark(el, messageFor(el)); });
+        var box = summary(form);
+        var names = [];
+        missing.forEach(function (el) {
+          var name = labelOf(el);
+          if (names.indexOf(name) === -1) names.push(name);
+        });
+        box.textContent = MSG_SUMMARY + ' ' + names.join('، ');
+        missing[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        try { missing[0].focus({ preventScroll: true }); } catch (err) {}
+      }, true);
+    }
+
+    document.querySelectorAll('main.content form').forEach(init);
+  })();
 
   // Block submit until every required field is filled; mark and name the missing ones.
   (function () {
