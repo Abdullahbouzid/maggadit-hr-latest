@@ -25,6 +25,7 @@
   <div class="row wrap mt-8" style="gap:18px">
     <label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $location?->is_active ?? true)) style="accent-color:var(--brand-500);width:16px;height:16px"> {{ __('مفعّل') }}</label>
   </div>
+  @include('admin.partials.location-picker')
   <div class="row mt-16">
     <button class="btn btn-primary" type="submit">{{ $location ? __('حفظ التعديلات') : __('إضافة الموقع') }}</button>
     <a class="btn btn-ghost" href="{{ $location ? route('admin.locations.show', $location) : route('admin.locations.index') }}">{{ __('إلغاء') }}</a>

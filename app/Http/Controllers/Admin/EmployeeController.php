@@ -9,6 +9,7 @@ use App\Models\Employee;
 use App\Models\EmployeeLeaveBalance;
 use App\Models\JobPosition;
 use App\Models\WorkLocation;
+use App\Services\Attendance\AttendanceService;
 use App\Models\WorkSchedule;
 use App\Services\Audit\AuditLogger;
 use Illuminate\Http\RedirectResponse;
@@ -74,11 +75,33 @@ class EmployeeController extends Controller
             ->with('status', __('تمت إضافة الموظف ').$employee->full_name_ar.'.');
     }
 
-    public function show(Employee $employee): View
+    public function show(Employee $employee, AttendanceService $attendance): View
     {
-        $employee->load(['department', 'jobPosition', 'workLocation', 'workSchedule', 'manager']);
+        $employee->load(['department', 'jobPosition', 'workLocation', 'workSchedule', 'manager', 'locations']);
+
+        $checkInLocations = $attendance->locationsFor($employee);
+
+        $assignedLocations = $employee->locations->map(fn (WorkLocation $location): array => [
+            'location' => $location,
+            'is_primary' => (bool) $location->pivot->is_primary,
+            'valid_from' => $location->pivot->valid_from,
+            'valid_to' => $location->pivot->valid_to,
+        ]);
+
+        if ($employee->workLocation !== null && ! $assignedLocations->contains(fn (array $row): bool => $row['location']->id === $employee->workLocation->id)) {
+            $assignedLocations->prepend([
+                'location' => $employee->workLocation,
+                'is_primary' => true,
+                'valid_from' => null,
+                'valid_to' => null,
+            ]);
+        }
+
+        $assignedLocations = $assignedLocations->sortByDesc('is_primary')->values();
 
         return view('admin.employees.show', [
+            'checkInLocations' => $checkInLocations,
+            'assignedLocations' => $assignedLocations,
             'employee' => $employee,
             'records' => AttendanceRecord::query()
                 ->where('employee_id', $employee->id)

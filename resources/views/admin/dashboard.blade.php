@@ -184,7 +184,7 @@
   </div>
 
   <div class="grid g2">
-    @include('admin.partials.locations-map', ['showManageLink' => true])
+    @include('admin.partials.locations-map-live', ['locations' => $locations, 'mapHeight' => 330, 'showManageLink' => true])
 
     <div class="card">
       <div class="card-head">

@@ -135,6 +135,77 @@ class AttendanceCheckInTest extends TestCase
         }
     }
 
+    public function test_employee_can_check_in_from_a_secondary_assigned_location(): void
+    {
+        $branch = WorkLocation::query()->create([
+            'code' => 'BR-2',
+            'name_ar' => 'الفرع الثاني',
+            'latitude' => 32.9500,
+            'longitude' => 13.2500,
+            'geofence_radius_m' => 150,
+            'is_active' => true,
+        ]);
+
+        $this->employee->locations()->attach($branch->id, ['is_primary' => false]);
+
+        $record = app(AttendanceService::class)->checkIn($this->employee, $this->point(32.9503, 13.2502));
+
+        $this->assertSame($branch->id, $record->work_location_id);
+        $this->assertLessThan(150, $record->check_in_distance_m);
+    }
+
+    public function test_check_in_is_rejected_when_the_nearest_location_is_not_assigned(): void
+    {
+        $otherSite = WorkLocation::query()->create([
+            'code' => 'FAR',
+            'name_ar' => 'موقع غير مسند',
+            'latitude' => 32.9500,
+            'longitude' => 13.2500,
+            'geofence_radius_m' => 200,
+            'is_active' => true,
+        ]);
+
+        $this->expectException(AttendanceException::class);
+
+        try {
+            app(AttendanceService::class)->checkIn($this->employee, $this->point(32.9501, 13.2501));
+        } catch (AttendanceException $e) {
+            $this->assertSame('outside_geofence', $e->reason);
+            $this->assertSame($this->location->name_ar, $e->context['location'] ?? null);
+            $this->assertNotContains($otherSite->id, $this->employee->locations()->pluck('work_locations.id')->all());
+
+            throw $e;
+        }
+    }
+
+    public function test_overtime_below_the_threshold_is_ignored(): void
+    {
+        config(['hr.attendance.overtime_minimum_minutes' => 30]);
+
+        $service = app(AttendanceService::class);
+        $service->checkIn($this->employee, $this->point(32.8872, 13.1913));
+
+        Carbon::setTestNow(Carbon::parse('2026-03-02 16:20:00'));
+        $record = $service->checkOut($this->employee, $this->point(32.8872, 13.1913));
+
+        $this->assertSame(0, $record->overtime_minutes);
+        $this->assertSame(AttendanceStatus::Present, $record->status);
+    }
+
+    public function test_overtime_above_the_threshold_is_counted_in_full(): void
+    {
+        config(['hr.attendance.overtime_minimum_minutes' => 30]);
+
+        $service = app(AttendanceService::class);
+        $service->checkIn($this->employee, $this->point(32.8872, 13.1913));
+
+        Carbon::setTestNow(Carbon::parse('2026-03-02 16:45:00'));
+        $record = $service->checkOut($this->employee, $this->point(32.8872, 13.1913));
+
+        $this->assertSame(45, $record->overtime_minutes);
+        $this->assertSame(AttendanceStatus::Overtime, $record->status);
+    }
+
     private function point(float $lat, float $lng, bool $mock = false): GeoPoint
     {
         return new GeoPoint($lat, $lng, 10.0, 'Test Device', '127.0.0.1', $mock);

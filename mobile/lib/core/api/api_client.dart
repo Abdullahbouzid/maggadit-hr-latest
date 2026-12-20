@@ -17,18 +17,18 @@ String resolveApiBase() {
 
 class ApiClient {
   ApiClient({String? baseUrl, http.Client? client})
-      : baseUrl = baseUrl ?? resolveApiBase(),
-        _client = client ?? http.Client();
+    : baseUrl = baseUrl ?? resolveApiBase(),
+      _client = client ?? http.Client();
 
   final String baseUrl;
   final http.Client _client;
   String? token;
 
   Map<String, String> get _headers => {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json',
-        if (token != null) 'Authorization': 'Bearer $token',
-      };
+    'Accept': 'application/json',
+    'Content-Type': 'application/json',
+    if (token != null) 'Authorization': 'Bearer $token',
+  };
 
   Future<Map<String, dynamic>> get(String path, {Map<String, String>? query}) {
     final uri = _uri(path, query);
@@ -37,33 +37,61 @@ class ApiClient {
 
   Future<Map<String, dynamic>> post(String path, {Map<String, dynamic>? body}) {
     final uri = _uri(path);
-    return _send(() => _client.post(uri, headers: _headers, body: jsonEncode(body ?? const {})));
+    return _send(
+      () => _client.post(
+        uri,
+        headers: _headers,
+        body: jsonEncode(body ?? const {}),
+      ),
+    );
+  }
+
+  Future<Map<String, dynamic>> delete(String path, {Map<String, dynamic>? body}) {
+    final uri = _uri(path);
+    return _send(
+      () => _client.delete(
+        uri,
+        headers: _headers,
+        body: jsonEncode(body ?? const {}),
+      ),
+    );
   }
 
   Uri _uri(String path, [Map<String, String>? query]) {
     final uri = Uri.parse('$baseUrl${path.startsWith('/') ? '' : '/'}$path');
-    return query == null ? uri : uri.replace(queryParameters: {...uri.queryParameters, ...query});
+    return query == null
+        ? uri
+        : uri.replace(queryParameters: {...uri.queryParameters, ...query});
   }
 
-  Future<Map<String, dynamic>> _send(Future<http.Response> Function() request) async {
+  Future<Map<String, dynamic>> _send(
+    Future<http.Response> Function() request,
+  ) async {
     late final http.Response response;
     try {
       response = await request().timeout(const Duration(seconds: 20));
     } catch (_) {
-      throw ApiException('تعذّر الاتصال بالخادم. تحقق من الشبكة ثم أعد المحاولة.');
+      throw ApiException(
+        'تعذّر الاتصال بالخادم. تحقق من الشبكة ثم أعد المحاولة.',
+      );
     }
 
-    final body = response.body.isEmpty ? <String, dynamic>{} : _decode(response.body);
+    final body = response.body.isEmpty
+        ? <String, dynamic>{}
+        : _decode(response.body);
 
     if (response.statusCode >= 200 && response.statusCode < 300) {
       return body;
     }
 
     throw ApiException(
-      (body['message'] as String?) ?? 'حدث خطأ غير متوقع (${response.statusCode}).',
+      (body['message'] as String?) ??
+          'حدث خطأ غير متوقع (${response.statusCode}).',
       statusCode: response.statusCode,
       reason: body['reason'] as String?,
-      context: body['context'] is Map<String, dynamic> ? body['context'] as Map<String, dynamic> : null,
+      context: body['context'] is Map<String, dynamic>
+          ? body['context'] as Map<String, dynamic>
+          : null,
     );
   }
 

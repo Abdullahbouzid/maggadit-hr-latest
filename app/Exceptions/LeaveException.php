@@ -4,6 +4,4 @@ namespace App\Exceptions;
 
 use RuntimeException;
 
-class LeaveException extends RuntimeException
-{
-}
+class LeaveException extends RuntimeException {}

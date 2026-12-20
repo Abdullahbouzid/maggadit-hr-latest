@@ -2,98 +2,90 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Models\AttendanceRecord;
-use App\Models\Department;
-use App\Models\WorkLocation;
+use App\Enums\AttendanceStatus;
+use App\Exports\AttendanceReportWorkbook;
+use App\Services\Reports\AttendanceReportService;
+use App\Support\Reports\AttendanceReportPdf;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportController extends Controller
 {
+    public function __construct(private readonly AttendanceReportService $reports) {}
+
     public function index(Request $request): View
     {
-        [$from, $to] = $this->range($request);
+        abort_unless($request->user()->can('reports.view'), 403);
 
-        $records = AttendanceRecord::query()
-            ->with(['employee.department', 'workLocation'])
-            ->whereBetween('work_date', [$from, $to])
-            ->when($request->filled('location'), fn ($q) => $q->where('work_location_id', $request->integer('location')))
-            ->when($request->filled('department'), fn ($q) => $q->whereHas('employee', fn ($q) => $q->where('department_id', $request->integer('department'))))
-            ->get();
-
-        $byEmployee = $records->groupBy('employee_id')->map(function ($rows) {
-            return [
-                'employee' => $rows->first()->employee,
-                'days' => $rows->count(),
-                'worked' => round($rows->sum('worked_minutes') / 60, 1),
-                'late' => (int) $rows->sum('late_minutes'),
-                'overtime' => (int) $rows->sum('overtime_minutes'),
-                'absent' => $rows->where('status.value', 'absent')->count(),
-            ];
-        })->sortByDesc('worked');
+        $filters = $this->reports->filters($request);
+        $records = $this->reports->records($filters);
 
         return view('admin.reports.index', [
-            'from' => $from->toDateString(),
-            'to' => $to->toDateString(),
-            'byEmployee' => $byEmployee,
-            'locations' => WorkLocation::query()->orderBy('name_ar')->get(),
-            'departments' => Department::query()->orderBy('name_ar')->get(),
-            'summary' => [
-                'records' => $records->count(),
-                'employees' => $byEmployee->count(),
-                'worked' => round($records->sum('worked_minutes') / 60, 1),
-                'late' => (int) $records->sum('late_minutes'),
-                'overtime' => (int) $records->sum('overtime_minutes'),
-            ],
+            'filters' => $filters,
+            'from' => $filters['from'],
+            'to' => $filters['to'],
+            'records' => $records,
+            'byEmployee' => $this->reports->byEmployee($records),
+            'summary' => $this->reports->summary($records),
+            'statuses' => AttendanceStatus::cases(),
+            ...$this->reports->filterOptions(),
         ]);
     }
 
-    public function export(Request $request): StreamedResponse
+    public function export(Request $request, AttendanceReportWorkbook $workbook, AttendanceReportPdf $pdf): Response|StreamedResponse
     {
         abort_unless($request->user()->can('reports.export'), 403);
 
-        [$from, $to] = $this->range($request);
+        $format = $request->string('format', 'xlsx')->toString();
+        $filters = $this->reports->filters($request);
+        $base = 'attendance-'.$filters['from'].'-'.$filters['to'];
 
-        $records = AttendanceRecord::query()
-            ->with(['employee', 'workLocation'])
-            ->whereBetween('work_date', [$from, $to])
-            ->orderBy('work_date')
-            ->get();
+        if ($format === 'pdf') {
+            return response($pdf->render($filters), 200, [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'attachment; filename="'.$base.'.pdf"',
+            ]);
+        }
 
-        $filename = 'attendance-'.$from->toDateString().'-'.$to->toDateString().'.csv';
+        if ($format === 'xlsx') {
+            $path = tempnam(sys_get_temp_dir(), 'attendance-').'.xlsx';
+            $workbook->build($filters, $path);
+
+            return response()->download($path, $base.'.xlsx', [
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            ])->deleteFileAfterSend(true);
+        }
+
+        $records = $this->reports->records($filters);
 
         return response()->streamDownload(function () use ($records): void {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, [__('الرقم الوظيفي'), __('الموظف'), __('الموقع'), __('التاريخ'), __('الحضور'), __('الانصراف'), __('ساعات العمل'), __('تأخير (د)'), __('إضافي (د)'), __('الحالة')]);
+            fputcsv($out, ['الرقم الوظيفي', 'الموظف', 'القسم', 'الموقع', 'التاريخ', 'الحضور', 'الانصراف', 'ساعات العمل', 'تأخير (د)', 'مبرَّر (د)', 'انصراف مبكر (د)', 'إضافي (د)', 'الحالة', 'التسجيل', 'ملاحظات']);
 
             foreach ($records as $r) {
                 fputcsv($out, [
                     $r->employee?->employee_number,
                     $r->employee?->full_name_ar,
+                    $r->employee?->department?->name_ar,
                     $r->workLocation?->name_ar,
                     $r->work_date->toDateString(),
                     $r->check_in_at?->format('H:i'),
                     $r->check_out_at?->format('H:i'),
                     number_format($r->worked_minutes / 60, 2),
                     $r->late_minutes,
+                    $r->justified_minutes,
+                    $r->early_leave_minutes,
                     $r->overtime_minutes,
                     $r->status->getLabel(),
+                    $r->is_manual ? 'يدوي' : 'آلي',
+                    $r->notes,
                 ]);
             }
 
             fclose($out);
-        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
-    }
-
-    /** @return array{0: Carbon, 1: Carbon} */
-    private function range(Request $request): array
-    {
-        $from = $request->filled('from') ? Carbon::parse($request->date('from')) : Carbon::now()->startOfMonth();
-        $to = $request->filled('to') ? Carbon::parse($request->date('to')) : Carbon::now();
-
-        return [$from->startOfDay(), $to->endOfDay()];
+        }, $base.'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 }

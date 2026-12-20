@@ -106,6 +106,12 @@
                   <div class="table-actions">
                     <a class="btn btn-ghost btn-sm" href="{{ route('admin.departments.show', $department) }}">{{ __('عرض') }}</a>
                     <a class="btn btn-ghost btn-sm" href="{{ route('admin.departments.edit', $department) }}">{{ __('تعديل') }}</a>
+                    @can('departments.delete')
+                      @include('admin.partials.delete-form', [
+                        'action' => route('admin.departments.destroy', $department),
+                        'confirm' => __('حذف قسم').' '.$department->name_ar.'؟ '.__('لا يمكن الحذف إذا كان القسم يحتوي على موظفين.'),
+                      ])
+                    @endcan
                   </div>
                 </td>
               </tr>
@@ -141,6 +147,12 @@
                   <div class="table-actions">
                     <a class="btn btn-ghost btn-sm" href="{{ route('admin.job-positions.show', $position) }}">{{ __('عرض') }}</a>
                     <a class="btn btn-ghost btn-sm" href="{{ route('admin.job-positions.edit', $position) }}">{{ __('تعديل') }}</a>
+                    @can('job-positions.delete')
+                      @include('admin.partials.delete-form', [
+                        'action' => route('admin.job-positions.destroy', $position),
+                        'confirm' => __('حذف المسمى الوظيفي').' '.$position->title_ar.'؟',
+                      ])
+                    @endcan
                   </div>
                 </td>
               </tr>

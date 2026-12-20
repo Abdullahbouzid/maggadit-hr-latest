@@ -9,6 +9,7 @@ use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
 use App\Models\User;
+use App\Services\Notifications\NotificationService;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -38,6 +39,10 @@ class LeaveRequestService
 
         $days = $this->countDays($employee, $type, $start, $end);
         $hours = $unit === LeaveUnit::Hours ? (float) ($data['hours'] ?? 0) : null;
+
+        if ($unit !== LeaveUnit::Hours && $days <= 0) {
+            throw new LeaveException('الفترة المحددة لا تحتوي على أيام عمل (عطلة رسمية أو راحة أسبوعية).');
+        }
 
         if ($unit === LeaveUnit::Hours && ($hours === null || $hours <= 0)) {
             throw new LeaveException('عدد الساعات مطلوب لطلب إجازة بالساعات.');
@@ -76,6 +81,35 @@ class LeaveRequestService
                 'status' => 'pending',
             ]);
 
+            $notifications = app(NotificationService::class);
+
+            $notifications->send(
+                $employee,
+                __('تم استلام طلب الإجازة'),
+                __('طلب :type من :start إلى :end قيد المراجعة.', [
+                    'type' => $type->name_ar,
+                    'start' => $start->format('Y-m-d'),
+                    'end' => $end->format('Y-m-d'),
+                ]),
+                'leave_request',
+                ['leave_request_id' => (string) $request->id, 'status' => 'pending'],
+            );
+
+            if ($employee->manager?->user !== null) {
+                $notifications->send(
+                    $employee->manager->user,
+                    __('طلب إجازة جديد بانتظار موافقتك'),
+                    __(':employee طلب :type من :start إلى :end.', [
+                        'employee' => $employee->full_name_ar,
+                        'type' => $type->name_ar,
+                        'start' => $start->format('Y-m-d'),
+                        'end' => $end->format('Y-m-d'),
+                    ]),
+                    'leave_request',
+                    ['leave_request_id' => (string) $request->id, 'status' => 'pending'],
+                );
+            }
+
             return $request;
         });
     }
@@ -105,6 +139,18 @@ class LeaveRequestService
                 'acted_at' => Carbon::now(),
             ]);
 
+            app(NotificationService::class)->send(
+                $request->employee,
+                __('تم اعتماد طلب إجازتك'),
+                __('تم اعتماد :type من :start إلى :end.', [
+                    'type' => $request->leaveType?->name_ar ?? '—',
+                    'start' => $request->start_date?->format('Y-m-d'),
+                    'end' => $request->end_date?->format('Y-m-d'),
+                ]),
+                'leave_request',
+                ['leave_request_id' => (string) $request->id, 'status' => 'approved'],
+            );
+
             return $request->refresh();
         });
     }
@@ -128,6 +174,17 @@ class LeaveRequestService
             'notes' => $notes,
             'acted_at' => Carbon::now(),
         ]);
+
+        app(NotificationService::class)->send(
+            $request->employee,
+            __('تم رفض طلب إجازتك'),
+            __('تم رفض طلب :type. :reason', [
+                'type' => $request->leaveType?->name_ar ?? '—',
+                'reason' => $notes ?: __('راجع الموارد البشرية للتفاصيل.'),
+            ]),
+            'leave_request',
+            ['leave_request_id' => (string) $request->id, 'status' => 'rejected'],
+        );
 
         return $request->refresh();
     }
@@ -155,7 +212,7 @@ class LeaveRequestService
 
     public function countDays(Employee $employee, LeaveType $type, CarbonInterface $start, CarbonInterface $end): float
     {
-        $workingDays = $employee->workSchedule?->working_days ?? [0, 1, 2, 3, 4];
+        $workingDays = $employee->workSchedule?->working_days ?? config('hr.attendance.default_work_days', [0, 1, 2, 3, 4]);
         $days = 0.0;
         $cursor = Carbon::parse($start->toDateString());
         $last = Carbon::parse($end->toDateString());

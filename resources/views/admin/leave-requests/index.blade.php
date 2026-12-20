@@ -83,13 +83,22 @@
                 <span class="badge {{ ['pending' => 'b-warning', 'approved' => 'b-success', 'rejected' => 'b-danger', 'cancelled' => 'b-neutral'][$leave->status->value] ?? 'b-neutral' }}">
                   {{ $leave->status->getLabel() }}
                 </span>
+                @if ($leave->decision_notes)
+                  <div class="sub" style="max-width:200px" title="{{ $leave->decision_notes }}">{{ \Illuminate\Support\Str::limit($leave->decision_notes, 45) }}</div>
+                @endif
               </td>
               <td class="small">{{ $leave->decidedBy?->name ?? '—' }}</td>
               <td>
                 <div class="table-actions">
                   <a class="btn btn-ghost btn-sm" href="{{ route('admin.leave-requests.show', $leave) }}">{{ __('عرض') }}</a>
                   @if ($leave->status->value === 'pending')
-                    <a class="btn btn-ghost btn-sm" href="{{ route('admin.leave-requests.reject.form', $leave) }}">{{ __('رفض') }}</a>
+                    @can('leave-requests.approve')
+                      <form class="inline-form" method="POST" action="{{ route('admin.leave-requests.approve', $leave) }}" data-confirm="{{ __('اعتماد طلب إجازة') }} {{ $leave->employee?->full_name_ar }} {{ __('وخصم') }} {{ rtrim(rtrim(number_format((float) $leave->days, 2), '0'), '.') }} {{ __('يوم من الرصيد؟') }}">
+                        @csrf
+                        <button class="btn btn-primary btn-sm" type="submit">{{ __('اعتماد') }}</button>
+                      </form>
+                      <a class="btn btn-danger btn-sm" href="{{ route('admin.leave-requests.reject.form', $leave) }}">{{ __('رفض') }}</a>
+                    @endcan
                   @endif
                   @can('leave-requests.delete')
                     @include('admin.partials.delete-form', [

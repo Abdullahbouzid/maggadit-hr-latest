@@ -62,17 +62,40 @@ class AuthState extends ChangeNotifier {
   Future<bool> login(String employeeNumber, String password) async {
     _error = null;
     try {
-      final result = await _repo.login(employeeNumber: employeeNumber.trim(), password: password);
+      final result = await _repo.login(
+        employeeNumber: employeeNumber.trim(),
+        password: password,
+      );
       _repo.client.token = result.token;
       _employee = result.employee;
       await _store.save(result.token, result.employee.toJson());
       _status = AuthStatus.signedIn;
       notifyListeners();
+      await _registerPushToken();
       return true;
     } on ApiException catch (e) {
       _error = e.message;
       notifyListeners();
       return false;
+    }
+  }
+
+  /// Build-time push token: `--dart-define=FCM_TOKEN=...` lets a device receive
+  /// real pushes before firebase_messaging is wired into the app.
+  static const _pushToken = String.fromEnvironment('FCM_TOKEN');
+
+  Future<void> _registerPushToken() async {
+    if (_pushToken.isEmpty) {
+      return;
+    }
+
+    try {
+      await _repo.registerDeviceToken(
+        _pushToken,
+        platform: defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
+      );
+    } on ApiException {
+      // A failed token registration must never block sign-in.
     }
   }
 

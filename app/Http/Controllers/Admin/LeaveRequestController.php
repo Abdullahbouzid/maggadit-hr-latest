@@ -10,6 +10,7 @@ use App\Services\Audit\AuditLogger;
 use App\Services\Leave\LeaveBalanceService;
 use App\Services\Leave\LeaveRequestService;
 use Illuminate\Http\RedirectResponse;
+use InvalidArgumentException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -63,7 +64,7 @@ class LeaveRequestController extends Controller
 
         try {
             $service->approve($leave, $request->user(), $request->string('notes')->toString() ?: null);
-        } catch (LeaveException $e) {
+        } catch (LeaveException|InvalidArgumentException $e) {
             return back()->withErrors(['leave' => $e->getMessage()]);
         }
 
@@ -85,7 +86,7 @@ class LeaveRequestController extends Controller
 
         try {
             $service->reject($leave, $request->user(), $data['notes']);
-        } catch (LeaveException $e) {
+        } catch (LeaveException|InvalidArgumentException $e) {
             return back()->withInput()->withErrors(['leave' => $e->getMessage()]);
         }
 

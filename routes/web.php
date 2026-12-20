@@ -1,11 +1,13 @@
 <?php
 
+use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\AttendanceController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\EmployeeController;
+use App\Http\Controllers\Admin\EmployeeLocationController;
 use App\Http\Controllers\Admin\HolidayController;
 use App\Http\Controllers\Admin\JobPositionController;
 use App\Http\Controllers\Admin\LeaveBalanceController;
@@ -40,6 +42,20 @@ Route::get('/download/app', function () {
 
     return response()->download($apk, 'maggadit-hr.apk', ['Content-Type' => 'application/vnd.android.package-archive']);
 })->name('app.download');
+
+Route::get('/download/source', function () {
+    $zip = public_path('downloads/maggadit-hr-source-latest.zip');
+    abort_unless(is_file($zip), 404);
+
+    return response()->download($zip, 'maggadit-hr-source.zip', ['Content-Type' => 'application/zip']);
+})->name('source.download');
+
+Route::get('/download/full', function () {
+    $zip = public_path('downloads/maggadit-hr-full-latest.zip');
+    abort_unless(is_file($zip), 404);
+
+    return response()->download($zip, 'maggadit-hr-full.zip', ['Content-Type' => 'application/zip']);
+})->name('full.download');
 
 Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
@@ -94,6 +110,7 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::get('/attendance/{record}', [AttendanceController::class, 'show'])->name('attendance.show');
     Route::get('/attendance/{record}/justify', [AttendanceController::class, 'justifyForm'])->name('attendance.justify.form');
     Route::post('/attendance/{record}/justify', [AttendanceController::class, 'justify'])->name('attendance.justify');
+    Route::post('/attendance/review/{event}/approve', [AttendanceController::class, 'approveEvent'])->name('attendance.review.approve');
     Route::delete('/attendance/review/{event}', [AttendanceController::class, 'destroyEvent'])->name('attendance.review.destroy');
     Route::delete('/attendance/{record}', [AttendanceController::class, 'destroy'])->name('attendance.destroy');
 
@@ -134,10 +151,23 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::delete('/locations/{location}', [WorkLocationController::class, 'destroy'])->name('locations.destroy');
 
     Route::get('/transfers', [TransferController::class, 'index'])->name('transfers.index');
+    Route::get('/transfers/history', [TransferController::class, 'history'])->name('transfers.history');
     Route::get('/transfers/create', [TransferController::class, 'create'])->name('transfers.create');
+    Route::get('/transfers/locations', [EmployeeLocationController::class, 'index'])->name('transfers.locations');
+    Route::post('/transfers/locations/{employee}', [EmployeeLocationController::class, 'sync'])->name('transfers.locations.sync');
     Route::post('/transfers', [TransferController::class, 'store'])->name('transfers.store');
     Route::get('/transfers/{transfer}', [TransferController::class, 'show'])->name('transfers.show');
     Route::delete('/transfers/{transfer}', [TransferController::class, 'destroy'])->name('transfers.destroy');
+
+    Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
+    Route::get('/announcements/create', [AnnouncementController::class, 'create'])->name('announcements.create');
+    Route::post('/announcements', [AnnouncementController::class, 'store'])->name('announcements.store');
+    Route::get('/announcements/{announcement}', [AnnouncementController::class, 'show'])->name('announcements.show');
+    Route::get('/announcements/{announcement}/edit', [AnnouncementController::class, 'edit'])->name('announcements.edit');
+    Route::put('/announcements/{announcement}', [AnnouncementController::class, 'update'])->name('announcements.update');
+    Route::post('/announcements/{announcement}/apply', [AnnouncementController::class, 'apply'])->name('announcements.apply');
+    Route::post('/announcements/{announcement}/revert', [AnnouncementController::class, 'revert'])->name('announcements.revert');
+    Route::delete('/announcements/{announcement}', [AnnouncementController::class, 'destroy'])->name('announcements.destroy');
 
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::delete('/notifications', [NotificationController::class, 'clear'])->name('notifications.clear');

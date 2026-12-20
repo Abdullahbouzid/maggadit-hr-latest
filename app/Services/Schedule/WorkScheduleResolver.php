@@ -59,7 +59,7 @@ class WorkScheduleResolver
             breakMinutes: (int) ($day?->break_minutes ?? $schedule?->break_minutes ?? 0),
             dailyMinutes: (int) round(((float) ($schedule?->daily_hours ?? $employee->daily_hours ?? 8)) * 60),
             earlyLeaveGraceMinutes: (int) ($schedule?->early_leave_grace_minutes ?? 0),
-            overtimeMinimumMinutes: (int) ($schedule?->overtime_minimum_minutes ?? 0),
+            overtimeMinimumMinutes: (int) ($schedule?->overtime_minimum_minutes ?? config('hr.attendance.overtime_minimum_minutes', 30)),
             punchInFrom: $punchInFrom,
             punchInTo: $punchInTo,
             punchOutFrom: $punchOutFrom,
@@ -97,7 +97,7 @@ class WorkScheduleResolver
             ->map(fn (int $weekday) => $days->get($weekday) ?? new WorkScheduleDay([
                 'work_schedule_id' => $schedule->id,
                 'weekday' => $weekday,
-                'is_working_day' => in_array($weekday, (array) ($schedule->work_days ?? [0, 1, 2, 3, 4]), true),
+                'is_working_day' => in_array($weekday, (array) ($schedule->work_days ?? config('hr.attendance.default_work_days', [0, 1, 2, 3, 4])), true),
                 'start_time' => $schedule->start_time,
                 'end_time' => $schedule->end_time,
                 'grace_minutes' => $schedule->grace_minutes,

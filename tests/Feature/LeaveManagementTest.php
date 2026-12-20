@@ -11,6 +11,7 @@ use App\Models\EmployeeLeaveBalance;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
 use App\Models\User;
+use App\Models\WorkSchedule;
 use App\Services\Leave\LeaveBalanceService;
 use App\Services\Leave\LeaveRequestService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -54,6 +55,51 @@ class LeaveManagementTest extends TestCase
         parent::tearDown();
     }
 
+    public function test_request_without_working_days_is_rejected_on_submit(): void
+    {
+        $employee = $this->employee;
+        $employee->forceFill(['work_location_id' => null])->save();
+
+        $this->expectException(LeaveException::class);
+
+        app(LeaveRequestService::class)->submit($employee, [
+            'leave_type_id' => $this->annual->id,
+            'start_date' => '2026-03-06',
+            'end_date' => '2026-03-07',
+            'reason' => 'نهاية أسبوع فقط',
+        ]);
+    }
+
+    public function test_approving_a_zero_duration_request_fails_without_writing_a_transaction(): void
+    {
+        $balances = app(LeaveBalanceService::class);
+        $balance = $balances->ensureBalance($this->employee, $this->annual, 2026);
+        $before = $balance->balance_minutes;
+
+        $request = LeaveRequest::query()->create([
+            'employee_id' => $this->employee->id,
+            'leave_type_id' => $this->annual->id,
+            'start_date' => '2026-03-02',
+            'end_date' => '2026-03-02',
+            'days' => 0,
+            'hours' => null,
+            'reason' => 'طلب بدون مدة',
+            'status' => LeaveRequestStatus::Pending,
+            'submitted_at' => Carbon::now(),
+        ]);
+
+        try {
+            app(LeaveRequestService::class)->approve($request, User::factory()->create());
+            $this->fail('Expected the approval to be rejected.');
+        } catch (\InvalidArgumentException $e) {
+            $this->assertStringContainsString('مدة صالحة', $e->getMessage());
+        }
+
+        $this->assertSame($before, $balance->refresh()->balance_minutes);
+        $this->assertSame(LeaveRequestStatus::Pending, $request->refresh()->status);
+        $this->assertDatabaseCount('leave_balance_transactions', 0);
+    }
+
     public function test_balance_is_initialised_from_leave_type(): void
     {
         $balance = app(LeaveBalanceService::class)->ensureBalance($this->employee, $this->annual, 2026);
@@ -90,6 +136,37 @@ class LeaveManagementTest extends TestCase
         $transaction = $service->charge($this->employee, $this->annual, LeaveTransactionType::Add, 1, LeaveUnit::HalfDay);
 
         $this->assertSame(4 * 60, $transaction->minutes);
+    }
+
+    public function test_leave_days_count_friday_when_it_is_a_working_day(): void
+    {
+        $schedule = WorkSchedule::query()->create([
+            'name' => 'أسبوع كامل',
+            'type' => 'fixed',
+            'daily_hours' => 8,
+            'start_time' => '08:00',
+            'end_time' => '16:00',
+            'work_days' => [5],
+            'is_active' => true,
+        ]);
+
+        $schedule->days()->create([
+            'weekday' => 5,
+            'is_working_day' => true,
+            'start_time' => '08:00',
+            'end_time' => '16:00',
+        ]);
+
+        $this->employee->update(['work_schedule_id' => $schedule->id]);
+
+        $days = app(LeaveRequestService::class)->countDays(
+            $this->employee->refresh(),
+            $this->annual,
+            Carbon::parse('2026-03-06'),
+            Carbon::parse('2026-03-06'),
+        );
+
+        $this->assertSame(1.0, $days);
     }
 
     public function test_approving_request_deducts_balance(): void

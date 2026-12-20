@@ -43,7 +43,13 @@ class MCard extends StatelessWidget {
 }
 
 class MSectionHeader extends StatelessWidget {
-  const MSectionHeader({super.key, required this.title, this.subtitle, this.action, this.onAction});
+  const MSectionHeader({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.action,
+    this.onAction,
+  });
 
   final String title;
   final String? subtitle;
@@ -61,11 +67,23 @@ class MSectionHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800)),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
                 if (subtitle != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
-                    child: Text(subtitle!, style: const TextStyle(fontSize: 11.5, color: AppColors.ink400)),
+                    child: Text(
+                      subtitle!,
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        color: AppColors.ink400,
+                      ),
+                    ),
                   ),
               ],
             ),
@@ -75,7 +93,11 @@ class MSectionHeader extends StatelessWidget {
               onTap: onAction,
               child: Text(
                 action!,
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.brand600),
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.brand600,
+                ),
               ),
             ),
         ],
@@ -105,10 +127,21 @@ class MEmpty extends StatelessWidget {
         children: [
           Icon(icon, size: 28, color: AppColors.ink300),
           const SizedBox(height: 8),
-          Text(text, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.ink500)),
+          Text(
+            text,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: AppColors.ink500,
+            ),
+          ),
           if (hint != null) ...[
             const SizedBox(height: 4),
-            Text(hint!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11.5, color: AppColors.ink400)),
+            Text(
+              hint!,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 11.5, color: AppColors.ink400),
+            ),
           ],
         ],
       ),
@@ -117,7 +150,12 @@ class MEmpty extends StatelessWidget {
 }
 
 class MKeyValue extends StatelessWidget {
-  const MKeyValue({super.key, required this.label, required this.value, this.valueColor});
+  const MKeyValue({
+    super.key,
+    required this.label,
+    required this.value,
+    this.valueColor,
+  });
 
   final String label;
   final String value;
@@ -129,10 +167,19 @@ class MKeyValue extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: [
-          Expanded(child: Text(label, style: const TextStyle(fontSize: 12.5, color: AppColors.ink500))),
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(fontSize: 12.5, color: AppColors.ink500),
+            ),
+          ),
           Text(
             value,
-            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: valueColor ?? AppColors.ink900),
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+              color: valueColor ?? AppColors.ink900,
+            ),
           ),
         ],
       ),

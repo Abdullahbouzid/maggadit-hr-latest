@@ -43,7 +43,11 @@ class _HolidaysScreenState extends State<HolidaysScreen> {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Padding(
                     padding: EdgeInsets.symmetric(vertical: 60),
-                    child: Center(child: CircularProgressIndicator(color: AppColors.brand500)),
+                    child: Center(
+                      child: CircularProgressIndicator(
+                        color: AppColors.brand500,
+                      ),
+                    ),
                   );
                 }
                 if (snapshot.hasError) {
@@ -56,11 +60,20 @@ class _HolidaysScreenState extends State<HolidaysScreen> {
 
                 final holidays = snapshot.data ?? const <Holiday>[];
                 if (holidays.isEmpty) {
-                  return const MEmpty(icon: Icons.event_busy_outlined, text: 'لا توجد عطلات مسجّلة');
+                  return const MEmpty(
+                    icon: Icons.event_busy_outlined,
+                    text: 'لا توجد عطلات مسجّلة',
+                  );
                 }
 
                 final today = DateTime.now();
-                final upcoming = holidays.where((h) => !h.endDate.isBefore(DateTime(today.year, today.month, today.day))).toList();
+                final upcoming = holidays
+                    .where(
+                      (h) => !h.endDate.isBefore(
+                        DateTime(today.year, today.month, today.day),
+                      ),
+                    )
+                    .toList();
                 final next = upcoming.isNotEmpty ? upcoming.first : null;
 
                 return Column(
@@ -77,29 +90,49 @@ class _HolidaysScreenState extends State<HolidaysScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('العطلة القادمة', style: TextStyle(fontSize: 11, color: Colors.white54)),
+                            const Text(
+                              'العطلة القادمة',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: Colors.white54,
+                              ),
+                            ),
                             const SizedBox(height: 6),
                             Text(
                               next.name,
-                              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white),
+                              style: const TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
+                              ),
                             ),
                             const SizedBox(height: 6),
                             Text(
                               '${formatDate(next.startDate)} · ${next.days} ${next.days == 1 ? 'يوم' : 'أيام'}',
-                              style: const TextStyle(fontSize: 11.5, color: Colors.white70),
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                color: Colors.white70,
+                              ),
                             ),
                             const SizedBox(height: 14),
                             Row(
                               children: [
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: Colors.white.withValues(alpha: 0.14),
                                     borderRadius: BorderRadius.circular(99),
                                   ),
                                   child: Text(
                                     daysUntilLabel(next.startDate),
-                                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white),
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.white,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -113,7 +146,10 @@ class _HolidaysScreenState extends State<HolidaysScreen> {
                       (holiday) => Padding(
                         padding: const EdgeInsets.only(bottom: 8),
                         child: MCard(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
+                          ),
                           child: Row(
                             children: [
                               Container(
@@ -128,11 +164,21 @@ class _HolidaysScreenState extends State<HolidaysScreen> {
                                   children: [
                                     Text(
                                       '${holiday.startDate.day}',
-                                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.brand700, height: 1),
+                                      style: const TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w800,
+                                        color: AppColors.brand700,
+                                        height: 1,
+                                      ),
                                     ),
                                     Text(
-                                      formatShortDate(holiday.startDate).split(' ').last,
-                                      style: const TextStyle(fontSize: 9, color: AppColors.brand600),
+                                      formatShortDate(holiday.startDate)
+                                          .split(' ')
+                                          .last,
+                                      style: const TextStyle(
+                                        fontSize: 9,
+                                        color: AppColors.brand600,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -142,18 +188,31 @@ class _HolidaysScreenState extends State<HolidaysScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(holiday.name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                                    Text(
+                                      holiday.name,
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
                                     const SizedBox(height: 3),
                                     Text(
                                       '${formatShortDate(holiday.startDate)} — ${formatShortDate(holiday.endDate)}',
-                                      style: const TextStyle(fontSize: 10.5, color: AppColors.ink400),
+                                      style: const TextStyle(
+                                        fontSize: 10.5,
+                                        color: AppColors.ink400,
+                                      ),
                                     ),
                                   ],
                                 ),
                               ),
                               Text(
                                 '${holiday.days} ${holiday.days == 1 ? 'يوم' : 'أيام'}',
-                                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.brand600),
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.brand600,
+                                ),
                               ),
                             ],
                           ),

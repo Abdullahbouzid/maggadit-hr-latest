@@ -18,6 +18,7 @@ class AttendanceRecord extends Model
     protected $fillable = [
         'employee_id',
         'work_location_id',
+        'leave_announcement_id',
         'work_date',
         'check_in_at',
         'check_out_at',

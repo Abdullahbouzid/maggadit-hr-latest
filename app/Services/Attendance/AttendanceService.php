@@ -26,19 +26,18 @@ class AttendanceService
 
     public function checkIn(Employee $employee, GeoPoint $point): AttendanceRecord
     {
-        $location = $this->locationFor($employee);
-        $distance = $this->assertWithinGeofence($employee, $location, $point, 'check_in');
+        [$location, $distance] = $this->resolveLocation($employee, $point, 'check_in');
 
         $now = Carbon::now();
         $today = $now->toDateString();
         $rule = $this->schedules->for($employee, $now);
 
-        $this->assertPunchInAllowed($employee, $rule, $now, $point, $distance);
+        $this->assertPunchInAllowed($employee, $rule, $now, $point, $distance, $location);
 
         $open = $this->openRecord($employee);
 
         if ($open !== null) {
-            $this->logEvent($employee, null, 'check_in', $point, $distance, 'rejected', 'already_checked_in', $open);
+            $this->logEvent($employee, null, 'check_in', $point, $distance, 'rejected', 'already_checked_in', $open, $location);
 
             throw AttendanceException::alreadyCheckedIn();
         }
@@ -49,7 +48,7 @@ class AttendanceService
             ->first();
 
         if ($existing !== null) {
-            $this->logEvent($employee, $existing, 'check_in', $point, $distance, 'rejected', 'already_checked_out', $existing);
+            $this->logEvent($employee, $existing, 'check_in', $point, $distance, 'rejected', 'already_checked_out', $existing, $location);
 
             throw AttendanceException::alreadyCheckedOut();
         }
@@ -76,7 +75,7 @@ class AttendanceService
                 'status' => $lateMinutes > 0 ? AttendanceStatus::Late : AttendanceStatus::Present,
             ]);
 
-            $this->logEvent($employee, $record, 'check_in', $point, $distance, 'accepted', null, $record);
+            $this->logEvent($employee, $record, 'check_in', $point, $distance, 'accepted', null, $record, $location);
 
             return $record;
         });
@@ -92,11 +91,15 @@ class AttendanceService
             throw AttendanceException::notCheckedIn();
         }
 
-        $location = $record->workLocation ?? $this->locationFor($employee);
+        $location = $record->workLocation ?? $this->locationsFor($employee)->first();
         $distance = null;
 
         if (config('hr.attendance.require_geofence_checkout', true)) {
-            $distance = $this->assertWithinGeofence($employee, $location, $point, 'check_out');
+            [$location, $distance] = $this->resolveLocation($employee, $point, 'check_out');
+        }
+
+        if ($location === null) {
+            throw AttendanceException::missingLocation();
         }
 
         $rule = $this->schedules->for($employee, Carbon::now());
@@ -104,12 +107,12 @@ class AttendanceService
         if (config('hr.attendance.enforce_punch_windows', true)
             && $rule->punchOutTo !== null
             && Carbon::now()->greaterThan($rule->punchOutTo)) {
-            $this->logEvent($employee, $record, 'check_out', $point, $distance, 'rejected', 'punch_out_window_closed', $record);
+            $this->logEvent($employee, $record, 'check_out', $point, $distance, 'rejected', 'punch_out_window_closed', $record, $location);
 
             throw AttendanceException::punchOutWindowClosed($rule->punchOutTo->format('H:i'));
         }
 
-        return DB::transaction(function () use ($employee, $record, $point, $distance, $rule): AttendanceRecord {
+        return DB::transaction(function () use ($employee, $record, $point, $distance, $rule, $location): AttendanceRecord {
             $record->forceFill([
                 'check_out_at' => Carbon::now(),
                 'check_out_lat' => $point->latitude,
@@ -126,7 +129,7 @@ class AttendanceService
             $this->recalculate($employee, $record);
             $record->save();
 
-            $this->logEvent($employee, $record, 'check_out', $point, $distance, 'accepted', null, $record);
+            $this->logEvent($employee, $record, 'check_out', $point, $distance, 'accepted', null, $record, $location);
 
             return $record->refresh();
         });
@@ -293,18 +296,168 @@ class AttendanceService
         });
     }
 
-    private function locationFor(Employee $employee): WorkLocation
+    /**
+     * Turn a rejected punch attempt into an attendance record after human review.
+     *
+     * The geofence is deliberately bypassed here: the justification is the audit
+     * trail that explains why an out-of-range attempt was accepted.
+     */
+    public function approveRejectedEvent(AttendanceEvent $event, string $reason, User $actor): AttendanceRecord
     {
-        $location = $employee->workLocation;
-
-        if ($location === null) {
-            throw AttendanceException::missingLocation();
+        if ($event->result !== 'rejected') {
+            throw new \InvalidArgumentException(__('لا يمكن اعتماد محاولة تمت معالجتها مسبقاً.'));
         }
 
-        return $location;
+        $employee = $event->employee;
+
+        if ($employee === null) {
+            throw new \InvalidArgumentException(__('المحاولة غير مرتبطة بموظف.'));
+        }
+
+        $at = $event->event_at?->copy() ?? Carbon::now();
+        $date = $at->toDateString();
+        $locationId = $event->work_location_id ?? $employee->work_location_id;
+        $rule = $this->schedules->for($employee, $at);
+
+        return DB::transaction(function () use ($event, $employee, $at, $date, $locationId, $rule, $reason, $actor): AttendanceRecord {
+            $record = AttendanceRecord::query()
+                ->where('employee_id', $employee->id)
+                ->whereDate('work_date', $date)
+                ->lockForUpdate()
+                ->first();
+
+            $before = $record?->only(['check_in_at', 'check_out_at', 'status', 'late_minutes']);
+
+            $record ??= new AttendanceRecord([
+                'employee_id' => $employee->id,
+                'work_date' => $date,
+            ]);
+
+            if ($event->type === 'check_in') {
+                if ($record->check_in_at !== null) {
+                    throw new \InvalidArgumentException(__('يوجد تسجيل حضور لهذا اليوم بالفعل.'));
+                }
+
+                $lateMinutes = $this->lateMinutes($rule, $at);
+
+                $record->fill([
+                    'work_location_id' => $locationId,
+                    'check_in_at' => $at,
+                    'check_in_lat' => $event->latitude,
+                    'check_in_lng' => $event->longitude,
+                    'check_in_distance_m' => $event->distance_m,
+                    'check_in_accuracy_m' => $event->accuracy_m,
+                    'check_in_device' => $event->device,
+                    'check_in_ip' => $event->ip,
+                    'scheduled_start_at' => $rule->start,
+                    'scheduled_end_at' => $rule->end,
+                    'late_minutes' => $lateMinutes,
+                    'raw_late_minutes' => $lateMinutes,
+                    'justified_minutes' => 0,
+                    'status' => $lateMinutes > 0 ? AttendanceStatus::Late : AttendanceStatus::Present,
+                    'is_manual' => true,
+                    'notes' => __('اعتماد محاولة مرفوضة: :reason', ['reason' => $reason]),
+                ]);
+            } else {
+                if ($record->check_in_at === null) {
+                    throw new \InvalidArgumentException(__('لا يوجد تسجيل حضور لهذا اليوم لاعتماد الانصراف.'));
+                }
+
+                $record->fill([
+                    'work_location_id' => $record->work_location_id ?? $locationId,
+                    'check_out_at' => $at,
+                    'check_out_lat' => $event->latitude,
+                    'check_out_lng' => $event->longitude,
+                    'check_out_distance_m' => $event->distance_m,
+                    'check_out_accuracy_m' => $event->accuracy_m,
+                    'check_out_device' => $event->device,
+                    'check_out_ip' => $event->ip,
+                    'is_manual' => true,
+                    'notes' => trim(($record->notes ?? '').' '.__('اعتماد محاولة مرفوضة: :reason', ['reason' => $reason])),
+                ]);
+
+                $this->recalculate($employee, $record);
+            }
+
+            $record->save();
+
+            $event->forceFill([
+                'result' => 'approved',
+                'attendance_record_id' => $record->id,
+                'meta' => array_merge($event->meta ?? [], [
+                    'approved_by' => $actor->id,
+                    'approved_at' => Carbon::now()->toIso8601String(),
+                    'approval_reason' => $reason,
+                ]),
+            ])->save();
+
+            $record->adjustments()->create([
+                'employee_id' => $employee->id,
+                'adjusted_by' => $actor->id,
+                'before' => $before,
+                'after' => $record->only(['check_in_at', 'check_out_at', 'status', 'late_minutes']),
+                'reason' => __('اعتماد محاولة مرفوضة (:type): :reason', [
+                    'type' => $event->type === 'check_in' ? __('حضور') : __('انصراف'),
+                    'reason' => $reason,
+                ]),
+            ]);
+
+            AuditLogger::log(
+                'attendance.review.approved',
+                __('اعتماد محاولة تسجيل مرفوضة للموظف ').$employee->full_name_ar,
+                $record,
+                ['event_id' => $event->id, 'reason' => $reason, 'type' => $event->type],
+            );
+
+            app(\App\Services\Notifications\NotificationService::class)->send(
+                $employee,
+                __('اعتماد محاولة تسجيل'),
+                __('تم اعتماد محاولة :type بتاريخ :date الساعة :time بعد المراجعة.', [
+                    'type' => $event->type === 'check_in' ? __('الحضور') : __('الانصراف'),
+                    'date' => $date,
+                    'time' => $at->format('H:i'),
+                ]),
+                'attendance',
+                ['action' => 'review_approved', 'record_id' => (string) $record->id],
+            );
+
+            return $record->refresh();
+        });
     }
 
-    private function assertWithinGeofence(Employee $employee, WorkLocation $location, GeoPoint $point, string $type): float
+    /**
+     * Every location the employee may punch from today (primary + assigned, honouring validity dates).
+     *
+     * @return \Illuminate\Support\Collection<int, WorkLocation>
+     */
+    public function locationsFor(Employee $employee): \Illuminate\Support\Collection
+    {
+        $today = Carbon::now()->toDateString();
+
+        $assigned = $employee->locations()
+            ->where('work_locations.is_active', true)
+            ->where(fn ($q) => $q->whereNull('employee_work_locations.valid_from')
+                ->orWhereDate('employee_work_locations.valid_from', '<=', $today))
+            ->where(fn ($q) => $q->whereNull('employee_work_locations.valid_to')
+                ->orWhereDate('employee_work_locations.valid_to', '>=', $today))
+            ->get();
+
+        if ($employee->workLocation !== null && $employee->workLocation->is_active) {
+            $assigned->push($employee->workLocation);
+        }
+
+        return $assigned
+            ->filter(fn (WorkLocation $location): bool => $location->latitude !== null && $location->longitude !== null)
+            ->unique('id')
+            ->values();
+    }
+
+    /**
+     * Resolve the nearest allowed location and assert the punch falls inside its geofence.
+     *
+     * @return array{0: WorkLocation, 1: float}
+     */
+    private function resolveLocation(Employee $employee, GeoPoint $point, string $type): array
     {
         if ($point->isMock && ! config('hr.attendance.allow_mock_location', false)) {
             $this->logEvent($employee, null, $type, $point, null, 'rejected', 'mock_location');
@@ -312,20 +465,46 @@ class AttendanceService
             throw AttendanceException::mockLocationDetected();
         }
 
-        $distance = Geo::distanceMeters(
-            $point->latitude,
-            $point->longitude,
-            (float) $location->latitude,
-            (float) $location->longitude,
-        );
+        $locations = $this->locationsFor($employee);
 
-        if ($distance > (float) $location->geofence_radius_m) {
-            $this->logEvent($employee, null, $type, $point, $distance, 'rejected', 'outside_geofence');
-
-            throw AttendanceException::outsideGeofence((int) round($distance), (int) $location->geofence_radius_m);
+        if ($locations->isEmpty()) {
+            throw AttendanceException::missingLocation();
         }
 
-        return $distance;
+        $measured = $locations->map(function (WorkLocation $location) use ($point): array {
+            return [
+                'location' => $location,
+                'distance' => Geo::distanceMeters(
+                    $point->latitude,
+                    $point->longitude,
+                    (float) $location->latitude,
+                    (float) $location->longitude,
+                ),
+            ];
+        })->sortBy('distance')->values();
+
+        foreach ($measured as $candidate) {
+            /** @var WorkLocation $location */
+            $location = $candidate['location'];
+            $distance = (float) $candidate['distance'];
+
+            if ($distance <= (float) $location->geofence_radius_m) {
+                return [$location, $distance];
+            }
+        }
+
+        $nearest = $measured->first();
+        /** @var WorkLocation $location */
+        $location = $nearest['location'];
+        $distance = (float) $nearest['distance'];
+
+        $this->logEvent($employee, null, $type, $point, $distance, 'rejected', 'outside_geofence', null, $location);
+
+        throw AttendanceException::outsideGeofence(
+            (int) round($distance),
+            (int) $location->geofence_radius_m,
+            $location->name_ar,
+        );
     }
 
     private function lateMinutes(ScheduleRule $rule, CarbonInterface $at): int
@@ -339,10 +518,10 @@ class AttendanceService
         return $at->greaterThan($allowed) ? (int) $allowed->diffInMinutes($at) : 0;
     }
 
-    private function assertPunchInAllowed(Employee $employee, ScheduleRule $rule, CarbonInterface $now, GeoPoint $point, float $distance): void
+    private function assertPunchInAllowed(Employee $employee, ScheduleRule $rule, CarbonInterface $now, GeoPoint $point, float $distance, ?WorkLocation $location = null): void
     {
         if (! $rule->isWorkingDay && ! config('hr.attendance.allow_offday_punch', false)) {
-            $this->logEvent($employee, null, 'check_in', $point, $distance, 'rejected', 'not_working_day');
+            $this->logEvent($employee, null, 'check_in', $point, $distance, 'rejected', 'not_working_day', null, $location);
 
             throw AttendanceException::notWorkingDay();
         }
@@ -356,7 +535,7 @@ class AttendanceService
                 ? 'punch_too_early'
                 : 'punch_window_closed';
 
-            $this->logEvent($employee, null, 'check_in', $point, $distance, 'rejected', $reason);
+            $this->logEvent($employee, null, 'check_in', $point, $distance, 'rejected', $reason, null, $location);
 
             throw $reason === 'punch_too_early'
                 ? AttendanceException::punchTooEarly($rule->punchInFrom->format('H:i'))
@@ -415,10 +594,12 @@ class AttendanceService
         string $result,
         ?string $reason = null,
         ?AttendanceRecord $related = null,
+        ?WorkLocation $location = null,
     ): AttendanceEvent {
         return AttendanceEvent::query()->create([
             'attendance_record_id' => $record?->id ?? $related?->id,
             'employee_id' => $employee->id,
+            'work_location_id' => $location?->id,
             'type' => $type,
             'event_at' => Carbon::now(),
             'latitude' => $point->latitude,

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\DTOs\GeoPoint;
 use App\Enums\AttendanceStatus;
 use App\Exceptions\AttendanceException;
+use App\Models\AttendanceEvent;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
 use App\Models\OfficialHoliday;
@@ -14,6 +15,7 @@ use App\Models\WorkSchedule;
 use App\Services\Attendance\AttendanceService;
 use App\Services\Schedule\WorkScheduleResolver;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
@@ -30,7 +32,7 @@ class WorkScheduleTest extends TestCase
     {
         parent::setUp();
 
-        $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class);
+        $this->withoutMiddleware(VerifyCsrfToken::class);
 
         Carbon::setTestNow(Carbon::parse('2026-03-02 08:00:00'));
 
@@ -88,6 +90,42 @@ class WorkScheduleTest extends TestCase
         $this->assertSame('16:00', $tuesday->end->format('H:i'));
     }
 
+    public function test_weekly_summary_handles_non_contiguous_working_days(): void
+    {
+        $schedule = $this->schedule([
+            'days' => [
+                0 => ['08:00', '16:00'],
+                1 => ['08:00', '16:00'],
+                2 => ['08:00', '16:00'],
+                3 => ['08:00', '16:00'],
+                4 => ['08:00', '16:00'],
+                6 => ['08:00', '16:00'],
+            ],
+        ]);
+
+        $summary = $schedule->load('days')->weeklySummary();
+
+        $this->assertStringContainsString('6', $summary);
+        $this->assertStringContainsString(__('أيام'), $summary);
+
+        $single = $this->schedule(['days' => [5 => ['09:00', '17:00']]]);
+
+        $this->assertStringContainsString(__('الجمعة'), $single->load('days')->weeklySummary());
+
+        $none = WorkSchedule::query()->create([
+            'name' => 'بدون أيام',
+            'type' => 'fixed',
+            'daily_hours' => 8,
+            'start_time' => '08:00',
+            'end_time' => '16:00',
+            'grace_minutes' => 0,
+            'break_minutes' => 0,
+            'is_active' => true,
+        ]);
+
+        $this->assertSame(__('بدون أيام عمل'), $none->weeklySummary());
+    }
+
     public function test_resolver_marks_non_working_days(): void
     {
         $schedule = $this->schedule(['days' => [0 => ['08:00', '16:00']]]);
@@ -142,6 +180,74 @@ class WorkScheduleTest extends TestCase
         $this->expectException(AttendanceException::class);
 
         app(AttendanceService::class)->checkIn($this->employee, $this->point());
+    }
+
+    public function test_friday_and_saturday_can_be_working_days(): void
+    {
+        $schedule = $this->schedule([
+            'days' => [
+                5 => ['08:00', '16:00'],
+                6 => ['08:00', '16:00'],
+            ],
+        ]);
+
+        $this->assertSame([5, 6], $schedule->working_days);
+        $this->assertTrue($schedule->isWorkingDay(5));
+        $this->assertTrue($schedule->isWorkingDay(6));
+        $this->assertFalse($schedule->isWorkingDay(0));
+    }
+
+    public function test_check_in_is_accepted_on_friday_when_it_is_a_working_day(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-03-06 08:00:00'));
+        $this->employee->update(['work_schedule_id' => $this->schedule([
+            'days' => [5 => ['08:00', '16:00']],
+        ])->id]);
+
+        $record = app(AttendanceService::class)->checkIn($this->employee, $this->point());
+
+        $this->assertSame('2026-03-06', $record->work_date->toDateString());
+        $this->assertSame(AttendanceStatus::Present, $record->status);
+    }
+
+    public function test_mark_absences_covers_saturday_when_it_is_a_working_day(): void
+    {
+        $this->employee->update(['work_schedule_id' => $this->schedule([
+            'days' => [6 => ['08:00', '16:00']],
+        ])->id]);
+
+        $created = app(AttendanceService::class)->markAbsences(Carbon::parse('2026-03-07'));
+
+        $this->assertSame(1, $created);
+    }
+
+    public function test_rejected_attempt_keeps_the_work_location(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-03-02 08:00:00'));
+        $this->employee->update(['work_schedule_id' => $this->schedule([
+            'days' => [1 => ['08:00', '16:00']],
+        ])->id]);
+
+        $farPoint = new GeoPoint(
+            latitude: 32.9500,
+            longitude: 13.3000,
+            accuracy: 10.0,
+            isMock: false,
+            device: 'Android 14',
+            ip: '127.0.0.1',
+        );
+
+        try {
+            app(AttendanceService::class)->checkIn($this->employee, $farPoint);
+        } catch (AttendanceException) {
+            // expected: outside the geofence
+        }
+
+        $event = AttendanceEvent::query()->latest('id')->firstOrFail();
+
+        $this->assertSame('rejected', $event->result);
+        $this->assertSame($this->location->id, $event->work_location_id);
+        $this->assertSame('HQ', $event->workLocation->code);
     }
 
     public function test_late_minutes_respect_the_grace_period(): void

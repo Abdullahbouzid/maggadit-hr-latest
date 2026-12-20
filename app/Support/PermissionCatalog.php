@@ -63,6 +63,12 @@ class PermissionCatalog
                 'leave-requests.approve' => __('اعتماد ورفض طلبات الإجازات'),
                 'leave-requests.delete' => __('حذف طلبات الإجازات'),
             ],
+            __('الإعلانات') => [
+                'announcements.view' => __('عرض الإعلانات'),
+                'announcements.create' => __('إضافة الإعلانات'),
+                'announcements.update' => __('تعديل الإعلانات وتطبيقها'),
+                'announcements.delete' => __('حذف الإعلانات'),
+            ],
             __('العطلات الرسمية') => [
                 'holidays.view' => __('عرض العطلات الرسمية'),
                 'holidays.create' => __('إضافة العطلات الرسمية'),
@@ -130,15 +136,15 @@ class PermissionCatalog
                 'work-schedules.view', 'work-shifts.view',
                 'attendance.view', 'attendance.create', 'attendance.approve', 'attendance.review',
                 'leave-requests.view', 'leave-requests.approve', 'leave-balances.view',
-                'holidays.view', 'reports.view', 'reports.export',
+                'holidays.view', 'announcements.view', 'reports.view', 'reports.export',
             ],
             'supervisor' => [
                 'employees.view', 'attendance.view', 'attendance.review',
                 'leave-requests.view', 'leave-requests.approve', 'leave-balances.view',
-                'holidays.view', 'reports.view',
+                'holidays.view', 'announcements.view', 'reports.view',
             ],
             'employee' => [
-                'attendance.view', 'leave-requests.view', 'leave-balances.view', 'holidays.view',
+                'attendance.view', 'leave-requests.view', 'leave-balances.view', 'holidays.view', 'announcements.view',
             ],
         ];
     }

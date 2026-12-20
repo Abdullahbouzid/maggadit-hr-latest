@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Models\Employee;
 use App\Models\EmployeeTransfer;
 use App\Models\WorkLocation;
+use App\Services\Attendance\AttendanceService;
 use App\Services\Audit\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,7 +14,33 @@ use Illuminate\View\View;
 
 class TransferController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, AttendanceService $attendance): View
+    {
+        abort_unless($request->user()->can('employees.transfer'), 403);
+
+        $employees = Employee::query()
+            ->with(['locations', 'workLocation', 'department'])
+            ->when($request->filled('q'), fn ($q) => $q->search($request->string('q')))
+            ->when($request->filled('location'), function ($q) use ($request) {
+                $id = $request->integer('location');
+                $q->where(fn ($inner) => $inner
+                    ->where('work_location_id', $id)
+                    ->orWhereHas('locations', fn ($l) => $l->where('work_locations.id', $id)));
+            })
+            ->orderBy('full_name_ar')
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('admin.transfers.index', [
+            'employees' => $employees,
+            'locations' => WorkLocation::query()->where('is_active', true)->orderBy('name_ar')->get(),
+            'allowedCounts' => $employees->getCollection()
+                ->mapWithKeys(fn (Employee $e) => [$e->id => $attendance->locationsFor($e)->count()]),
+            'assignedTotal' => DB::table('employee_work_locations')->count(),
+        ]);
+    }
+
+    public function history(Request $request): View
     {
         $query = EmployeeTransfer::query()->with(['employee', 'fromLocation', 'toLocation'])->latest('transferred_at');
 
@@ -22,7 +49,7 @@ class TransferController extends Controller
             $query->whereHas('employee', fn ($q) => $q->search($term));
         }
 
-        return view('admin.transfers.index', [
+        return view('admin.transfers.history', [
             'transfers' => $query->paginate(20)->withQueryString(),
         ]);
     }

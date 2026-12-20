@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\WorkLocations\Tables;
 
+use App\Models\WorkLocation;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -53,7 +54,7 @@ class WorkLocationsTable
             ->filters([
                 SelectFilter::make('city')
                     ->label('المدينة')
-                    ->options(fn (): array => \App\Models\WorkLocation::query()
+                    ->options(fn (): array => WorkLocation::query()
                         ->whereNotNull('city')
                         ->distinct()
                         ->pluck('city', 'city')
