@@ -19,18 +19,12 @@ class ApiClient {
   ApiClient({String? baseUrl, http.Client? client})
     : baseUrl = baseUrl ?? resolveApiBase(),
       _client = client ?? http.Client();
-    : baseUrl = baseUrl ?? resolveApiBase(),
-      _client = client ?? http.Client();
 
   final String baseUrl;
   final http.Client _client;
   String? token;
 
   Map<String, String> get _headers => {
-    'Accept': 'application/json',
-    'Content-Type': 'application/json',
-    if (token != null) 'Authorization': 'Bearer $token',
-  };
     'Accept': 'application/json',
     'Content-Type': 'application/json',
     if (token != null) 'Authorization': 'Bearer $token',
@@ -68,14 +62,8 @@ class ApiClient {
     return query == null
         ? uri
         : uri.replace(queryParameters: {...uri.queryParameters, ...query});
-    return query == null
-        ? uri
-        : uri.replace(queryParameters: {...uri.queryParameters, ...query});
   }
 
-  Future<Map<String, dynamic>> _send(
-    Future<http.Response> Function() request,
-  ) async {
   Future<Map<String, dynamic>> _send(
     Future<http.Response> Function() request,
   ) async {
@@ -86,14 +74,8 @@ class ApiClient {
       throw ApiException(
         'تعذّر الاتصال بالخادم. تحقق من الشبكة ثم أعد المحاولة.',
       );
-      throw ApiException(
-        'تعذّر الاتصال بالخادم. تحقق من الشبكة ثم أعد المحاولة.',
-      );
     }
 
-    final body = response.body.isEmpty
-        ? <String, dynamic>{}
-        : _decode(response.body);
     final body = response.body.isEmpty
         ? <String, dynamic>{}
         : _decode(response.body);
@@ -105,13 +87,8 @@ class ApiClient {
     throw ApiException(
       (body['message'] as String?) ??
           'حدث خطأ غير متوقع (${response.statusCode}).',
-      (body['message'] as String?) ??
-          'حدث خطأ غير متوقع (${response.statusCode}).',
       statusCode: response.statusCode,
       reason: body['reason'] as String?,
-      context: body['context'] is Map<String, dynamic>
-          ? body['context'] as Map<String, dynamic>
-          : null,
       context: body['context'] is Map<String, dynamic>
           ? body['context'] as Map<String, dynamic>
           : null,

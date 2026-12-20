@@ -73,7 +73,6 @@
                 </div>
               </td>
               <td class="small">{{ $event->workLocation?->name_ar ?? $event->employee?->workLocation?->name_ar ?? '—' }}</td>
-              <td class="small">{{ $event->workLocation?->name_ar ?? $event->employee?->workLocation?->name_ar ?? '—' }}</td>
               <td class="small">{{ $event->type === 'check_in' ? __('حضور') : __('انصراف') }}</td>
               <td>
                 @if ($result === 'approved')
