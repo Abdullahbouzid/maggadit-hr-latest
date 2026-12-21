@@ -49,17 +49,12 @@ class AttendanceState extends ChangeNotifier {
     }
 
     var best = locations.first;
-    var bestDistance = double.infinity;
+    var bestGap = double.infinity;
     for (final candidate in locations) {
-      final distance = distanceInMeters(
-        fromLat: device.latitude,
-        fromLng: device.longitude,
-        toLat: candidate.latitude,
-        toLng: candidate.longitude,
-      );
-      if (distance < bestDistance) {
+      final gap = _gapTo(candidate, device.latitude, device.longitude);
+      if (gap < bestGap) {
         best = candidate;
-        bestDistance = distance;
+        bestGap = gap;
       }
     }
 
@@ -76,24 +71,73 @@ class AttendanceState extends ChangeNotifier {
     final location = workLocation;
     final device = _deviceLocation;
     if (location == null || device == null) return 0;
+    return _gapTo(location, device.latitude, device.longitude);
+  }
+
+  bool get insideGeofence {
+    final location = workLocation;
+    final device = _deviceLocation;
+    if (location == null || device == null) return false;
+
+    if (location.isPolygon) {
+      return pointInPolygon(
+        lat: device.latitude,
+        lng: device.longitude,
+        polygon: location.polygon,
+      );
+    }
+
     return distanceInMeters(
+          fromLat: device.latitude,
+          fromLng: device.longitude,
+          toLat: location.latitude,
+          toLng: location.longitude,
+        ) <=
+        location.radiusM;
+  }
+
+  /// How far the employee is beyond the allowed area (0 when inside).
+  int get outsideByMeters {
+    final location = workLocation;
+    final device = _deviceLocation;
+    if (location == null || device == null) return 0;
+
+    if (location.isPolygon) return distanceMeters.round();
+
+    final distance = distanceInMeters(
       fromLat: device.latitude,
       fromLng: device.longitude,
       toLat: location.latitude,
       toLng: location.longitude,
     );
-  }
-
-  bool get insideGeofence {
-    final location = workLocation;
-    if (location == null) return false;
-    return distanceMeters <= location.radiusM;
+    return (distance - location.radiusM).clamp(0, 99999).round();
   }
 
   double get distanceRatio {
     final location = workLocation;
-    if (location == null || location.radiusM == 0) return 0;
+    if (location == null) return 0;
+    if (location.isPolygon) return insideGeofence ? 0.5 : 1;
+    if (location.radiusM == 0) return 0;
     return distanceMeters / location.radiusM;
+  }
+
+  /// Distance to the geofence boundary: 0 while inside, metres outside.
+  static double _gapTo(WorkLocationInfo location, double lat, double lng) {
+    if (location.isPolygon) {
+      return distanceToPolygonMeters(
+        lat: lat,
+        lng: lng,
+        polygon: location.polygon,
+      );
+    }
+
+    final distance = distanceInMeters(
+      fromLat: lat,
+      fromLng: lng,
+      toLat: location.latitude,
+      toLng: location.longitude,
+    );
+    return distance <= location.radiusM ? 0 : distance - location.radiusM;
   }
 
   void setDemoMode(bool value) {
@@ -151,8 +195,10 @@ class AttendanceState extends ChangeNotifier {
 
     if (blockedOutsideGeofence) {
       throw ApiException(
-        'أنت خارج نطاق جميع مواقع العمل المسندة لك. اقترب من الموقع لمسافة '
-        '${location.radiusM} متر أو أقل.',
+        location.isPolygon
+            ? 'أنت خارج النطاق المرسوم لموقع العمل. اقترب من حدود الموقع لتفعيل التسجيل.'
+            : 'أنت خارج نطاق جميع مواقع العمل المسندة لك. اقترب من الموقع لمسافة '
+                  '${location.radiusM} متر أو أقل.',
       );
     }
 

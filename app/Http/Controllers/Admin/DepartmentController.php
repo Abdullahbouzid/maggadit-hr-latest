@@ -6,9 +6,11 @@ use App\Models\Department;
 use App\Models\Employee;
 use App\Models\JobPosition;
 use App\Services\Audit\AuditLogger;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class DepartmentController extends Controller
@@ -75,6 +77,44 @@ class DepartmentController extends Controller
         AuditLogger::log('department.created', __('إضافة قسم: ').$department->name_ar, $department);
 
         return redirect()->route('admin.departments.index')->with('status', __('تمت إضافة القسم إلى الهيكل التنظيمي.'));
+    }
+
+    /**
+     * Inline create used by the employee form "+" buttons.
+     */
+    public function quickStore(Request $request): JsonResponse
+    {
+        abort_unless($request->user()->can('departments.create'), 403);
+
+        $data = $request->validate([
+            'name_ar' => ['required', 'string', 'max:255'],
+            'name_en' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $department = Department::query()->create([
+            'code' => $this->uniqueCode($data['name_en'] ?? $data['name_ar']),
+            'name_ar' => $data['name_ar'],
+            'name_en' => $data['name_en'] ?? null,
+            'is_active' => true,
+        ]);
+
+        AuditLogger::log('department.created', __('إضافة قسم: ').$department->name_ar, $department);
+
+        return response()->json(['id' => $department->id, 'name' => $department->name_ar]);
+    }
+
+    private function uniqueCode(string $seed): string
+    {
+        $base = Str::upper(Str::slug($seed, '-'));
+        $base = $base === '' ? 'DEP' : Str::limit($base, 12, '');
+        $code = $base;
+        $counter = 2;
+
+        while (Department::withTrashed()->where('code', $code)->exists()) {
+            $code = Str::limit($base, 10, '').'-'.$counter++;
+        }
+
+        return $code;
     }
 
     public function update(Request $request, Department $department): RedirectResponse

@@ -52,7 +52,9 @@ Blade gotcha: `@php ... @endphp` must span multiple lines; a single-line block c
 - Leaves: `GET leaves/balances`, `GET|POST leaves`, `POST leaves/{id}/cancel`. Holidays: `GET holidays`.
 
 ## Tests
-- `php artisan test` — 23 tests (attendance geofence/late/duplicate, leave balance charge/approve/reject/overlap, API login & check-in, admin panel pages render). Uses SQLite in-memory (`RefreshDatabase`).
+- Geofence mode switch uses `.seg` / `.seg-item` (segmented control, `is-active`), not the underline `.tab` style. Location picker UI: `.loc-tabs` / `.loc-tab` pill tabs (white = unassigned, light purple = assigned, solid brand = primary; the star inside a pill sets primary). Shared by the employee form and the bulk-edit modal.
+- Bulk edit: `POST /admin/employees/bulk` (`employees.bulk`) — checkboxes in the table post through a standalone `#bulk-form` (HTML `form=` attribute, no nested forms); only non-empty fields are applied, locations go through `EmployeeLocationAssigner::sync()` with append/replace mode.
+- `php artisan test` — 153 tests (attendance geofence/late/duplicate, leave balance charge/approve/reject/overlap, API login & check-in, admin panel pages render). Uses SQLite in-memory (`RefreshDatabase`).
 - Carbon 3 gotcha: `diffInMinutes` is signed — use `$allowed->diffInMinutes($at)` for positive lateness.
 
 ## Seeders
@@ -165,6 +167,22 @@ Blade gotcha: `@php ... @endphp` must span multiple lines; a single-line block c
 - Admin UI: `GET admin/transfers/locations` (`EmployeeLocationController@index`) renders the assignment matrix; `POST admin/transfers/locations/{employee}` (`@sync`) replaces the pivot rows in one transaction and keeps the primary location in sync with `employees.work_location_id`.
 - API `GET /api/v1/attendance/today` returns `work_locations[]` (id, name, lat/lng, radius_m, is_primary) next to the legacy single `work_location` object. The Flutter `AttendanceState.workLocation` getter picks the nearest allowed location from the device fix (primary while no fix exists) and blocks `checkIn` client-side when outside every geofence; the server still re-validates.
 - Route actions must match controller method names — `Route::get(..., [X::class, 'index'])` broke silently as a 500 (`BadMethodCallException`) when the method was named `locations`.
+
+## Geofence shapes (circle / polygon)
+- `work_locations.geofence_type` (`circle|polygon`) + `geofence_polygon` (JSON `[[lat,lng],…]`, ≥3 vertices). Polygon rows keep `latitude`/`longitude` at the vertex centroid and `geofence_radius_m` at the farthest vertex, so map widgets and legacy readers still work.
+- `App\Support\Geo` owns the math: `pointInPolygon()` (ray casting), `distanceToPolygonMeters()` (0 inside, min edge distance outside), `polygonAreaSqm()`. `WorkLocation::containsPoint()`/`geofencePayload()` switch on `geofence_type`.
+- `AttendanceService::resolveLocation()` rejects with `outside_geofence` and `context.geofence = 'polygon'` when the nearest assigned site is a polygon the fix sits outside of.
+- Admin UI: `admin/partials/location-picker.blade.php` toggles circle/polygon tabs, draws vertices on Leaflet, writes the hidden `geofence_polygon` field; `locations-map-live.blade.php` renders polygons and the computed area on index/show.
+- Flutter mirrors the math in `lib/core/utils/geo.dart` (`pointInPolygon`), used by `AttendanceState` (nearest-location pick) and the attendance/profile screens. The server stays authoritative.
+- Tests: `tests/Feature/PolygonGeofenceTest.php`, `mobile/test/geo_test.dart`.
+
+## Employee form & bulk import
+- Work locations are assigned inline: the form renders one checkbox row per location plus a `primary_location_id` radio (`locations_submitted=1` marks that the block was posted, so clearing every checkbox really detaches all sites). `EmployeeLocationAssigner::sync()` is the single writer for `employee_work_locations` + `employees.work_location_id` and is shared with `/admin/transfers/locations`. Import format is detected from the client extension and, when missing, from the file signature (uploaded temp paths have no extension) — CSV also sniffs BOM/bidi marks, Windows-1256 and `;`/tab delimiters. `termination_date` and `national_id` are no longer collected or displayed anywhere (the column is dropped by `2026_12_21_160000_drop_national_id_from_employees_table`); identity is keyed on `employee_number`, which is also the import template's first column and match key.
+- The employee form keeps only core identity + org fields; `national_id`, `birth_date`, schedule timing fields (`daily_hours`, `start_time`, `end_time`, `grace_minutes`) and the schedule picker are gone — timings come from the resolved work schedule, and the DB defaults (8h / 08:00–16:00) apply on create.
+- `department_id` / `job_position_id` default to the first department/position in the select; `EmployeeController::validated()` fills them with `??=` when a request omits them.
+- `+` buttons next to «القسم» / «المسمى الوظيفي» open a quick-add modal backed by `POST admin/departments/quick` and `POST admin/job-positions/quick` (JSON `{id,name}`, gated by `departments.create` / `job-positions.create`). Codes are slugged and de-duplicated in `uniqueCode()`.
+- Bulk import: `/admin/employees/import` (`Admin\EmployeeImportController` + `App\Services\Employees\EmployeeImporter`). XLSX/CSV upload, header aliases in Arabic and English, upsert keyed on `employee_number`, per-row transactions, report (`rows/created/updated/skipped/errors`) flashed as `import_report`. Defaults for department/position/location/type/status/hire date fill any cell a row leaves empty. Template download generates an XLSX with a sample row and an allowed-values sheet.
+- Tests: `tests/Feature/EmployeeImportTest.php`, `tests/Feature/EmployeeQuickCreateTest.php`, `tests/Feature/EmployeeMultiLocationFormTest.php`.
 
 ## Leave balance guards
 - `LeaveBalanceService::requestedQuantity()` derives `[quantity, unit]` from `days`/`hours` once; `deductForRequest()` throws `InvalidArgumentException` when the derived minutes are `<= 0`, so a zero-duration request can never write a `leave_balance_transactions` row with a null `quantity` (that used to surface as a MySQL integrity 500 on approve).

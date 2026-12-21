@@ -25,7 +25,6 @@ class Employee extends Model
         'full_name_en',
         'phone',
         'email',
-        'national_id',
         'avatar_path',
         'gender',
         'birth_date',

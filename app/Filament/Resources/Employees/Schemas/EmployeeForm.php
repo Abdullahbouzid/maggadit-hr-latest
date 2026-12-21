@@ -42,10 +42,6 @@ class EmployeeForm
                                     TextInput::make('full_name_en')
                                         ->label('الاسم الكامل (إنجليزي)')
                                         ->maxLength(255),
-                                    TextInput::make('national_id')
-                                        ->label('الرقم الوطني')
-                                        ->maxLength(30)
-                                        ->unique(ignoreRecord: true),
                                     Select::make('gender')
                                         ->label('الجنس')
                                         ->options(Gender::class),

@@ -11,6 +11,11 @@
       <p class="page-desc">{{ $employees->total() }} {{ __('موظف · بيانات الموظفين ومواقع العمل والمديرين المباشرين') }}</p>
     </div>
     <div class="page-actions">
+      @can('employees.create')
+        <a class="btn btn-outline" href="{{ route('admin.employees.import') }}">
+          <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-upload"></use></svg> {{ __('استرداد') }}
+        </a>
+      @endcan
       <a class="btn btn-outline" href="{{ route('admin.reports.export') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-download"></use></svg> {{ __('تصدير القائمة') }}
       </a>
@@ -90,15 +95,41 @@
     </div>
   </div>
 
+  <form method="POST" action="{{ route('admin.employees.bulk') }}" id="bulk-form">
+    @csrf
+  </form>
+
   <div class="card">
+    @can('employees.update')
+      <div class="bulk-bar" id="bulk-bar" hidden>
+        <div class="bulk-count">
+          <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-user-check"></use></svg>
+          <span id="bulk-count">0</span> {{ __('موظف محدد') }}
+        </div>
+        <div class="row" style="gap:8px">
+          <button type="button" class="btn btn-ghost btn-sm" id="bulk-clear">{{ __('إلغاء التحديد') }}</button>
+          <button type="button" class="btn btn-primary btn-sm" id="bulk-open">
+            <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-edit"></use></svg>
+            {{ __('تعديل جماعي') }}
+          </button>
+        </div>
+      </div>
+    @endcan
     <div class="table-wrap">
       <table class="tbl">
         <thead>
-          <tr><th>{{ __('الموظف') }}</th><th>{{ __('القسم') }}</th><th>{{ __('المسمى الوظيفي') }}</th><th>{{ __('الموقع') }}</th><th>{{ __('الدوام') }}</th><th>{{ __('الهاتف') }}</th><th>{{ __('الحالة') }}</th><th>{{ __('إجراءات') }}</th></tr>
+          <tr>
+            @can('employees.update')
+              <th style="width:38px"><input type="checkbox" id="bulk-all" form="bulk-form" aria-label="{{ __('تحديد الكل') }}"></th>
+            @endcan
+            <th>{{ __('الموظف') }}</th><th>{{ __('القسم') }}</th><th>{{ __('المسمى الوظيفي') }}</th><th>{{ __('الموقع') }}</th><th>{{ __('الدوام') }}</th><th>{{ __('الهاتف') }}</th><th>{{ __('الحالة') }}</th><th>{{ __('إجراءات') }}</th></tr>
         </thead>
         <tbody>
           @forelse ($employees as $employee)
             <tr>
+              @can('employees.update')
+                <td><input type="checkbox" class="bulk-check" name="employee_ids[]" value="{{ $employee->id }}" form="bulk-form" aria-label="{{ $employee->full_name_ar }}"></td>
+              @endcan
               <td>
                 <div class="person">
                   <span class="avatar">{{ mb_substr($employee->full_name_ar, 0, 1) }}</span>
@@ -132,11 +163,178 @@
               </td>
             </tr>
           @empty
-            <tr><td colspan="8" class="muted" style="text-align:center;padding:30px">{{ __('لا يوجد موظفون مطابقون.') }}</td></tr>
+            <tr><td colspan="9" class="muted" style="text-align:center;padding:30px">{{ __('لا يوجد موظفون مطابقون.') }}</td></tr>
           @endforelse
         </tbody>
       </table>
     </div>
     @include('admin.partials.pagination', ['paginator' => $employees])
   </div>
+
+@can('employees.update')
+  <div class="modal-backdrop" id="bulk-modal" style="display:none" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="bulk-title">
+      <div class="modal-head">
+        <div class="card-title" id="bulk-title">{{ __('تعديل جماعي') }}</div>
+        <div class="muted small" style="margin-inline-start:auto"><span id="bulk-modal-count">0</span> {{ __('موظف محدد') }}</div>
+      </div>
+      <div class="modal-body">
+        <p class="small muted" style="margin-top:0">{{ __('اترك أي حقل على «بدون تغيير» ليحتفظ الموظفون بقيمته الحالية.') }}</p>
+
+        <div class="form-grid two">
+          <div class="field">
+            <label>{{ __('القسم') }}</label>
+            <select class="select" name="department_id" form="bulk-form">
+              <option value="">{{ __('بدون تغيير') }}</option>
+              @foreach ($departments as $department)
+                <option value="{{ $department->id }}">{{ $department->name_ar }}</option>
+              @endforeach
+            </select>
+          </div>
+          <div class="field">
+            <label>{{ __('المسمى الوظيفي') }}</label>
+            <select class="select" name="job_position_id" form="bulk-form">
+              <option value="">{{ __('بدون تغيير') }}</option>
+              @foreach ($positions as $position)
+                <option value="{{ $position->id }}">{{ $position->title_ar }}</option>
+              @endforeach
+            </select>
+          </div>
+        </div>
+
+        <div class="field mt-16">
+          <label>{{ __('مواقع العمل') }}</label>
+          <div class="loc-tabs">
+            @foreach ($locations as $location)
+              <label class="loc-tab" data-bulk-loc-tab title="{{ $location->name_ar }} · {{ $location->code }} · {{ $location->city ?? '—' }}">
+                <input class="bulk-loc" type="checkbox" name="work_locations[]" value="{{ $location->id }}" form="bulk-form">
+                <span class="loc-tab-mark" aria-hidden="true">
+                  <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-check"></use></svg>
+                </span>
+                <span class="loc-tab-name">{{ $location->name_ar }}</span>
+                <span class="loc-tab-code mono">{{ $location->code }}</span>
+              </label>
+            @endforeach
+          </div>
+        </div>
+
+        <div class="form-grid two mt-8">
+          <div class="field">
+            <label>{{ __('طريقة الإسناد') }}</label>
+            <select class="select" name="location_mode" form="bulk-form">
+              <option value="append">{{ __('إضافة إلى المواقع الحالية') }}</option>
+              <option value="replace">{{ __('استبدال المواقع الحالية') }}</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>{{ __('الموقع الأساسي') }}</label>
+            <label class="check-row">
+              <input type="checkbox" name="make_primary" value="1" form="bulk-form" id="bulk-primary" disabled>
+              <span>{{ __('تعيين أول موقع محدد كموقع أساسي') }}</span>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-bulk-close>{{ __('إلغاء') }}</button>
+        <button type="submit" class="btn btn-primary" form="bulk-form">{{ __('تطبيق على المحددين') }}</button>
+      </div>
+    </div>
+  </div>
+@endcan
+
+@push('scripts')
+  <script>
+    (function () {
+      var form = document.getElementById('bulk-form');
+      if (!form) return;
+
+      var bar = document.getElementById('bulk-bar');
+      var countEl = document.getElementById('bulk-count');
+      var modalCount = document.getElementById('bulk-modal-count');
+      var all = document.getElementById('bulk-all');
+      var modal = document.getElementById('bulk-modal');
+      var openBtn = document.getElementById('bulk-open');
+      var clearBtn = document.getElementById('bulk-clear');
+      var primary = document.getElementById('bulk-primary');
+      var checks = Array.prototype.slice.call(document.querySelectorAll('.bulk-check'));
+      var locChecks = Array.prototype.slice.call(document.querySelectorAll('.bulk-loc'));
+
+      function selected() {
+        return checks.filter(function (box) { return box.checked; });
+      }
+
+      function refresh() {
+        var total = selected().length;
+
+        if (bar) bar.hidden = total === 0;
+        if (countEl) countEl.textContent = total;
+        if (modalCount) modalCount.textContent = total;
+        if (all) {
+          all.checked = total > 0 && total === checks.length;
+          all.indeterminate = total > 0 && total < checks.length;
+        }
+
+        var anyLocation = locChecks.some(function (box) { return box.checked; });
+        if (primary) {
+          primary.disabled = !anyLocation;
+          if (!anyLocation) primary.checked = false;
+        }
+      }
+
+      function openModal() {
+        if (selected().length === 0) return;
+        modal.style.display = 'grid';
+        modal.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeModal() {
+        modal.style.display = 'none';
+        modal.setAttribute('aria-hidden', 'true');
+      }
+
+      checks.forEach(function (box) { box.addEventListener('change', refresh); });
+
+      if (all) {
+        all.addEventListener('change', function () {
+          checks.forEach(function (box) { box.checked = all.checked; });
+          refresh();
+        });
+      }
+
+      if (clearBtn) {
+        clearBtn.addEventListener('click', function () {
+          checks.forEach(function (box) { box.checked = false; });
+          if (all) all.checked = false;
+          refresh();
+        });
+      }
+
+      if (openBtn) openBtn.addEventListener('click', openModal);
+
+      document.querySelectorAll('[data-bulk-close]').forEach(function (btn) {
+        btn.addEventListener('click', closeModal);
+      });
+
+      if (modal) {
+        modal.addEventListener('click', function (event) {
+          if (event.target === modal) closeModal();
+        });
+      }
+
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && modal && modal.style.display !== 'none') closeModal();
+      });
+
+      locChecks.forEach(function (box) {
+        box.addEventListener('change', function () {
+          box.closest('.loc-tab').classList.toggle('is-checked', box.checked);
+          refresh();
+        });
+      });
+
+      refresh();
+    })();
+  </script>
+@endpush
 @endsection

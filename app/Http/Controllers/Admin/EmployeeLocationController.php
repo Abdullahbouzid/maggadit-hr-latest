@@ -6,9 +6,9 @@ use App\Models\Employee;
 use App\Models\WorkLocation;
 use App\Services\Attendance\AttendanceService;
 use App\Services\Audit\AuditLogger;
+use App\Services\Employees\EmployeeLocationAssigner;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class EmployeeLocationController extends Controller
@@ -30,7 +30,7 @@ class EmployeeLocationController extends Controller
         ]);
     }
 
-    public function sync(Request $request, Employee $employee): RedirectResponse
+    public function sync(Request $request, Employee $employee, EmployeeLocationAssigner $assigner): RedirectResponse
     {
         abort_unless($request->user()->can('employees.transfer'), 403);
 
@@ -42,35 +42,19 @@ class EmployeeLocationController extends Controller
             'valid_to' => ['nullable', 'date', 'after_or_equal:valid_from'],
         ]);
 
-        $ids = collect($data['locations'] ?? [])->map(fn ($id) => (int) $id)->unique()->values();
-        $primaryId = (int) ($data['primary'] ?? 0);
-
-        if ($primaryId > 0) {
-            $ids->push($primaryId);
-        }
-
-        $ids = $ids->unique()->values();
-        $primaryId = $primaryId > 0 ? $primaryId : (int) ($employee->work_location_id ?? $ids->first());
-
-        DB::transaction(function () use ($employee, $ids, $primaryId, $data): void {
-            $employee->locations()->sync(
-                $ids->mapWithKeys(fn (int $id) => [$id => [
-                    'is_primary' => $id === $primaryId,
-                    'valid_from' => $data['valid_from'] ?? null,
-                    'valid_to' => $data['valid_to'] ?? null,
-                ]])->all()
-            );
-
-            if ($primaryId > 0) {
-                $employee->forceFill(['work_location_id' => $primaryId])->save();
-            }
-        });
+        $result = $assigner->sync(
+            $employee,
+            $data['locations'] ?? [],
+            isset($data['primary']) ? (int) $data['primary'] : null,
+            $data['valid_from'] ?? null,
+            $data['valid_to'] ?? null,
+        );
 
         AuditLogger::log(
             'employee.locations.synced',
             __('تحديث مواقع العمل المسموح بها للموظف ').$employee->full_name_ar,
             $employee,
-            ['locations' => $ids->all(), 'primary' => $primaryId],
+            ['locations' => $result['ids'], 'primary' => $result['primary']],
         );
 
         return redirect()

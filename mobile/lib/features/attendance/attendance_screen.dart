@@ -134,8 +134,12 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                             ),
                             Expanded(
                               child: _Metric(
-                                label: 'نطاق السماح',
-                                value: '$radius م',
+                                label: location?.isPolygon == true
+                                    ? 'نطاق مضلع'
+                                    : 'نطاق السماح',
+                                value: location?.isPolygon == true
+                                    ? 'رسم دقيق'
+                                    : '$radius م',
                               ),
                             ),
                             Expanded(
@@ -165,7 +169,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                                 const SizedBox(width: 7),
                                 Expanded(
                                   child: Text(
-                                    'أنت خارج نطاق العمل بمسافة ${(distance - radius).clamp(0, 99999)} متر. اقترب من الموقع لتفعيل زر التسجيل.',
+                                    'أنت خارج نطاق العمل بمسافة ${state.outsideByMeters} متر. اقترب من الموقع لتفعيل زر التسجيل.',
                                     style: const TextStyle(
                                       fontSize: 11,
                                       color: AppColors.danger600,
@@ -268,7 +272,9 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                             children: [
                               for (final item in state.allowedLocations)
                                 MBadge(
-                                  '${item.name} · ${item.radiusM}م',
+                                  item.isPolygon
+                                      ? '${item.name} · مضلع'
+                                      : '${item.name} · ${item.radiusM}م',
                                   tone: item.id == location?.id
                                       ? (inside
                                             ? BadgeTone.success

@@ -13,6 +13,17 @@ int _toInt(dynamic value, [int fallback = 0]) {
   return int.tryParse('${value ?? ''}') ?? fallback;
 }
 
+List<List<double>> _parsePolygon(dynamic value) {
+  if (value is! List) return const [];
+  final points = <List<double>>[];
+  for (final pair in value) {
+    if (pair is List && pair.length >= 2) {
+      points.add([_toDouble(pair[0]), _toDouble(pair[1])]);
+    }
+  }
+  return points;
+}
+
 class WorkLocationInfo {
   const WorkLocationInfo({
     required this.id,
@@ -21,6 +32,7 @@ class WorkLocationInfo {
     required this.longitude,
     required this.radiusM,
     this.isPrimary = false,
+    this.polygon = const [],
   });
 
   final int id;
@@ -30,6 +42,11 @@ class WorkLocationInfo {
   final int radiusM;
   final bool isPrimary;
 
+  /// Vertices of a drawn geofence as `[lat, lng]`; empty for circular sites.
+  final List<List<double>> polygon;
+
+  bool get isPolygon => polygon.length >= 3;
+
   factory WorkLocationInfo.fromJson(Map<String, dynamic> json) =>
       WorkLocationInfo(
         id: _toInt(json['id']),
@@ -38,6 +55,7 @@ class WorkLocationInfo {
         longitude: _toDouble(json['longitude']),
         radiusM: _toInt(json['radius_m'], 100),
         isPrimary: json['is_primary'] == true,
+        polygon: _parsePolygon(json['polygon']),
       );
 
   Map<String, dynamic> toJson() => {
@@ -47,6 +65,7 @@ class WorkLocationInfo {
     'longitude': longitude,
     'radius_m': radiusM,
     'is_primary': isPrimary,
+    'polygon': polygon,
   };
 }
 

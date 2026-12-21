@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\EmployeeController;
+use App\Http\Controllers\Admin\EmployeeImportController;
 use App\Http\Controllers\Admin\EmployeeLocationController;
 use App\Http\Controllers\Admin\HolidayController;
 use App\Http\Controllers\Admin\JobPositionController;
@@ -68,6 +69,10 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::get('/employees', [EmployeeController::class, 'index'])->name('employees.index');
     Route::get('/employees/create', [EmployeeController::class, 'create'])->name('employees.create');
     Route::post('/employees', [EmployeeController::class, 'store'])->name('employees.store');
+    Route::post('/employees/bulk', [EmployeeController::class, 'bulkUpdate'])->name('employees.bulk');
+    Route::get('/employees/import', [EmployeeImportController::class, 'index'])->name('employees.import');
+    Route::get('/employees/import/template', [EmployeeImportController::class, 'template'])->name('employees.import.template');
+    Route::post('/employees/import', [EmployeeImportController::class, 'store'])->name('employees.import.store');
     Route::get('/employees/{employee}', [EmployeeController::class, 'show'])->name('employees.show');
     Route::get('/employees/{employee}/edit', [EmployeeController::class, 'edit'])->name('employees.edit');
     Route::put('/employees/{employee}', [EmployeeController::class, 'update'])->name('employees.update');
@@ -92,6 +97,7 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::get('/departments', [DepartmentController::class, 'index'])->name('departments.index');
     Route::get('/departments/create', [DepartmentController::class, 'create'])->name('departments.create');
     Route::post('/departments', [DepartmentController::class, 'store'])->name('departments.store');
+    Route::post('/departments/quick', [DepartmentController::class, 'quickStore'])->name('departments.quick');
     Route::get('/departments/{department}', [DepartmentController::class, 'show'])->name('departments.show');
     Route::get('/departments/{department}/edit', [DepartmentController::class, 'edit'])->name('departments.edit');
     Route::put('/departments/{department}', [DepartmentController::class, 'update'])->name('departments.update');
@@ -100,6 +106,7 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::get('/job-positions', [JobPositionController::class, 'index'])->name('job-positions.index');
     Route::get('/job-positions/create', [JobPositionController::class, 'create'])->name('job-positions.create');
     Route::post('/job-positions', [JobPositionController::class, 'store'])->name('job-positions.store');
+    Route::post('/job-positions/quick', [JobPositionController::class, 'quickStore'])->name('job-positions.quick');
     Route::get('/job-positions/{position}', [JobPositionController::class, 'show'])->name('job-positions.show');
     Route::get('/job-positions/{position}/edit', [JobPositionController::class, 'edit'])->name('job-positions.edit');
     Route::put('/job-positions/{position}', [JobPositionController::class, 'update'])->name('job-positions.update');

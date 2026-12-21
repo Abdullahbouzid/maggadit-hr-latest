@@ -10,8 +10,8 @@ use App\Models\EmployeeLeaveBalance;
 use App\Models\JobPosition;
 use App\Models\WorkLocation;
 use App\Services\Attendance\AttendanceService;
-use App\Models\WorkSchedule;
 use App\Services\Audit\AuditLogger;
+use App\Services\Employees\EmployeeLocationAssigner;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -39,6 +39,7 @@ class EmployeeController extends Controller
         return view('admin.employees.index', [
             'employees' => $query->orderBy('employee_number')->paginate(15)->withQueryString(),
             'departments' => Department::query()->orderBy('name_ar')->get(),
+            'positions' => JobPosition::query()->orderBy('title_ar')->get(),
             'locations' => WorkLocation::query()->orderBy('name_ar')->get(),
             'statuses' => EmployeeStatus::cases(),
             'counts' => [
@@ -50,23 +51,114 @@ class EmployeeController extends Controller
         ]);
     }
 
+    public function bulkUpdate(Request $request, EmployeeLocationAssigner $locations): RedirectResponse
+    {
+        abort_unless($request->user()->can('employees.update'), 403);
+
+        $data = $request->validate([
+            'employee_ids' => ['required', 'array', 'min:1'],
+            'employee_ids.*' => ['integer', 'exists:employees,id'],
+            'department_id' => ['nullable', 'integer', 'exists:departments,id'],
+            'job_position_id' => ['nullable', 'integer', 'exists:job_positions,id'],
+            'work_locations' => ['nullable', 'array'],
+            'work_locations.*' => ['integer', 'exists:work_locations,id'],
+            'location_mode' => ['nullable', 'in:append,replace'],
+            'make_primary' => ['nullable', 'boolean'],
+        ], [
+            'employee_ids.required' => __('اختر موظفاً واحداً على الأقل من الجدول.'),
+        ]);
+
+        $employeeIds = collect($data['employee_ids'])->map(fn ($id) => (int) $id)->unique()->values();
+
+        $attributes = array_filter([
+            'department_id' => $data['department_id'] ?? null,
+            'job_position_id' => $data['job_position_id'] ?? null,
+        ], fn ($value): bool => $value !== null && $value !== '');
+
+        $locationIds = collect($data['work_locations'] ?? [])
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->values()
+            ->all();
+
+        $mode = $data['location_mode'] ?? 'append';
+        $makePrimary = (bool) ($data['make_primary'] ?? false);
+
+        if ($attributes === [] && $locationIds === []) {
+            return back()->withErrors(['employee_ids' => __('اختر قسماً أو مسمى وظيفياً أو موقع عمل واحداً على الأقل.')]);
+        }
+
+        if ($mode === 'replace' && $locationIds === []) {
+            return back()->withErrors(['work_locations' => __('اختر موقعاً واحداً على الأقل عند اختيار «استبدال المواقع الحالية».')]);
+        }
+
+        $updated = 0;
+
+        DB::transaction(function () use ($employeeIds, $attributes, $locationIds, $mode, $makePrimary, $locations, &$updated): void {
+            $employees = Employee::query()->whereKey($employeeIds)->get();
+
+            foreach ($employees as $employee) {
+                if ($attributes !== []) {
+                    $employee->update($attributes);
+                }
+
+                if ($locationIds !== []) {
+                    $current = $employee->locations()
+                        ->pluck('work_locations.id')
+                        ->map(fn ($id) => (int) $id)
+                        ->all();
+
+                    $target = $mode === 'replace'
+                        ? $locationIds
+                        : array_values(array_unique([...$current, ...$locationIds]));
+
+                    $locations->sync($employee, $target, $makePrimary ? $locationIds[0] : null);
+                }
+
+                $updated++;
+            }
+        });
+
+        AuditLogger::log(
+            'employee.bulk_updated',
+            __('تعديل جماعي لبيانات :count موظف.', ['count' => $updated]),
+            null,
+            [
+                'employees' => $employeeIds->all(),
+                'attributes' => $attributes,
+                'locations' => $locationIds,
+                'location_mode' => $mode,
+                'make_primary' => $makePrimary,
+            ],
+        );
+
+        return back()->with('status', __('تم تحديث بيانات :count موظف.', ['count' => $updated]));
+    }
+
     public function create(): View
     {
         return view('admin.employees.create', [
             'departments' => Department::query()->orderBy('name_ar')->get(),
             'positions' => JobPosition::query()->orderBy('title_ar')->get(),
-            'locations' => WorkLocation::query()->orderBy('name_ar')->get(),
-            'schedules' => WorkSchedule::query()->orderBy('name')->get(),
+            'locations' => WorkLocation::query()->where('is_active', true)->orderBy('name_ar')->get(),
             'managers' => Employee::query()->orderBy('full_name_ar')->get(),
             'statuses' => EmployeeStatus::cases(),
+            'assignedLocationIds' => [],
+            'primaryLocationId' => null,
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, EmployeeLocationAssigner $locations): RedirectResponse
     {
         abort_unless($request->user()->can('employees.create'), 403);
 
-        $employee = Employee::query()->create($this->validated($request));
+        $employee = DB::transaction(function () use ($request, $locations): Employee {
+            $employee = Employee::query()->create($this->validated($request));
+
+            $this->assignLocations($request, $employee, $locations);
+
+            return $employee;
+        });
 
         AuditLogger::log('employee.created', __('إضافة موظف: ').$employee->full_name_ar, $employee);
 
@@ -124,17 +216,22 @@ class EmployeeController extends Controller
             'departments' => Department::query()->orderBy('name_ar')->get(),
             'positions' => JobPosition::query()->orderBy('title_ar')->get(),
             'locations' => WorkLocation::query()->orderBy('name_ar')->get(),
-            'schedules' => WorkSchedule::query()->orderBy('name')->get(),
             'managers' => Employee::query()->whereKeyNot($employee->id)->orderBy('full_name_ar')->get(),
             'statuses' => EmployeeStatus::cases(),
+            'assignedLocationIds' => $this->assignedLocationIds($employee),
+            'primaryLocationId' => $employee->work_location_id,
         ]);
     }
 
-    public function update(Request $request, Employee $employee): RedirectResponse
+    public function update(Request $request, Employee $employee, EmployeeLocationAssigner $locations): RedirectResponse
     {
         abort_unless($request->user()->can('employees.update'), 403);
 
-        $employee->update($this->validated($request, $employee));
+        DB::transaction(function () use ($request, $employee, $locations): void {
+            $employee->update($this->validated($request, $employee));
+
+            $this->assignLocations($request, $employee, $locations);
+        });
 
         AuditLogger::log('employee.updated', __('تعديل بيانات الموظف: ').$employee->full_name_ar, $employee);
 
@@ -171,29 +268,68 @@ class EmployeeController extends Controller
 
     private function validated(Request $request, ?Employee $employee = null): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'employee_number' => ['required', 'string', 'max:20', 'unique:employees,employee_number,'.($employee?->id ?? 'NULL')],
             'full_name_ar' => ['required', 'string', 'max:255'],
             'full_name_en' => ['nullable', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:30'],
             'email' => ['nullable', 'email', 'max:255'],
-            'national_id' => ['nullable', 'string', 'max:30'],
             'gender' => ['nullable', 'in:male,female'],
-            'birth_date' => ['nullable', 'date'],
             'department_id' => ['nullable', 'exists:departments,id'],
             'job_position_id' => ['nullable', 'exists:job_positions,id'],
-            'work_location_id' => ['nullable', 'exists:work_locations,id'],
-            'work_schedule_id' => ['nullable', 'exists:work_schedules,id'],
+            'work_locations' => ['nullable', 'array'],
+            'work_locations.*' => ['integer', 'exists:work_locations,id'],
+            'primary_location_id' => ['nullable', 'integer', 'exists:work_locations,id'],
             'manager_id' => ['nullable', 'exists:employees,id', 'not_in:'.($employee?->id ?? 0)],
             'employment_type' => ['required', 'in:full_time,part_time,contract,remote'],
-            'daily_hours' => ['required', 'numeric', 'min:1', 'max:24'],
-            'start_time' => ['required', 'date_format:H:i'],
-            'end_time' => ['required', 'date_format:H:i'],
-            'grace_minutes' => ['required', 'integer', 'min:0', 'max:120'],
             'status' => ['required', 'in:active,suspended,resigned,terminated'],
             'hire_date' => ['required', 'date'],
-            'termination_date' => ['nullable', 'date', 'after_or_equal:hire_date'],
             'notes' => ['nullable', 'string', 'max:1000'],
         ]);
+
+        $data['department_id'] ??= Department::query()->orderBy('name_ar')->value('id');
+        $data['job_position_id'] ??= JobPosition::query()->orderBy('title_ar')->value('id');
+
+        return $data;
+    }
+
+    /**
+     * Location input is optional so callers that only send `work_location_id`
+     * (API, imports, tests) keep working unchanged.
+     */
+    private function assignLocations(Request $request, Employee $employee, EmployeeLocationAssigner $locations): void
+    {
+        if (! $request->boolean('locations_submitted')) {
+            return;
+        }
+
+        $ids = collect($request->input('work_locations', []))
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
+        $result = $locations->sync($employee, $ids, $request->integer('primary_location_id') ?: null);
+
+        if ($result['ids'] !== []) {
+            AuditLogger::log(
+                'employee.locations.assigned',
+                __('إسناد مواقع عمل للموظف ').$employee->full_name_ar,
+                $employee,
+                ['locations' => $result['ids'], 'primary' => $result['primary']],
+            );
+        }
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    private function assignedLocationIds(Employee $employee): array
+    {
+        $ids = $employee->locations()->pluck('work_locations.id')->map(fn ($id) => (int) $id)->all();
+
+        if ($employee->work_location_id !== null && ! in_array((int) $employee->work_location_id, $ids, true)) {
+            $ids[] = (int) $employee->work_location_id;
+        }
+
+        return $ids;
     }
 }

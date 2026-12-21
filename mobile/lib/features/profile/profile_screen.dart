@@ -15,6 +15,7 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthState>();
     final employee = auth.employee;
+    final workLocation = employee?.workLocation;
 
     return Scaffold(
       body: ListView(
@@ -85,9 +86,11 @@ class ProfileScreen extends StatelessWidget {
                       ),
                       MKeyValue(
                         label: 'نطاق الموقع',
-                        value: employee?.workLocation == null
+                        value: workLocation == null
                             ? '—'
-                            : '${employee!.workLocation!.radiusM} متر',
+                            : workLocation.isPolygon
+                            ? 'نطاق مرسوم'
+                            : '${workLocation.radiusM} متر',
                       ),
                     ],
                   ),

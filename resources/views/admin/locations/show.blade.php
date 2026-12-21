@@ -6,7 +6,13 @@
   <div class="page-head">
     <div>
       <h1 class="page-title">{{ $location->name_ar }}</h1>
-      <p class="page-desc mono">{{ $location->code }} · {{ $location->city ?? __('بدون مدينة') }} {{ __('· نطاق') }} {{ $location->geofence_radius_m }} {{ __('م') }}</p>
+      <p class="page-desc mono">{{ $location->code }} · {{ $location->city ?? __('بدون مدينة') }} ·
+        @if ($location->hasPolygon())
+          {{ __('نطاق مضلع') }} · {{ count($location->polygonPoints()) }} {{ __('رأس') }} · {{ number_format($location->geofenceAreaSqm()) }} {{ __('م²') }}
+        @else
+          {{ __('نطاق دائري') }} {{ $location->geofence_radius_m }} {{ __('م') }}
+        @endif
+      </p>
     </div>
     <div class="page-actions">
       <a class="btn btn-outline" href="{{ route('admin.employees.index', ['location' => $location->id]) }}">{{ __('موظفو الموقع') }}</a>
@@ -24,7 +30,16 @@
 
   <div class="grid g4 mb-16">
     <div class="stat" style="padding:15px"><div class="stat-top"><div><div class="stat-label">{{ __('الموظفون') }}</div><div class="stat-value" style="font-size:22px">{{ $location->employees_count }}</div></div></div></div>
-    <div class="stat" style="padding:15px"><div class="stat-top"><div><div class="stat-label">{{ __('نطاق السماح') }}</div><div class="stat-value" style="font-size:22px">{{ $location->geofence_radius_m }} <small>{{ __('م') }}</small></div></div></div></div>
+    <div class="stat" style="padding:15px"><div class="stat-top"><div>
+      <div class="stat-label">{{ $location->hasPolygon() ? __('مساحة النطاق') : __('نطاق السماح') }}</div>
+      <div class="stat-value" style="font-size:22px">
+        @if ($location->hasPolygon())
+          {{ number_format($location->geofenceAreaSqm()) }} <small>{{ __('م²') }}</small>
+        @else
+          {{ $location->geofence_radius_m }} <small>{{ __('م') }}</small>
+        @endif
+      </div>
+    </div></div></div>
     <div class="stat" style="padding:15px"><div class="stat-top"><div><div class="stat-label">{{ __('الإحداثيات') }}</div><div class="stat-value mono" style="font-size:13px;margin-top:6px">{{ number_format((float) $location->latitude, 5) }}, {{ number_format((float) $location->longitude, 5) }}</div></div></div></div>
     <div class="stat" style="padding:15px"><div class="stat-top"><div><div class="stat-label">{{ __('الحالة') }}</div><div class="stat-value" style="font-size:15px;margin-top:6px">{{ $location->is_active ? __('مفعّل') : __('موقوف') }}</div></div></div></div>
   </div>

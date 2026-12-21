@@ -5,8 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Models\Department;
 use App\Models\JobPosition;
 use App\Services\Audit\AuditLogger;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class JobPositionController extends Controller
@@ -86,6 +89,54 @@ class JobPositionController extends Controller
         AuditLogger::log('job-position.deleted', __('حذف مسمى وظيفي: ').$position->title_ar);
 
         return redirect()->route('admin.job-positions.index')->with('status', __('تم حذف المسمى الوظيفي.'));
+    }
+
+    /**
+     * Inline create used by the employee form "+" button.
+     */
+    public function quickStore(Request $request): JsonResponse
+    {
+        abort_unless($request->user()->can('job-positions.create'), 403);
+
+        $data = $request->validate([
+            'name_ar' => ['required', 'string', 'max:100'],
+            'name_en' => ['nullable', 'string', 'max:100'],
+            'department_id' => ['nullable', 'exists:departments,id'],
+        ]);
+
+        $departmentId = $data['department_id'] ?? Department::query()->orderBy('name_ar')->value('id');
+
+        if ($departmentId === null) {
+            throw ValidationException::withMessages([
+                'department_id' => __('أضف قسماً واحداً على الأقل قبل إنشاء مسمى وظيفي.'),
+            ]);
+        }
+
+        $position = JobPosition::query()->create([
+            'code' => $this->uniqueCode($data['name_en'] ?? $data['name_ar']),
+            'title_ar' => $data['name_ar'],
+            'title_en' => $data['name_en'] ?? null,
+            'department_id' => $departmentId,
+            'is_active' => true,
+        ]);
+
+        AuditLogger::log('job-position.created', __('إضافة مسمى وظيفي: ').$position->title_ar, $position);
+
+        return response()->json(['id' => $position->id, 'name' => $position->title_ar]);
+    }
+
+    private function uniqueCode(string $seed): string
+    {
+        $base = Str::upper(Str::slug($seed, '-'));
+        $base = $base === '' ? 'POS' : Str::limit($base, 12, '');
+        $code = $base;
+        $counter = 2;
+
+        while (JobPosition::withTrashed()->where('code', $code)->exists()) {
+            $code = Str::limit($base, 10, '').'-'.$counter++;
+        }
+
+        return $code;
     }
 
     private function validated(Request $request, ?JobPosition $position = null): array

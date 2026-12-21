@@ -42,8 +42,6 @@
           <div><div class="stat-label">{{ __('تاريخ التوظيف') }}</div><div class="mono">{{ $employee->hire_date?->format('Y-m-d') ?? '—' }}</div></div>
           <div><div class="stat-label">{{ __('الهاتف') }}</div><div class="mono">{{ $employee->phone ?? '—' }}</div></div>
           <div><div class="stat-label">{{ __('البريد الإلكتروني') }}</div><div class="mono">{{ $employee->email ?? '—' }}</div></div>
-          <div><div class="stat-label">{{ __('الرقم الوطني') }}</div><div class="mono">{{ $employee->national_id ?? '—' }}</div></div>
-          <div><div class="stat-label">{{ __('تاريخ انتهاء الخدمة') }}</div><div class="mono">{{ $employee->termination_date?->format('Y-m-d') ?? '—' }}</div></div>
         </div>
       </div>
     </div>

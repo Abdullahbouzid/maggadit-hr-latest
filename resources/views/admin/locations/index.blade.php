@@ -32,7 +32,14 @@
               <td class="small">{{ $location->city ?? '—' }}</td>
               <td class="small">{{ $location->address ?? '—' }}</td>
               <td class="small mono">{{ number_format((float) $location->latitude, 5) }}, {{ number_format((float) $location->longitude, 5) }}</td>
-              <td class="num">{{ $location->geofence_radius_m }} {{ __('م') }}</td>
+              <td class="num">
+                @if ($location->hasPolygon())
+                  <span class="badge b-info no-dot">{{ __('مضلع') }}</span>
+                  <div class="sub mono">{{ number_format($location->geofenceAreaSqm()) }} {{ __('م²') }}</div>
+                @else
+                  {{ $location->geofence_radius_m }} {{ __('م') }}
+                @endif
+              </td>
               <td class="small">{{ $location->manager?->full_name_ar ?? '—' }}</td>
               <td class="num">{{ $location->employees_count }}</td>
               <td><span class="badge {{ $location->is_active ? 'b-success' : 'b-neutral' }}">{{ $location->is_active ? __('مفعّل') : __('موقوف') }}</span></td>

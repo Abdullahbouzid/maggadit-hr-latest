@@ -75,9 +75,7 @@ class AuthController extends Controller
             'work_location' => $employee->workLocation ? [
                 'id' => $employee->workLocation->id,
                 'name' => $employee->workLocation->name_ar,
-                'latitude' => (float) $employee->workLocation->latitude,
-                'longitude' => (float) $employee->workLocation->longitude,
-                'radius_m' => (int) $employee->workLocation->geofence_radius_m,
+                ...$employee->workLocation->geofencePayload(),
             ] : null,
             'daily_hours' => (float) $employee->daily_hours,
             'schedule' => $employee->workSchedule ? [

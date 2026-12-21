@@ -480,16 +480,16 @@ class AttendanceService
                     (float) $location->latitude,
                     (float) $location->longitude,
                 ),
+                'gap' => $location->distanceToGeofence($point->latitude, $point->longitude),
             ];
-        })->sortBy('distance')->values();
+        })->sortBy('gap')->values();
 
         foreach ($measured as $candidate) {
             /** @var WorkLocation $location */
             $location = $candidate['location'];
-            $distance = (float) $candidate['distance'];
 
-            if ($distance <= (float) $location->geofence_radius_m) {
-                return [$location, $distance];
+            if ($location->containsPoint($point->latitude, $point->longitude)) {
+                return [$location, (float) $candidate['distance']];
             }
         }
 
@@ -497,8 +497,13 @@ class AttendanceService
         /** @var WorkLocation $location */
         $location = $nearest['location'];
         $distance = (float) $nearest['distance'];
+        $gap = (float) $nearest['gap'];
 
         $this->logEvent($employee, null, $type, $point, $distance, 'rejected', 'outside_geofence', null, $location);
+
+        if ($location->hasPolygon()) {
+            throw AttendanceException::outsidePolygon((int) round($gap), $location->name_ar);
+        }
 
         throw AttendanceException::outsideGeofence(
             (int) round($distance),

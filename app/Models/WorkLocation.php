@@ -25,6 +25,8 @@ class WorkLocation extends Model
         'latitude',
         'longitude',
         'geofence_radius_m',
+        'geofence_type',
+        'geofence_polygon',
         'phone',
         'manager_id',
         'is_active',
@@ -37,6 +39,7 @@ class WorkLocation extends Model
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',
             'geofence_radius_m' => 'integer',
+            'geofence_polygon' => 'array',
             'is_active' => 'boolean',
         ];
     }
@@ -78,6 +81,77 @@ class WorkLocation extends Model
 
     public function containsPoint(float $latitude, float $longitude): bool
     {
+        if ($this->hasPolygon()) {
+            return Geo::pointInPolygon($latitude, $longitude, $this->polygonPoints());
+        }
+
         return $this->distanceTo($latitude, $longitude) <= $this->geofence_radius_m;
+    }
+
+    public function isPolygon(): bool
+    {
+        return $this->geofence_type === 'polygon';
+    }
+
+    /**
+     * @return array<int, array{0: float, 1: float}>
+     */
+    public function polygonPoints(): array
+    {
+        $polygon = $this->geofence_polygon;
+
+        if (! is_array($polygon)) {
+            return [];
+        }
+
+        return array_values(array_filter(array_map(
+            fn ($pair): ?array => is_array($pair) && count($pair) >= 2 && is_numeric($pair[0]) && is_numeric($pair[1])
+                ? [(float) $pair[0], (float) $pair[1]]
+                : null,
+            $polygon,
+        )));
+    }
+
+    public function hasPolygon(): bool
+    {
+        return $this->isPolygon() && count($this->polygonPoints()) >= 3;
+    }
+
+    /**
+     * Distance in meters from the point to the allowed area (0 when inside).
+     */
+    public function distanceToGeofence(float $latitude, float $longitude): float
+    {
+        if ($this->hasPolygon()) {
+            return Geo::distanceToPolygonMeters($latitude, $longitude, $this->polygonPoints());
+        }
+
+        return max(0.0, $this->distanceTo($latitude, $longitude) - (float) $this->geofence_radius_m);
+    }
+
+    /**
+     * Geofence shape shared with the mobile app so it can block the punch
+     * button before the request reaches the server.
+     *
+     * @return array<string, mixed>
+     */
+    public function geofencePayload(): array
+    {
+        return [
+            'latitude' => (float) $this->latitude,
+            'longitude' => (float) $this->longitude,
+            'radius_m' => (int) $this->geofence_radius_m,
+            'geofence_type' => $this->hasPolygon() ? 'polygon' : 'circle',
+            'polygon' => $this->hasPolygon() ? $this->polygonPoints() : null,
+        ];
+    }
+
+    public function geofenceAreaSqm(): float
+    {
+        if ($this->hasPolygon()) {
+            return Geo::polygonAreaSqm($this->polygonPoints());
+        }
+
+        return M_PI * ((float) $this->geofence_radius_m) ** 2;
     }
 }

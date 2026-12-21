@@ -19,7 +19,11 @@
     </div>
     <div class="field"><label>{{ __('خط العرض') }}</label><input class="input mono" type="number" step="0.0000001" name="latitude" value="{{ old('latitude', $location?->latitude) }}" required></div>
     <div class="field"><label>{{ __('خط الطول') }}</label><input class="input mono" type="number" step="0.0000001" name="longitude" value="{{ old('longitude', $location?->longitude) }}" required></div>
-    <div class="field"><label>{{ __('نطاق السماح (متر)') }}</label><input class="input mono" type="number" min="10" max="5000" name="geofence_radius_m" value="{{ old('geofence_radius_m', $location?->geofence_radius_m ?? 100) }}" required></div>
+    <div class="field">
+      <label>{{ __('نطاق السماح (متر)') }}</label>
+      <input class="input mono" type="number" min="10" max="5000" name="geofence_radius_m" value="{{ old('geofence_radius_m', $location?->geofence_radius_m ?? 100) }}">
+      <div class="small muted" style="margin-top:4px">{{ __('يُستخدم في وضع الدائرة، ويُحسب تلقائياً في وضع المضلع.') }}</div>
+    </div>
   </div>
   <div class="field mt-8"><label>{{ __('ملاحظات') }}</label><input class="input" name="notes" value="{{ old('notes', $location?->notes) }}"></div>
   <div class="row wrap mt-8" style="gap:18px">

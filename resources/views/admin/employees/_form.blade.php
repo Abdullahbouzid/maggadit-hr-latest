@@ -1,4 +1,8 @@
-@php($employee = $employee ?? null)
+@php
+  $employee = $employee ?? null;
+  $departmentDefault = old('department_id', $employee?->department_id ?? $departments->first()?->id);
+  $positionDefault = old('job_position_id', $employee?->job_position_id ?? $positions->first()?->id);
+@endphp
 <form method="POST" action="{{ $employee ? route('admin.employees.update', $employee) : route('admin.employees.store') }}">
   @csrf
   @if ($employee) @method('PUT') @endif
@@ -10,7 +14,6 @@
     <div class="field"><label>{{ __('الاسم بالإنجليزية') }}</label><input class="input" name="full_name_en" value="{{ old('full_name_en', $employee?->full_name_en) }}"></div>
     <div class="field"><label>{{ __('الهاتف') }}</label><input class="input mono" name="phone" value="{{ old('phone', $employee?->phone) }}"></div>
     <div class="field"><label>{{ __('البريد الإلكتروني') }}</label><input class="input mono" type="email" name="email" value="{{ old('email', $employee?->email) }}"></div>
-    <div class="field"><label>{{ __('الرقم الوطني') }}</label><input class="input mono" name="national_id" value="{{ old('national_id', $employee?->national_id) }}"></div>
     <div class="field">
       <label>{{ __('الجنس') }}</label>
       <select class="select" name="gender">
@@ -19,7 +22,6 @@
         <option value="female" @selected(old('gender', $employee?->gender?->value) === 'female')>{{ __('أنثى') }}</option>
       </select>
     </div>
-    <div class="field"><label>{{ __('تاريخ الميلاد') }}</label><input class="input mono" type="date" name="birth_date" value="{{ old('birth_date', $employee?->birth_date?->toDateString()) }}"></div>
     <div class="field"><label>{{ __('تاريخ التوظيف') }}</label><input class="input mono" type="date" name="hire_date" value="{{ old('hire_date', $employee?->hire_date?->toDateString() ?? now()->toDateString()) }}" required></div>
   </div>
 
@@ -27,39 +29,48 @@
   <div class="card-title" style="font-size:13px;margin-bottom:10px">{{ __('التنظيم وموقع العمل') }}</div>
   <div class="form-grid three">
     <div class="field">
-      <label>{{ __('القسم') }}</label>
-      <select class="select" name="department_id">
-        <option value="">{{ __('بدون') }}</option>
+      <label style="display:flex;align-items:center;justify-content:flex-start;gap:6px">
+        <span>{{ __('القسم') }}</span>
+        @can('departments.create')
+          <button type="button" class="btn btn-ghost btn-icon" style="width:24px;height:24px;border-radius:50%;border:1px solid var(--border)" title="{{ __('إضافة قسم جديد') }}"
+                  data-quick-add="department"
+                  data-endpoint="{{ route('admin.departments.quick') }}"
+                  data-target="department_id"
+                  data-title="{{ __('إضافة قسم جديد') }}">
+            <svg class="i i-sm"><use href="{{ asset('ui/assets/icons.svg') }}#i-plus"></use></svg>
+          </button>
+        @endcan
+      </label>
+      <select class="select" name="department_id" id="department_id">
         @foreach ($departments as $department)
-          <option value="{{ $department->id }}" @selected(old('department_id', $employee?->department_id) == $department->id)>{{ $department->name_ar }}</option>
+          <option value="{{ $department->id }}" @selected($departmentDefault == $department->id)>{{ $department->name_ar }}</option>
         @endforeach
+        @if ($departments->isEmpty())
+          <option value="">{{ __('لا توجد أقسام بعد') }}</option>
+        @endif
       </select>
     </div>
     <div class="field">
-      <label>{{ __('المسمى الوظيفي') }}</label>
-      <select class="select" name="job_position_id">
-        <option value="">{{ __('بدون') }}</option>
+      <label style="display:flex;align-items:center;justify-content:flex-start;gap:6px">
+        <span>{{ __('المسمى الوظيفي') }}</span>
+        @can('job-positions.create')
+          <button type="button" class="btn btn-ghost btn-icon" style="width:24px;height:24px;border-radius:50%;border:1px solid var(--border)" title="{{ __('إضافة مسمى وظيفي جديد') }}"
+                  data-quick-add="position"
+                  data-endpoint="{{ route('admin.job-positions.quick') }}"
+                  data-target="job_position_id"
+                  data-department-target="department_id"
+                  data-title="{{ __('إضافة مسمى وظيفي جديد') }}">
+            <svg class="i i-sm"><use href="{{ asset('ui/assets/icons.svg') }}#i-plus"></use></svg>
+          </button>
+        @endcan
+      </label>
+      <select class="select" name="job_position_id" id="job_position_id">
         @foreach ($positions as $position)
-          <option value="{{ $position->id }}" @selected(old('job_position_id', $employee?->job_position_id) == $position->id)>{{ $position->title_ar }}</option>
+          <option value="{{ $position->id }}" @selected($positionDefault == $position->id)>{{ $position->title_ar }}</option>
         @endforeach
-      </select>
-    </div>
-    <div class="field">
-      <label>{{ __('موقع العمل') }}</label>
-      <select class="select" name="work_location_id">
-        <option value="">{{ __('بدون') }}</option>
-        @foreach ($locations as $location)
-          <option value="{{ $location->id }}" @selected(old('work_location_id', $employee?->work_location_id) == $location->id)>{{ $location->name_ar }}</option>
-        @endforeach
-      </select>
-    </div>
-    <div class="field">
-      <label>{{ __('جدول الدوام') }}</label>
-      <select class="select" name="work_schedule_id">
-        <option value="">{{ __('بدون') }}</option>
-        @foreach ($schedules as $schedule)
-          <option value="{{ $schedule->id }}" @selected(old('work_schedule_id', $employee?->work_schedule_id) == $schedule->id)>{{ $schedule->name }}</option>
-        @endforeach
+        @if ($positions->isEmpty())
+          <option value="">{{ __('لا توجد مسميات وظيفية بعد') }}</option>
+        @endif
       </select>
     </div>
     <div class="field">
@@ -81,13 +92,39 @@
     </div>
   </div>
 
+  <div class="field mt-16">
+    <label>{{ __('مواقع العمل المسندة') }}</label>
+    <input type="hidden" name="locations_submitted" value="1">
+    <div class="loc-tabs" data-loc-pick>
+      @php($selectedLocationIds = collect(old('work_locations', $assignedLocationIds ?? []))->map(fn ($id) => (int) $id)->all())
+      @php($primaryLocation = old('primary_location_id', $primaryLocationId ?? null))
+      @forelse ($locations as $location)
+        @php($isChecked = in_array($location->id, $selectedLocationIds, true))
+        @php($isPrimary = $primaryLocation == $location->id)
+        <label class="loc-tab @if ($isChecked) is-checked @endif @if ($isPrimary) is-primary @endif" data-loc-tab
+               title="{{ $location->name_ar }} · {{ $location->code }} · {{ $location->city ?? '—' }} · {{ $location->geofence_type === 'polygon' ? __('نطاق مرسوم') : $location->geofence_radius_m.' '.__('م') }}">
+          <input class="loc-pick-check" type="checkbox" name="work_locations[]" value="{{ $location->id }}" @checked($isChecked)>
+          <span class="loc-tab-mark" aria-hidden="true">
+            <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-check"></use></svg>
+          </span>
+          <span class="loc-tab-name">{{ $location->name_ar }}</span>
+          <span class="loc-tab-code mono">{{ $location->code }}</span>
+          <span class="loc-tab-star" data-primary-toggle title="{{ __('تعيين كموقع أساسي') }}">
+            <input type="radio" name="primary_location_id" value="{{ $location->id }}" @checked($isPrimary) @disabled(! $isChecked)>
+            <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-star"></use></svg>
+          </span>
+        </label>
+      @empty
+        <div class="muted small">{{ __('لا توجد مواقع عمل — أضف موقعاً من صفحة «مواقع العمل» أولاً.') }}</div>
+      @endforelse
+    </div>
+    <div class="hint small muted mt-8">{{ __('يمكن اختيار أكثر من موقع — تُقبل البصمة من أي موقع مسند ضمن نطاقه الجغرافي. الموقع «الأساسي» هو موقع التقارير والافتراضي.') }}</div>
+    <div class="field-error" data-error-for="work_locations">{{ $errors->first('work_locations') }}</div>
+  </div>
+
   <div class="divider mt-16"></div>
-  <div class="card-title" style="font-size:13px;margin-bottom:10px">{{ __('أوقات الدوام والحالة') }}</div>
+  <div class="card-title" style="font-size:13px;margin-bottom:10px">{{ __('الحالة الوظيفية') }}</div>
   <div class="form-grid three">
-    <div class="field"><label>{{ __('ساعات العمل اليومية') }}</label><input class="input mono" type="number" step="0.5" min="1" max="24" name="daily_hours" value="{{ old('daily_hours', $employee?->daily_hours ?? 8) }}" required></div>
-    <div class="field"><label>{{ __('بداية الدوام') }}</label><input class="input mono" type="time" name="start_time" value="{{ old('start_time', $employee?->start_time ? substr((string) $employee->start_time, 0, 5) : '08:00') }}" required></div>
-    <div class="field"><label>{{ __('نهاية الدوام') }}</label><input class="input mono" type="time" name="end_time" value="{{ old('end_time', $employee?->end_time ? substr((string) $employee->end_time, 0, 5) : '16:00') }}" required></div>
-    <div class="field"><label>{{ __('فترة السماح (دقائق)') }}</label><input class="input mono" type="number" min="0" max="120" name="grace_minutes" value="{{ old('grace_minutes', $employee?->grace_minutes ?? 15) }}" required></div>
     <div class="field">
       <label>{{ __('الحالة') }}</label>
       <select class="select" name="status" required>
@@ -96,7 +133,6 @@
         @endforeach
       </select>
     </div>
-    <div class="field"><label>{{ __('تاريخ انتهاء الخدمة') }}</label><input class="input mono" type="date" name="termination_date" value="{{ old('termination_date', $employee?->termination_date?->toDateString()) }}"></div>
   </div>
 
   <div class="field mt-8"><label>{{ __('ملاحظات') }}</label><textarea class="input" name="notes" rows="3">{{ old('notes', $employee?->notes) }}</textarea></div>
@@ -106,3 +142,167 @@
     <a class="btn btn-ghost" href="{{ $employee ? route('admin.employees.show', $employee) : route('admin.employees.index') }}">{{ __('إلغاء') }}</a>
   </div>
 </form>
+
+<div class="modal-backdrop" id="quick-add-modal" style="display:none" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="quick-add-title">
+    <div class="modal-head"><div class="card-title" id="quick-add-title">{{ __('إضافة سريعة') }}</div></div>
+    <div class="modal-body">
+      <div class="field"><label>{{ __('الاسم بالعربية') }}</label><input class="input" id="quick-add-name-ar"></div>
+      <div class="field mt-8"><label>{{ __('الاسم بالإنجليزية') }}</label><input class="input mono" id="quick-add-name-en"></div>
+      <div class="form-alert" id="quick-add-error" style="display:none"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost" data-quick-add-close>{{ __('إلغاء') }}</button>
+      <button type="button" class="btn btn-primary" id="quick-add-save">{{ __('إضافة') }}</button>
+    </div>
+  </div>
+</div>
+
+@push('scripts')
+  <script>
+    (function () {
+      var backdrop = document.getElementById('quick-add-modal');
+      if (!backdrop) return;
+
+      var titleEl = document.getElementById('quick-add-title');
+      var nameAr = document.getElementById('quick-add-name-ar');
+      var nameEn = document.getElementById('quick-add-name-en');
+      var errorBox = document.getElementById('quick-add-error');
+      var saveBtn = document.getElementById('quick-add-save');
+      var active = null;
+
+      function openModal(btn) {
+        active = btn;
+        titleEl.textContent = btn.dataset.title || @json(__('إضافة سريعة'));
+        nameAr.value = '';
+        nameEn.value = '';
+        errorBox.style.display = 'none';
+        errorBox.textContent = '';
+        backdrop.style.display = 'grid';
+        nameAr.focus();
+      }
+
+      function closeModal() {
+        backdrop.style.display = 'none';
+        active = null;
+      }
+
+      document.querySelectorAll('[data-quick-add]').forEach(function (btn) {
+        btn.addEventListener('click', function () { openModal(btn); });
+      });
+
+      document.querySelectorAll('[data-quick-add-close]').forEach(function (btn) {
+        btn.addEventListener('click', closeModal);
+      });
+
+      backdrop.addEventListener('click', function (event) {
+        if (event.target === backdrop) closeModal();
+      });
+
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && backdrop.style.display !== 'none') closeModal();
+      });
+
+      saveBtn.addEventListener('click', function () {
+        if (!active) return;
+
+        var payload = {
+          name_ar: nameAr.value.trim(),
+          name_en: nameEn.value.trim()
+        };
+
+        if (active.dataset.departmentTarget) {
+          var departmentSelect = document.getElementById(active.dataset.departmentTarget);
+          if (departmentSelect && departmentSelect.value) {
+            payload.department_id = departmentSelect.value;
+          }
+        }
+
+        saveBtn.disabled = true;
+        errorBox.style.display = 'none';
+
+        fetch(active.dataset.endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
+              ? document.querySelector('meta[name="csrf-token"]').content
+              : @json(csrf_token())
+          },
+          body: JSON.stringify(payload)
+        }).then(function (response) {
+          return response.json().catch(function () { return {}; }).then(function (body) {
+            if (!response.ok) {
+              var errors = body.errors || {};
+              var first = errors.name_ar || errors.name_en || errors.department_id;
+              throw new Error((first && first[0]) || body.message || @json(__('تعذّر إضافة السجل.')));
+            }
+            return body;
+          });
+        }).then(function (body) {
+          var select = document.getElementById(active.dataset.target);
+          if (select && body.id) {
+            var option = document.createElement('option');
+            option.value = body.id;
+            option.textContent = body.name;
+            select.appendChild(option);
+            select.value = body.id;
+          }
+          closeModal();
+        }).catch(function (error) {
+          errorBox.textContent = error.message;
+          errorBox.style.display = 'block';
+        }).finally(function () {
+          saveBtn.disabled = false;
+        });
+      });
+    })();
+  </script>
+  <script>
+    (function () {
+      var panel = document.querySelector('[data-loc-pick]');
+      if (!panel) return;
+
+      var tabs = Array.prototype.slice.call(panel.querySelectorAll('[data-loc-tab]'));
+
+      function radioOf(tab) { return tab.querySelector('input[type="radio"]'); }
+      function boxOf(tab) { return tab.querySelector('input[type="checkbox"]'); }
+
+      function refresh() {
+        var checked = tabs.filter(function (tab) { return boxOf(tab).checked; });
+
+        tabs.forEach(function (tab) {
+          radioOf(tab).disabled = !boxOf(tab).checked;
+          tab.classList.toggle('is-checked', boxOf(tab).checked);
+        });
+
+        var primary = checked.filter(function (tab) { return radioOf(tab).checked; })[0];
+        if (checked.length && !primary) {
+          primary = checked[0];
+          radioOf(primary).checked = true;
+        }
+
+        tabs.forEach(function (tab) { tab.classList.toggle('is-primary', tab === primary); });
+      }
+
+      tabs.forEach(function (tab) {
+        boxOf(tab).addEventListener('change', refresh);
+        radioOf(tab).addEventListener('change', refresh);
+      });
+
+      panel.querySelectorAll('[data-primary-toggle]').forEach(function (star) {
+        star.addEventListener('click', function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+          var tab = star.closest('[data-loc-tab]');
+          boxOf(tab).checked = true;
+          radioOf(tab).checked = true;
+          refresh();
+        });
+      });
+
+      refresh();
+    })();
+  </script>
+@endpush

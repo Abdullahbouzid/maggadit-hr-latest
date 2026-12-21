@@ -373,6 +373,28 @@ html[dir="ltr"] .switch input:checked + .track::after { transform: translateX(17
 .tab.active .count { background: var(--brand-100); color: var(--brand-600); }
 
 /* =========================================================
+   Segmented control (in-card mode switch)
+   ========================================================= */
+.seg {
+  display: inline-flex; gap: 4px; padding: 4px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--ink-100);
+}
+.seg-item {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-width: 168px; padding: 8px 14px; border: 0; border-radius: 9px;
+  background: transparent; color: var(--ink-500); font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: background .15s ease, color .15s ease, box-shadow .15s ease;
+}
+.seg-item .i { width: 15px; height: 15px; flex: none; }
+.seg-item:hover { color: var(--brand-700); background: rgba(255, 255, 255, .65); }
+.seg-item.is-active {
+  background: var(--surface); color: var(--brand-700);
+  box-shadow: 0 1px 2px rgba(23, 21, 28, .08), 0 4px 10px -6px rgba(23, 21, 28, .18);
+}
+.seg-item.is-active .i { color: var(--brand-500); }
+@media (max-width: 560px) { .seg { display: grid; grid-template-columns: 1fr; width: 100%; } .seg-item { min-width: 0; } }
+
+/* =========================================================
    Progress
    ========================================================= */
 .bar { height: 8px; border-radius: 99px; background: var(--ink-100); overflow: hidden; }
@@ -512,3 +534,56 @@ html[dir="rtl"] .flip { transform: scaleX(-1); }
 @media (max-width: 620px) {
   .g2, .g3, .g4, .g5 { grid-template-columns: 1fr; }
 }
+
+/* multi-location picker (employee form) */
+/* work-location picker — pill tabs */
+.loc-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.loc-tab {
+  position: relative; display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 12px 7px 8px; border: 1px solid var(--line); border-radius: 999px;
+  background: #fff; color: var(--ink-600); font-size: 13px; cursor: pointer;
+  transition: border-color .15s ease, background .15s ease, color .15s ease, box-shadow .15s ease;
+  user-select: none;
+}
+.loc-tab:hover { border-color: var(--brand-300); background: var(--brand-50); }
+.loc-tab input[type="checkbox"],
+.loc-tab input[type="radio"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.loc-tab-mark {
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  width: 18px; height: 18px; border-radius: 999px;
+  border: 1.5px solid var(--line-strong); background: #fff; color: transparent;
+  transition: inherit;
+}
+.loc-tab-mark .i { width: 11px; height: 11px; stroke-width: 3; }
+.loc-tab-name { font-weight: 500; white-space: nowrap; }
+.loc-tab-code {
+  font-size: 10.5px; letter-spacing: .02em; padding: 1px 6px; border-radius: 999px;
+  background: var(--ink-100); color: var(--ink-500);
+}
+.loc-tab-star {
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  width: 20px; height: 20px; border-radius: 999px; color: var(--ink-200);
+  transition: color .15s ease, background .15s ease;
+}
+.loc-tab-star .i { width: 14px; height: 14px; }
+.loc-tab.is-checked { border-color: var(--brand-400); background: var(--brand-50); color: var(--brand-700); }
+.loc-tab.is-checked .loc-tab-mark { border-color: var(--brand-500); background: var(--brand-500); color: #fff; }
+.loc-tab.is-checked .loc-tab-code { background: #fff; color: var(--brand-600); }
+.loc-tab.is-checked .loc-tab-star { color: var(--brand-400); }
+.loc-tab.is-checked .loc-tab-star:hover { color: var(--brand-600); background: #fff; }
+.loc-tab.is-primary {
+  border-color: var(--brand-500); background: var(--brand-500); color: #fff;
+  box-shadow: 0 6px 16px -8px rgba(138, 107, 174, .75);
+}
+.loc-tab.is-primary .loc-tab-mark { border-color: rgba(255, 255, 255, .45); background: rgba(255, 255, 255, .2); color: #fff; }
+.loc-tab.is-primary .loc-tab-code { background: rgba(255, 255, 255, .22); color: #fff; }
+.loc-tab.is-primary .loc-tab-star { color: #FFD479; }
+
+/* bulk selection bar (employees table) */
+.bulk-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 16px; background: var(--brand-50); border-bottom: 1px solid var(--line); }
+.bulk-bar[hidden] { display: none; }
+.bulk-count { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--brand-700); }
+.bulk-count .i { width: 16px; height: 16px; }
+.check-row { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 10px 0; }
+.check-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--brand-500); }
+.tbl input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--brand-500); }
