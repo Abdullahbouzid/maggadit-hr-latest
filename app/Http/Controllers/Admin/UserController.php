@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Models\Employee;
 use App\Models\User;
 use App\Services\Audit\AuditLogger;
+use App\Support\PermissionCatalog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -19,13 +20,15 @@ class UserController extends Controller
         return view('admin.users.index', [
             'users' => User::query()->with(['roles', 'employee'])->orderBy('name')->paginate(15),
             'roles' => Role::query()->withCount('users', 'permissions')->orderBy('name')->get(),
+            'roleLabels' => PermissionCatalog::roleLabels(),
         ]);
     }
 
     public function create(): View
     {
         return view('admin.users.create', [
-            'roles' => Role::query()->orderBy('name')->get(),
+            'roles' => Role::query()->withCount('permissions')->orderBy('name')->get(),
+            'roleLabels' => PermissionCatalog::roleLabels(),
             'employees' => Employee::query()->whereNull('user_id')->orderBy('full_name_ar')->get(),
         ]);
     }
@@ -67,6 +70,8 @@ class UserController extends Controller
         return view('admin.users.show', [
             'user' => $user->load(['roles', 'employee']),
             'permissions' => $user->getAllPermissions()->pluck('name')->sort()->values(),
+            'groups' => PermissionCatalog::groups(),
+            'roleLabels' => PermissionCatalog::roleLabels(),
         ]);
     }
 
@@ -74,7 +79,8 @@ class UserController extends Controller
     {
         return view('admin.users.edit', [
             'user' => $user->load('roles'),
-            'roles' => Role::query()->orderBy('name')->get(),
+            'roles' => Role::query()->withCount('permissions')->orderBy('name')->get(),
+            'roleLabels' => PermissionCatalog::roleLabels(),
             'employees' => Employee::query()
                 ->where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', $user->id))
                 ->orderBy('full_name_ar')

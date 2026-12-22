@@ -24,6 +24,11 @@
       <input class="input mono" type="number" min="10" max="5000" name="geofence_radius_m" value="{{ old('geofence_radius_m', $location?->geofence_radius_m ?? 100) }}">
       <div class="small muted" style="margin-top:4px">{{ __('يُستخدم في وضع الدائرة، ويُحسب تلقائياً في وضع المضلع.') }}</div>
     </div>
+    <div class="field">
+      <label>{{ __('هامش الأمان الداخلي للمضلع (متر)') }}</label>
+      <input class="input mono" type="number" min="0" max="200" name="geofence_inset_m" value="{{ old('geofence_inset_m', $location?->geofence_inset_m ?? config('hr.attendance.default_polygon_inset_m', 15)) }}">
+      <div class="small muted" style="margin-top:4px">{{ __('يُقلَّص المضلع المرسوم بهذا الهامش من الداخل، ولا تُقبل البصمة إلا داخل المساحة الداخلية.') }}</div>
+    </div>
   </div>
   <div class="field mt-8"><label>{{ __('ملاحظات') }}</label><input class="input" name="notes" value="{{ old('notes', $location?->notes) }}"></div>
   <div class="row wrap mt-8" style="gap:18px">

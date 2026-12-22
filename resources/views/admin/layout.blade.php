@@ -93,6 +93,12 @@
         @if (($navRejectedCount ?? 0) > 0)<span class="nav-badge amber">{{ $navRejectedCount }}</span>@endif
       </a>
       @endcan
+      @can('attendance-permissions.view')
+      <a class="nav-item {{ request()->routeIs('admin.permissions.*') ? 'active' : '' }}" href="{{ route('admin.permissions.index') }}">
+        <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-badge-check"></use></svg><span>{{ __('الأذونات') }}</span>
+        @if (($navPendingPermissions ?? 0) > 0)<span class="nav-badge amber">{{ $navPendingPermissions }}</span>@endif
+      </a>
+      @endcan
 
       <div class="nav-label">{{ __('الإجازات') }}</div>
       @can('leave-requests.view')
@@ -109,6 +115,11 @@
       @can('leave-types.view')
       <a class="nav-item {{ request()->routeIs('admin.leave-types.*') ? 'active' : '' }}" href="{{ route('admin.leave-types.index') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-list"></use></svg><span>{{ __('أنواع الإجازات') }}</span>
+      </a>
+      @endcan
+      @can('permission-types.view')
+      <a class="nav-item {{ request()->routeIs('admin.permission-types.*') ? 'active' : '' }}" href="{{ route('admin.permission-types.index') }}">
+        <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-key"></use></svg><span>{{ __('أنواع الأذونات') }}</span>
       </a>
       @endcan
       @can('holidays.view')
@@ -143,6 +154,11 @@
       @can('users.view')
       <a class="nav-item {{ request()->routeIs('admin.users.*') ? 'active' : '' }}" href="{{ route('admin.users.index') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-shield"></use></svg><span>{{ __('المستخدمون والأدوار') }}</span>
+      </a>
+      @endcan
+      @can('roles.view')
+      <a class="nav-item {{ request()->routeIs('admin.roles.*') ? 'active' : '' }}" href="{{ route('admin.roles.index') }}">
+        <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-lock"></use></svg><span>{{ __('مصفوفة الصلاحيات') }}</span>
       </a>
       @endcan
       @can('audit.view')

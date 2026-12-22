@@ -11,6 +11,7 @@ import 'state/attendance_state.dart';
 import 'state/auth_state.dart';
 import 'state/leave_state.dart';
 import 'state/notification_state.dart';
+import 'state/permission_state.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,6 +32,7 @@ Future<void> main() async {
           create: (_) => AttendanceState(repository, LocationService()),
         ),
         ChangeNotifierProvider(create: (_) => LeaveState(repository)),
+        ChangeNotifierProvider(create: (_) => PermissionState(repository)),
         ChangeNotifierProvider(create: (_) => NotificationState(repository)),
       ],
       child: const MaggaditApp(),

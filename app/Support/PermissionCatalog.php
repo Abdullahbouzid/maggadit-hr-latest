@@ -63,6 +63,16 @@ class PermissionCatalog
                 'leave-requests.approve' => __('اعتماد ورفض طلبات الإجازات'),
                 'leave-requests.delete' => __('حذف طلبات الإجازات'),
             ],
+            __('الأذونات') => [
+                'attendance-permissions.view' => __('عرض الأذونات'),
+                'attendance-permissions.create' => __('إضافة الأذونات'),
+                'attendance-permissions.approve' => __('اعتماد ورفض الأذونات'),
+                'attendance-permissions.delete' => __('حذف الأذونات'),
+                'permission-types.view' => __('عرض أنواع الأذونات'),
+                'permission-types.create' => __('إضافة أنواع الأذونات'),
+                'permission-types.update' => __('تعديل أنواع الأذونات'),
+                'permission-types.delete' => __('حذف أنواع الأذونات'),
+            ],
             __('الإعلانات') => [
                 'announcements.view' => __('عرض الإعلانات'),
                 'announcements.create' => __('إضافة الإعلانات'),
@@ -136,15 +146,18 @@ class PermissionCatalog
                 'work-schedules.view', 'work-shifts.view',
                 'attendance.view', 'attendance.create', 'attendance.approve', 'attendance.review',
                 'leave-requests.view', 'leave-requests.approve', 'leave-balances.view',
+                'attendance-permissions.view', 'attendance-permissions.create', 'attendance-permissions.approve',
                 'holidays.view', 'announcements.view', 'reports.view', 'reports.export',
             ],
             'supervisor' => [
                 'employees.view', 'attendance.view', 'attendance.review',
                 'leave-requests.view', 'leave-requests.approve', 'leave-balances.view',
+                'attendance-permissions.view', 'attendance-permissions.approve',
                 'holidays.view', 'announcements.view', 'reports.view',
             ],
             'employee' => [
-                'attendance.view', 'leave-requests.view', 'leave-balances.view', 'holidays.view', 'announcements.view',
+                'attendance.view', 'leave-requests.view', 'leave-balances.view',
+                'attendance-permissions.view', 'holidays.view', 'announcements.view',
             ],
         ];
     }

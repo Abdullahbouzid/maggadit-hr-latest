@@ -51,6 +51,12 @@ return [
             'rejected' => 'Rejected',
             'cancelled' => 'Cancelled',
         ],
+        'permissionStatus' => [
+            'pending' => 'Pending',
+            'approved' => 'Approved',
+            'rejected' => 'Rejected',
+            'cancelled' => 'Cancelled',
+        ],
         'leaveTransactionType' => [
             'add' => 'Add',
             'deduct' => 'Deduct',

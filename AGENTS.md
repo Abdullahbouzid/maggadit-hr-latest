@@ -16,6 +16,9 @@ Custom Blade admin (Arabic RTL, design-faithful) + REST API for a Flutter employ
 - `LeaveBalanceService`: balances are stored in **minutes**; days/hours/half-day conversions use `employee.daily_hours`. Every mutation writes a `leave_balance_transactions` row (before/after).
 - `LeaveRequestService`: working-day counting honours schedule working days, weekends and `OfficialHoliday` records (per leave-type flags), blocks overlapping requests, deducts on approval and restores on cancellation.
 - `HolidayService` caches active holidays per request.
+- `AttendanceService::markTodaysAbsences()` writes an `Absent` row once the punch-in window closes (`hr.attendance.absence_after_minutes`, default 60) and is scheduled every 5 minutes in `routes/console.php` (`hr:mark-absences`). A later genuine punch replaces the auto row (see `isAutoAbsence()`), so do not treat every `Absent` row as final.
+- Rejected punches are de-duplicated per employee/type/day: only the first `attendance_events` row is kept and later attempts increment `meta.attempts` (`logEvent()`), so the review screen lists one row per incident.
+- Geofence supports circles and polygons; polygons are shrunk by `hr.attendance.default_polygon_inset_m` (`Geo::insetPolygon()`, `WorkLocation::allowedPolygonPoints()`) so GPS drift at the border does not let an employee punch from outside.
 
 ## Custom admin notes
 - Layout: `resources/views/admin/layout.blade.php` (sidebar/topbar, RTL, `@section('page')` highlights nav). Views are `@extends('admin.layout')` and set `title`/`crumb`/`page`.
@@ -30,6 +33,8 @@ Every module uses dedicated pages — index pages are list-only (KPIs + table + 
 - `POST /admin/{module}` → `store`, then redirect to `show`
 - `GET /admin/{module}/{id}` → `show` (details + related tables + actions)
 - `GET /admin/{module}/{id}/edit` → `edit` (same `_form` partial, `PUT` update), redirect to `show`
+- Roles & permissions: `/admin/roles` (matrix, `RoleController@index`) and `/admin/roles/{role}/edit`; permission labels/groups come from `app/Support/PermissionCatalog.php`, `super_admin` is read-only there.
+- `/admin/settings` renders the read-only catalog in `app/Support/SettingsCatalog.php` (labels + explanations for every `config('hr.*')` key). Add a new key to both the config file and the catalog, and to `lang/en.json`.
 - Sub-actions have their own pages too: `schedules/{id}/edit`, `shifts/create|{id}/edit`, `attendance/{id}/justify`, `leave-balances/charge` (+ `leave-balances/{employee}`), `leave-requests/{id}/reject`, `transfers/create`.
 Never reintroduce query-string editing (`?edit=`, `?justify=`, `?edit_shift=`); row actions link to `show`/`edit` routes. Guard: `tests/Feature/AdminPanelTest::test_dedicated_create_edit_and_show_pages_render` asserts every page returns 200.
 Blade gotcha: `@php ... @endphp` must span multiple lines; a single-line block compiles to a literal `@php` and breaks the view. Use `@php($x = ...)` per statement instead.
@@ -54,7 +59,7 @@ Blade gotcha: `@php ... @endphp` must span multiple lines; a single-line block c
 ## Tests
 - Geofence mode switch uses `.seg` / `.seg-item` (segmented control, `is-active`), not the underline `.tab` style. Location picker UI: `.loc-tabs` / `.loc-tab` pill tabs (white = unassigned, light purple = assigned, solid brand = primary; the star inside a pill sets primary). Shared by the employee form and the bulk-edit modal.
 - Bulk edit: `POST /admin/employees/bulk` (`employees.bulk`) — checkboxes in the table post through a standalone `#bulk-form` (HTML `form=` attribute, no nested forms); only non-empty fields are applied, locations go through `EmployeeLocationAssigner::sync()` with append/replace mode.
-- `php artisan test` — 153 tests (attendance geofence/late/duplicate, leave balance charge/approve/reject/overlap, API login & check-in, admin panel pages render). Uses SQLite in-memory (`RefreshDatabase`).
+- `php artisan test` — 166 tests (attendance geofence/late/duplicate, leave balance charge/approve/reject/overlap, API login & check-in, admin panel pages render). Uses SQLite in-memory (`RefreshDatabase`).
 - Carbon 3 gotcha: `diffInMinutes` is signed — use `$allowed->diffInMinutes($at)` for positive lateness.
 
 ## Seeders
@@ -68,7 +73,7 @@ Blade gotcha: `@php ... @endphp` must span multiple lines; a single-line block c
 - Deep link: `?tab=0..4` selects the initial bottom-nav tab.
 - Preview auto-login (build-time only): `--dart-define=PREVIEW_EMPLOYEE=MGD-0001 --dart-define=PREVIEW_PASSWORD=password`.
 - Build + publish: `flutter build web --release --base-href=/app/` then copy `build/web` → `public/app` (served by Laravel at `/app/`, so no CORS).
-- Tests: `flutter test` (models, formatters, haversine geofence math).
+- Tests: `flutter test` (models, formatters, haversine geofence math, policies screen). If tests fail with framework-internal type errors, run `flutter pub get` first (stale `.dart_tool`).
 - Seeded demo logins: employees `MGD-0001..` with password `password` (admin web login uses `admin@maggadit.ly` / `password`).
 
 ## Design fidelity notes
@@ -115,6 +120,24 @@ Blade gotcha: `@php ... @endphp` must span multiple lines; a single-line block c
 - `POST /admin/attendance/review/{event}/approve` (`attendance.review.approve`) → `AttendanceController::approveEvent` → `AttendanceService::approveRejectedEvent($event, $reason, $user)`. The geofence is bypassed deliberately; the **justification is mandatory** (`min:5`), stored on the event `meta.approval_reason`, in `attendance_adjustments.reason`, in the record `notes`, and in `AuditLogger` (`attendance.review.approved`). Only `result = rejected` events can be approved, a check-in needs no existing record for the day, a check-out needs a check-in, and the employee gets a notification.
 - `/admin/attendance/review` has two tabs: «مرفوضة» (approve form inside a `<details>` per row + reason filter) and «معتمدة» (`?result=approved`, shows the stored justification and a link to the record).
 
+## Attendance permits / أذونات (`/admin/permissions`, `/admin/permission-types`)
+- Tables: `attendance_permission_types` (code, name_ar/en, category, `requires_approval`, `requires_document`, `counts_as_work`, `max_minutes_per_request`, `max_per_month`, `is_active`, `sort_order`) and `attendance_permissions` (employee, type, `work_date`, `from_time`, `to_time`, `minutes`, reason, attachment, `status` = `PermissionStatus`, decision fields, `attendance_record_id`, soft deletes).
+- `App\Services\Attendance\AttendancePermissionService`: `create()` (validates the type is active, end > start, `max_minutes_per_request`, monthly cap, overlap with other permits), `approve()` / `reject()` (status guard + `AuditLogger` + employee notification), `approvedForDate()`, and `syncRecord()` which projects approved minutes onto the attendance record.
+- `syncRecord()` caps excused minutes at the actual late/early minutes (`min($lateExcused, $rawLate)`), so `permission_justified_minutes` can never exceed `raw_late_minutes`; anything left over lands in `permission_minutes` (time credited as work).
+- `AttendanceService` subtracts `permission_justified_minutes` when recomputing `late_minutes`; `AttendanceRecord` also stores `permission_minutes`, `permission_justified_minutes`, `excused_early_minutes`.
+- Admin: `/admin/permissions` (filters by type/employee/status/date, approve/reject inline, delete), `/admin/permissions/create`, `/admin/permissions/{id}`; `/admin/permission-types` manages the catalogue (a type with requests cannot be deleted — deactivate it). Gates: `attendance-permissions.*` and `permission-types.*` (`PermissionCatalog`).
+- Reports: `AttendanceReportService` exposes `with_permissions` filter, `permission_minutes` / `permissions` summary keys and `permission_minutes` per employee; the HTML table, CSV, XLSX (`AttendanceReportWorkbook`) and mPDF view all carry «أذونات (د)» / «مبرَّر بإذن (د)».
+- API: `GET /api/v1/permissions/types`, `GET|POST /api/v1/permissions`, `POST /api/v1/permissions/{id}/cancel` (`StoreAttendancePermissionRequest`); `GET /api/v1/attendance/today` also returns `today_permissions` (`type`, `from_time`, `to_time`, `minutes`), and attendance payloads include `permission_minutes`, `permission_justified_minutes`, `excused_early_minutes`.
+- Flutter: `PermissionState` (+`lib/features/permissions/{permissions,permission_request}_screen.dart`), tab «الأذونات» in `AppShell` (6 tabs), quick action + today's-permit card on the home screen.
+- Tests: `tests/Feature/AttendancePermissionTest.php`, `mobile/test/permission_model_test.dart`.
+
+## GPS accuracy guard
+- `AttendanceService` rejects punches whose `GeoPoint.accuracy` exceeds `config('hr.attendance.max_accuracy_m')` with `reason = low_accuracy` (server-side check, independent of the app); `WorkLocation` payload exposes the same limit as `max_accuracy_m` so the app can pre-validate.
+
+## Freehand geofence (`geofence_type = drawn`)
+- `work_locations.geofence_type` accepts `circle`, `polygon` and `drawn`; `WorkLocation::isPolygon()` covers both vertex-based modes, `isFreehand()` flags `drawn`, and the point-in-polygon check is shared.
+- Admin picker (`resources/views/admin/partials/location-picker.blade.php`) has a third tab «رسم حر: تتبّع الحدود» that samples pointer positions while dragging and closes the shape on release; validation decodes the JSON vertices in `polygonFromRequest()`.
+
 ## Notifications (in-app + FCM push)
 - `App\Services\Notifications\NotificationService` is the single entry point: it writes the `notifications` row (`type` + `title`/`body` in `data`) and mirrors it to the user's `device_tokens` through `PushSender`. Call sites: check-in/out (`Api\AttendanceController`), leave submit/approve/reject (`LeaveRequestService`), manual balance top-ups (`LeaveBalanceService::charge`, deductions are silent), announcements (`LeaveAnnouncementService`).
 - `PushSender` speaks FCM **HTTP v1** with a service-account JWT cached in `Cache` (`fcm.access_token`); it needs `services.fcm.project_id` + `services.fcm.service_account` (`FCM_PROJECT_ID`, `FCM_SERVICE_ACCOUNT` = single-line JSON). Without credentials it logs `push.skipped.not_configured` and the in-app notification still lands; `UNREGISTERED`/`NOT_FOUND` responses prune the token row.
@@ -130,7 +153,9 @@ Blade gotcha: `@php ... @endphp` must span multiple lines; a single-line block c
 - `phpunit.xml` uses `<server>` entries (not `<env>`): the shell exports `APP_ENV=local` / `DB_CONNECTION=mysql`, and Laravel's immutable env repository reads `$_SERVER` first — `<env>` alone would run tests against the dev MySQL DB.
 
 ## Branding & naming
-- Product name is **Maggadit Attendance** (`APP_NAME`, `CFBundleDisplayName`, `android:label`, web manifest, Flutter `MaterialApp.title`). Only the in-app mark changed: `BrandLogoPlate` renders `assets/branding/logo_mark_white.png` (white artwork) on a charcoal `#494C53` plate — the launcher icon still comes from `app_icon.png`.
+- Product name is **Maggadit Attendance** (`APP_NAME`, `CFBundleDisplayName`, `android:label`, web manifest, Flutter `MaterialApp.title`).
+- Icon set is generated from `mobile/assets/branding/logo_mark_white.png` over the logo background `#4B4C50`: legacy `mipmap-*/ic_launcher(.round).png` (mark at 66%), adaptive `drawable-*/ic_launcher_foreground.png` (mark at 42% inside the 108dp safe zone), `mobile/web/icons/*`, `public/ui/assets/app-icon.png`, `public/apple-touch-icon.png`, `public/favicon.ico`/`.png`. Regenerate with Pillow (`Image.alpha_composite`) instead of hand-editing.
+- Brand palette: purple `--brand-500 #7C5CA8` (+`50/100/200/300/600/700`), charcoal `#4B4C50` for logo plates and the mobile header gradient; keep `BrandLogoPlate` for in-app headers.
 - Legal pages for store review: `GET /privacy` and `GET /support` (`resources/views/legal/*`, public, bilingual, contact from `config('hr.brand.legal_email')` / `LEGAL_CONTACT_EMAIL`, default `support@maggadit.com`). The support page also links the production console `https://attendance.maggadit-projects.com/login` (`APP_URL`).
 - App login screens never prefill or advertise credentials (guarded by `mobile/test/login_screen_test.dart`); demo accounts live only in the seeders.
 

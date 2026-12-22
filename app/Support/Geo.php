@@ -163,4 +163,116 @@ class Geo
 
         return sqrt(($px - $closestX) ** 2 + ($py - $closestY) ** 2);
     }
+
+    /**
+     * Shrink a polygon inwards by the given margin (meters).
+     *
+     * Each edge is pushed towards the interior and consecutive edges are
+     * intersected again, so the result is the "safe" area an employee must
+     * stand in — GPS drift near the drawn border no longer counts as inside.
+     *
+     * @param  array<int, array{0: float|int, 1: float|int}>  $polygon
+     * @return array<int, array{0: float, 1: float}>
+     */
+    public static function insetPolygon(array $polygon, float $meters): array
+    {
+        $count = count($polygon);
+
+        if ($count < 3 || $meters <= 0) {
+            return array_map(fn (array $p): array => [(float) $p[0], (float) $p[1]], $polygon);
+        }
+
+        $meanLat = array_sum(array_map(fn (array $p): float => (float) $p[0], $polygon)) / $count;
+        $metersPerDegreeLat = 110540.0;
+        $metersPerDegreeLng = 111320.0 * cos(deg2rad($meanLat));
+
+        // Work on a local metric plane so the offset is a true distance.
+        $plane = array_map(fn (array $p): array => [
+            (float) $p[1] * $metersPerDegreeLng,
+            (float) $p[0] * $metersPerDegreeLat,
+        ], $polygon);
+
+        $signedArea = 0.0;
+        for ($i = 0; $i < $count; $i++) {
+            $current = $plane[$i];
+            $next = $plane[($i + 1) % $count];
+            $signedArea += $current[0] * $next[1] - $next[0] * $current[1];
+        }
+
+        // Counter-clockwise polygons get their inward normal on the left side.
+        $orientation = $signedArea >= 0 ? 1.0 : -1.0;
+
+        $lines = [];
+        for ($i = 0; $i < $count; $i++) {
+            $a = $plane[$i];
+            $b = $plane[($i + 1) % $count];
+
+            $dx = $b[0] - $a[0];
+            $dy = $b[1] - $a[1];
+            $length = sqrt($dx * $dx + $dy * $dy);
+
+            if ($length === 0.0) {
+                continue;
+            }
+
+            $nx = -$dy / $length * $orientation;
+            $ny = $dx / $length * $orientation;
+
+            $lines[] = [
+                [$a[0] + $nx * $meters, $a[1] + $ny * $meters],
+                [$b[0] + $nx * $meters, $b[1] + $ny * $meters],
+            ];
+        }
+
+        $lineCount = count($lines);
+        if ($lineCount < 3) {
+            return [];
+        }
+
+        $result = [];
+        for ($i = 0; $i < $lineCount; $i++) {
+            $first = $lines[($i - 1 + $lineCount) % $lineCount];
+            $second = $lines[$i];
+
+            $intersection = self::lineIntersection($first[0], $first[1], $second[0], $second[1]);
+
+            if ($intersection === null) {
+                // Parallel edges (straight runs): use the offset start point.
+                $intersection = $second[0];
+            }
+
+            $result[] = [
+                $intersection[1] / $metersPerDegreeLat,
+                $intersection[0] / $metersPerDegreeLng,
+            ];
+        }
+
+        // A margin wider than the shape collapses the polygon — fall back to the original.
+        if (self::polygonAreaSqm($result) < 1.0) {
+            return [];
+        }
+
+        return $result;
+    }
+
+    /**
+     * @return array{0: float, 1: float}|null
+     */
+    private static function lineIntersection(array $a1, array $a2, array $b1, array $b2): ?array
+    {
+        $d1x = $a2[0] - $a1[0];
+        $d1y = $a2[1] - $a1[1];
+        $d2x = $b2[0] - $b1[0];
+        $d2y = $b2[1] - $b1[1];
+
+        $denominator = $d1x * $d2y - $d1y * $d2x;
+
+        if (abs($denominator) < 1e-9) {
+            return null;
+        }
+
+        $t = (($b1[0] - $a1[0]) * $d2y - ($b1[1] - $a1[1]) * $d2x) / $denominator;
+
+        return [$a1[0] + $t * $d1x, $a1[1] + $t * $d1y];
+    }
 }

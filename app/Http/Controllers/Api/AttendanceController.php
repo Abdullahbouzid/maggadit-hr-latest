@@ -63,6 +63,15 @@ class AttendanceController extends Controller
                     'can_check_out' => $rule->punchOutTo === null || $now->lessThanOrEqualTo($rule->punchOutTo),
                     'late_after' => $rule->allowedCheckInUntil()->format('H:i'),
                 ],
+                'today_permissions' => app(\App\Services\Attendance\AttendancePermissionService::class)
+                    ->approvedForDate($employee, $now)
+                    ->map(fn ($permission) => [
+                        'id' => $permission->id,
+                        'type' => $permission->type?->name_ar,
+                        'from_time' => substr((string) $permission->from_time, 0, 5),
+                        'to_time' => substr((string) $permission->to_time, 0, 5),
+                        'minutes' => (int) $permission->minutes,
+                    ])->values(),
                 'server_time' => $now->toIso8601String(),
                 'requires_geofence_checkout' => (bool) config('hr.attendance.require_geofence_checkout', true),
             ],
@@ -201,6 +210,9 @@ class AttendanceController extends Controller
             'justified_minutes' => (int) $record->justified_minutes,
             'overtime_minutes' => $record->overtime_minutes,
             'early_leave_minutes' => $record->early_leave_minutes,
+            'permission_minutes' => (int) $record->permission_minutes,
+            'permission_justified_minutes' => (int) $record->permission_justified_minutes,
+            'excused_early_minutes' => (int) $record->excused_early_minutes,
             'status' => $record->status->value,
             'status_label' => $record->status->getLabel(),
             'is_manual' => $record->is_manual,

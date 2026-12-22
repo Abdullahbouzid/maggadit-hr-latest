@@ -167,6 +167,45 @@ class HrRepository {
 
   Future<void> cancelLeave(int id) => _api.post('/leaves/$id/cancel');
 
+  Future<List<AttendancePermissionTypeOption>> permissionTypes() async {
+    final body = await _api.get('/permissions/types');
+    return (body['data'] as List<dynamic>)
+        .whereType<Map<String, dynamic>>()
+        .map(AttendancePermissionTypeOption.fromJson)
+        .toList();
+  }
+
+  Future<List<AttendancePermissionItem>> permissions() async {
+    final body = await _api.get('/permissions');
+    return (body['data'] as List<dynamic>)
+        .whereType<Map<String, dynamic>>()
+        .map(AttendancePermissionItem.fromJson)
+        .toList();
+  }
+
+  Future<AttendancePermissionItem> submitPermission({
+    required int typeId,
+    required String workDate,
+    required String fromTime,
+    required String toTime,
+    String? reason,
+  }) async {
+    final body = await _api.post(
+      '/permissions',
+      body: {
+        'attendance_permission_type_id': typeId,
+        'work_date': workDate,
+        'from_time': fromTime,
+        'to_time': toTime,
+        if (reason != null && reason.isNotEmpty) 'reason': reason,
+      },
+    );
+    return AttendancePermissionItem.fromJson(body['data'] as Map<String, dynamic>);
+  }
+
+  Future<void> cancelPermission(int id) =>
+      _api.post('/permissions/$id/cancel');
+
   Future<List<Holiday>> holidays() async {
     final body = await _api.get('/holidays');
     return (body['data'] as List<dynamic>)

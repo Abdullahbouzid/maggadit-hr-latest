@@ -29,6 +29,10 @@
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-route"></use></svg>
         <span>{{ __('مضلع: رسم دقيق') }}</span>
       </button>
+      <button type="button" class="seg-item" role="tab" data-geofence-mode="drawn">
+        <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-edit"></use></svg>
+        <span>{{ __('رسم حر: تتبّع الحدود') }}</span>
+      </button>
     </div>
 
     <input type="hidden" name="geofence_type" id="{{ $pickerId }}-type" value="{{ $initialType }}">
@@ -40,6 +44,7 @@
       <button type="button" class="btn btn-ghost btn-sm" data-polygon="undo">{{ __('تراجع عن آخر رأس') }}</button>
       <button type="button" class="btn btn-ghost btn-sm" data-polygon="clear">{{ __('مسح الرسم') }}</button>
       <span class="small muted" id="{{ $pickerId }}-polygon-info">{{ __('انقر على الخريطة لإضافة رؤوس المضلع (٣ رؤوس على الأقل).') }}</span>
+      <span class="small muted" id="{{ $pickerId }}-draw-hint" style="display:none">{{ __('اسحب على الخريطة لتتبّع حدود الموقع بدقة، ثم ارفع إصبعك لإغلاق الشكل.') }}</span>
     </div>
   </div>
 </div>
@@ -57,6 +62,7 @@
       var polygonInput = document.getElementById(@json($pickerId.'-polygon'));
       var tools = document.getElementById(@json($pickerId.'-polygon-tools'));
       var info = document.getElementById(@json($pickerId.'-polygon-info'));
+      var drawHint = document.getElementById(@json($pickerId.'-draw-hint'));
       var locateBtn = document.getElementById(@json($pickerId.'-locate'));
       var radiusField = radiusInput ? radiusInput.closest('.field') : null;
 
@@ -89,7 +95,52 @@
 
       map.setView([lat, lng], 15);
 
-      function isPolygonMode() { return typeInput && typeInput.value === 'polygon'; }
+      function isPolygonMode() {
+        return typeInput && (typeInput.value === 'polygon' || typeInput.value === 'drawn');
+      }
+
+      function isFreehandMode() {
+        return typeInput && typeInput.value === 'drawn';
+      }
+
+      function pointGap(a, b) {
+        return map.distance(L.latLng(a[0], a[1]), L.latLng(b[0], b[1]));
+      }
+
+      // Douglas–Peucker keeps the traced outline recognisable with far fewer vertices.
+      function simplifyPath(list, tolerance) {
+        if (list.length < 3) return list;
+
+        var sqTol = tolerance * tolerance;
+
+        function sqSegDist(p, a, b) {
+          var x = a[0], y = a[1], dx = b[0] - x, dy = b[1] - y;
+          if (dx !== 0 || dy !== 0) {
+            var t = ((p[0] - x) * dx + (p[1] - y) * dy) / (dx * dx + dy * dy);
+            if (t > 1) { x = b[0]; y = b[1]; } else if (t > 0) { x += dx * t; y += dy * t; }
+          }
+          dx = p[0] - x; dy = p[1] - y;
+          return dx * dx + dy * dy;
+        }
+
+        function walk(first, last, out) {
+          var index = -1, maxDist = sqTol;
+          for (var i = first + 1; i < last; i++) {
+            var d = sqSegDist(list[i], list[first], list[last]);
+            if (d > maxDist) { maxDist = d; index = i; }
+          }
+          if (index > -1) {
+            walk(first, index, out);
+            out.push(list[index]);
+            walk(index, last, out);
+          }
+        }
+
+        var out = [list[0]];
+        walk(0, list.length - 1, out);
+        out.push(list[list.length - 1]);
+        return out;
+      }
 
       function centroid(list) {
         var sumLat = 0, sumLng = 0;
@@ -163,10 +214,14 @@
 
       function applyMode() {
         var polygon = isPolygonMode();
+        var freehand = isFreehandMode();
 
         if (tools) tools.style.display = polygon ? 'flex' : 'none';
+        if (drawHint) drawHint.style.display = freehand ? '' : 'none';
         if (radiusField) radiusField.style.display = polygon ? 'none' : '';
         marker.setOpacity(polygon ? 0 : 1);
+
+        if (freehand) { map.dragging.disable(); } else { map.dragging.enable(); }
 
         if (polygon) {
           if (map.hasLayer(circle)) map.removeLayer(circle);
@@ -189,7 +244,7 @@
         }
 
         document.querySelectorAll('[data-geofence-mode]').forEach(function (btn) {
-          var isActive = btn.dataset.geofenceMode === (polygon ? 'polygon' : 'circle');
+          var isActive = btn.dataset.geofenceMode === (typeInput ? typeInput.value : 'circle');
           btn.classList.toggle('is-active', isActive);
           btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
         });
@@ -208,6 +263,8 @@
       }
 
       map.on('click', function (event) {
+        if (isFreehandMode()) return;
+
         if (isPolygonMode()) {
           points.push([event.latlng.lat, event.latlng.lng]);
           renderPolygon();
@@ -244,6 +301,48 @@
           circle.setLatLng(marker.getLatLng());
           map.panTo(marker.getLatLng());
         }
+      });
+
+      var drawing = false;
+      var drawPath = [];
+
+      function addDrawPoint(latlng) {
+        var point = [latlng.lat, latlng.lng];
+        if (drawPath.length && pointGap(drawPath[drawPath.length - 1], point) < 2.5) return;
+        drawPath.push(point);
+
+        if (polygonLayer) { map.removeLayer(polygonLayer); polygonLayer = null; }
+        polygonLayer = L.polyline(drawPath.map(function (p) { return [p[0], p[1]]; }), {
+          color: '#6B1FBF', weight: 3
+        }).addTo(map);
+      }
+
+      el.addEventListener('pointerdown', function (event) {
+        if (!isFreehandMode()) return;
+        event.preventDefault();
+        drawing = true;
+        drawPath = [];
+        addDrawPoint(map.mouseEventToLatLng(event));
+      });
+
+      el.addEventListener('pointermove', function (event) {
+        if (!drawing || !isFreehandMode()) return;
+        event.preventDefault();
+        addDrawPoint(map.mouseEventToLatLng(event));
+      });
+
+      window.addEventListener('pointerup', function () {
+        if (!drawing) return;
+        drawing = false;
+
+        if (drawPath.length >= 3) {
+          points = simplifyPath(drawPath, 0.00002);
+          if (points.length < 3) points = drawPath.slice();
+          renderPolygon();
+          if (points.length >= 3) map.fitBounds(points, { padding: [30, 30] });
+        }
+
+        drawPath = [];
       });
 
       document.querySelectorAll('[data-geofence-mode]').forEach(function (btn) {

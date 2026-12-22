@@ -8,35 +8,35 @@
   <div class="page-head">
     <div>
       <h1 class="page-title">{{ __('إعدادات النظام') }}</h1>
-      <p class="page-desc">{{ __('القيم الحالية لسياسات الحضور والإجازات والموقع الجغرافي') }}</p>
+      <p class="page-desc">{{ __('كل إعداد مشروح بالعربية والإنجليزية حسب لغة الواجهة. القيم تُقرأ من ملف الإعدادات وتُطبَّق على الخادم.') }}</p>
     </div>
   </div>
 
-  <div class="grid g2 mb-16">
-    <div class="card">
-      <div class="card-head"><div class="card-title">{{ __('إعدادات الحضور') }}</div></div>
+  @foreach ($groups as $key => $group)
+    <div class="card mb-16">
+      <div class="card-head">
+        <div>
+          <div class="card-title">{{ $group['title'] }}</div>
+          <div class="card-sub">{{ $group['description'] }}</div>
+        </div>
+        <span class="badge b-neutral mono">{{ $key }}</span>
+      </div>
       <div class="card-body">
-        @foreach (($settings['attendance'] ?? []) as $key => $value)
-          <div class="kpi-row">
-            <span class="small">{{ $key }}</span>
-            <span class="num small"><b>{{ is_bool($value) ? ($value ? __('مفعّل') : __('معطّل')) : (is_array($value) ? json_encode($value, JSON_UNESCAPED_UNICODE) : $value) }}</b></span>
+        @foreach ($group['items'] as $item)
+          <div class="kpi-row" style="align-items:flex-start;gap:24px;padding:12px 0;border-bottom:1px solid var(--line)">
+            <div style="flex:1;min-width:0">
+              <div style="font-weight:600">{{ $item['label'] }}</div>
+              <div class="small muted mt-8">{{ $item['help'] }}</div>
+              <div class="mono muted" style="font-size:10.5px;margin-top:4px">{{ $item['key'] }}</div>
+            </div>
+            <div class="num small" style="min-width:140px;text-align:end">
+              <b>{{ \App\Support\SettingsCatalog::format(data_get(config('hr'), $item['key']), $item['type']) }}</b>
+            </div>
           </div>
         @endforeach
       </div>
     </div>
-
-    <div class="card">
-      <div class="card-head"><div class="card-title">{{ __('إعدادات الإجازات') }}</div></div>
-      <div class="card-body">
-        @foreach (($settings['leave'] ?? []) as $key => $value)
-          <div class="kpi-row">
-            <span class="small">{{ $key }}</span>
-            <span class="num small"><b>{{ is_bool($value) ? ($value ? __('مفعّل') : __('معطّل')) : (is_array($value) ? json_encode($value, JSON_UNESCAPED_UNICODE) : $value) }}</b></span>
-          </div>
-        @endforeach
-      </div>
-    </div>
-  </div>
+  @endforeach
 
   <div class="card mb-16">
     <div class="card-head"><div class="card-title">{{ __('بيانات النظام') }}</div></div>

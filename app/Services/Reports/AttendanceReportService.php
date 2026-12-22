@@ -41,13 +41,14 @@ class AttendanceReportService
             'late_only' => $request->boolean('late_only'),
             'overtime_only' => $request->boolean('overtime_only'),
             'missing_checkout' => $request->boolean('missing_checkout'),
+            'with_permissions' => $request->boolean('with_permissions'),
         ];
     }
 
     public function query(array $filters): Builder
     {
         return AttendanceRecord::query()
-            ->with(['employee.department', 'employee.jobPosition', 'employee.workSchedule', 'workLocation'])
+            ->with(['employee.department', 'employee.jobPosition', 'employee.workSchedule', 'workLocation', 'permissions.type'])
             ->whereBetween('work_date', [$filters['from'], $filters['to']])
             ->when($filters['employee'], fn (Builder $q, int $id) => $q->where('employee_id', $id))
             ->when($filters['q'], fn (Builder $q, string $term) => $q->whereHas('employee', fn (Builder $e) => $e->search($term)))
@@ -60,6 +61,7 @@ class AttendanceReportService
             ->when($filters['late_only'], fn (Builder $q) => $q->where('late_minutes', '>', 0))
             ->when($filters['overtime_only'], fn (Builder $q) => $q->where('overtime_minutes', '>', 0))
             ->when($filters['missing_checkout'], fn (Builder $q) => $q->whereNotNull('check_in_at')->whereNull('check_out_at'))
+            ->when($filters['with_permissions'], fn (Builder $q) => $q->where('permission_minutes', '>', 0))
             ->orderBy('work_date')
             ->orderBy('employee_id');
     }
@@ -90,6 +92,8 @@ class AttendanceReportService
             'overtime_minutes' => (int) $records->sum('overtime_minutes'),
             'missing_checkout' => $records->filter(fn (AttendanceRecord $r): bool => $r->check_in_at !== null && $r->check_out_at === null)->count(),
             'worked_hours' => round($records->sum('worked_minutes') / 60, 1),
+            'permission_minutes' => (int) $records->sum('permission_minutes'),
+            'permissions' => $records->filter(fn (AttendanceRecord $r): bool => (int) $r->permission_minutes > 0)->count(),
         ];
     }
 
@@ -110,6 +114,7 @@ class AttendanceReportService
                 'late' => (int) $rows->sum('late_minutes'),
                 'overtime' => (int) $rows->sum('overtime_minutes'),
                 'absent' => $rows->filter(fn (AttendanceRecord $r): bool => $r->status->value === 'absent')->count(),
+                'permission_minutes' => (int) $rows->sum('permission_minutes'),
             ];
         })->sortByDesc('worked')->values();
     }

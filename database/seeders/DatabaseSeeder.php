@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
             LeaveTypeSeeder::class,
             OfficialHolidaySeeder::class,
             WorkScheduleSeeder::class,
+            AttendancePermissionTypeSeeder::class,
             AttendanceDemoSeeder::class,
         ]);
         $this->call(NotificationSeeder::class);

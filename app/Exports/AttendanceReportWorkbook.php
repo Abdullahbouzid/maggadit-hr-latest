@@ -42,6 +42,7 @@ class AttendanceReportWorkbook
             'ساعات العمل', $summary['worked_hours'],
             'دقائق التأخير', $summary['late_minutes'],
             'دقائق إضافي', $summary['overtime_minutes'],
+            'دقائق الأذونات', $summary['permission_minutes'],
         ]));
         $writer->addRow(Row::fromValues([]));
 
@@ -57,8 +58,11 @@ class AttendanceReportWorkbook
             'تأخير (د)',
             'مبرَّر (د)',
             'انصراف مبكر (د)',
+            'أذونات (د)',
+            'مبرَّر بإذن (د)',
             'إضافي (د)',
             'الحالة',
+            'الأذونات',
             'التسجيل',
             'ملاحظات',
         ], $header));
@@ -69,7 +73,7 @@ class AttendanceReportWorkbook
 
         $writer->addRow(Row::fromValues([]));
         $writer->addRow(Row::fromValues(['ملخص حسب الموظف'], $header));
-        $writer->addRow(Row::fromValues(['الموظف', 'أيام', 'ساعات العمل', 'تأخير (د)', 'إضافي (د)', 'غياب'], $header));
+        $writer->addRow(Row::fromValues(['الموظف', 'أيام', 'ساعات العمل', 'تأخير (د)', 'أذونات (د)', 'إضافي (د)', 'غياب'], $header));
 
         foreach ($this->reports->byEmployee($records) as $row) {
             $writer->addRow(Row::fromValues([
@@ -77,6 +81,7 @@ class AttendanceReportWorkbook
                 $row['days'],
                 $row['worked'],
                 $row['late'],
+                $row['permission_minutes'],
                 $row['overtime'],
                 $row['absent'],
             ], $cell));
@@ -111,8 +116,11 @@ class AttendanceReportWorkbook
             (int) $record->late_minutes,
             (int) $record->justified_minutes,
             (int) $record->early_leave_minutes,
+            (int) $record->permission_minutes,
+            (int) $record->permission_justified_minutes,
             (int) $record->overtime_minutes,
             $record->status->getLabel(),
+            $record->permissions->map(fn ($p) => ($p->type?->name_ar ?? '').' '.$p->windowLabel())->implode(' | '),
             $record->is_manual ? 'يدوي' : 'آلي',
             $record->notes,
         ];
@@ -132,8 +140,11 @@ class AttendanceReportWorkbook
             'تأخير (د)',
             'مبرَّر (د)',
             'انصراف مبكر (د)',
+            'أذونات (د)',
+            'مبرَّر بإذن (د)',
             'إضافي (د)',
             'الحالة',
+            'الأذونات',
             'التسجيل',
             'ملاحظات',
         ];

@@ -217,6 +217,85 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ],
                 ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _QuickAction(
+                        icon: Icons.badge_outlined,
+                        label: 'أذوناتي',
+                        tone: AppColors.brand600,
+                        onTap: () => onNavigateTab(3),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _QuickAction(
+                        icon: Icons.person_outline_rounded,
+                        label: 'ملفي الشخصي',
+                        tone: AppColors.ink600,
+                        onTap: () => onNavigateTab(5),
+                      ),
+                    ),
+                  ],
+                ),
+                if (attendance.today?.todayPermissions.isNotEmpty ?? false) ...[
+                  const SizedBox(height: 16),
+                  MCard(
+                    color: AppColors.brand50,
+                    borderColor: AppColors.brand100,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Row(
+                          children: [
+                            Icon(
+                              Icons.badge_outlined,
+                              size: 17,
+                              color: AppColors.brand600,
+                            ),
+                            SizedBox(width: 7),
+                            Text(
+                              'أذونات معتمدة اليوم',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.brand700,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        ...attendance.today!.todayPermissions.map(
+                          (permission) => Padding(
+                            padding: const EdgeInsets.only(bottom: 4),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    permission.type,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: AppColors.brand700,
+                                    ),
+                                  ),
+                                ),
+                                Text(
+                                  '${permission.window} · ${permission.minutes}د',
+                                  style: const TextStyle(
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.brand600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 18),
                 MSectionHeader(
                   title: 'رصيد الإجازات',

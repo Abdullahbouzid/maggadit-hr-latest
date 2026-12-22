@@ -43,6 +43,18 @@ class ReportController extends Controller
         $base = 'attendance-'.$filters['from'].'-'.$filters['to'];
 
         if ($format === 'pdf') {
+            // mPDF is an optional runtime dependency: degrade to a print-ready page
+            // instead of failing with "Class Mpdf\Mpdf not found" when vendor is stale.
+            if (! class_exists(\Mpdf\Mpdf::class)) {
+                return response()->view('admin.reports.print', [
+                    'filters' => $filters,
+                    'from' => $filters['from'],
+                    'to' => $filters['to'],
+                    'records' => $this->reports->records($filters),
+                    'summary' => $this->reports->summary($this->reports->records($filters)),
+                ]);
+            }
+
             return response($pdf->render($filters), 200, [
                 'Content-Type' => 'application/pdf',
                 'Content-Disposition' => 'attachment; filename="'.$base.'.pdf"',
@@ -63,7 +75,7 @@ class ReportController extends Controller
         return response()->streamDownload(function () use ($records): void {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['الرقم الوظيفي', 'الموظف', 'القسم', 'الموقع', 'التاريخ', 'الحضور', 'الانصراف', 'ساعات العمل', 'تأخير (د)', 'مبرَّر (د)', 'انصراف مبكر (د)', 'إضافي (د)', 'الحالة', 'التسجيل', 'ملاحظات']);
+            fputcsv($out, ['الرقم الوظيفي', 'الموظف', 'القسم', 'الموقع', 'التاريخ', 'الحضور', 'الانصراف', 'ساعات العمل', 'تأخير (د)', 'مبرَّر (د)', 'انصراف مبكر (د)', 'أذونات (د)', 'مبرَّر بإذن (د)', 'إضافي (د)', 'الحالة', 'الأذونات', 'التسجيل', 'ملاحظات']);
 
             foreach ($records as $r) {
                 fputcsv($out, [
@@ -78,8 +90,11 @@ class ReportController extends Controller
                     $r->late_minutes,
                     $r->justified_minutes,
                     $r->early_leave_minutes,
+                    (int) $r->permission_minutes,
+                    (int) $r->permission_justified_minutes,
                     $r->overtime_minutes,
                     $r->status->getLabel(),
+                    $r->permissions->map(fn ($p) => ($p->type?->name_ar ?? '').' '.$p->windowLabel())->implode(' | '),
                     $r->is_manual ? 'يدوي' : 'آلي',
                     $r->notes,
                 ]);

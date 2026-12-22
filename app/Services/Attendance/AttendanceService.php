@@ -47,19 +47,20 @@ class AttendanceService
             ->whereDate('work_date', $today)
             ->first();
 
-        if ($existing !== null) {
+        // An auto-generated absence is only a placeholder: a real punch turns it into attendance.
+        $replaceable = $existing !== null && $this->isAutoAbsence($existing);
+
+        if ($existing !== null && ! $replaceable) {
             $this->logEvent($employee, $existing, 'check_in', $point, $distance, 'rejected', 'already_checked_out', $existing, $location);
 
             throw AttendanceException::alreadyCheckedOut();
         }
 
-        return DB::transaction(function () use ($employee, $point, $location, $distance, $today, $rule, $now): AttendanceRecord {
+        return DB::transaction(function () use ($employee, $point, $location, $distance, $today, $rule, $now, $existing, $replaceable): AttendanceRecord {
             $lateMinutes = $this->lateMinutes($rule, $now);
 
-            $record = AttendanceRecord::query()->create([
-                'employee_id' => $employee->id,
+            $attributes = [
                 'work_location_id' => $location->id,
-                'work_date' => $today,
                 'check_in_at' => $now,
                 'check_in_lat' => $point->latitude,
                 'check_in_lng' => $point->longitude,
@@ -73,7 +74,28 @@ class AttendanceService
                 'raw_late_minutes' => $lateMinutes,
                 'justified_minutes' => 0,
                 'status' => $lateMinutes > 0 ? AttendanceStatus::Late : AttendanceStatus::Present,
-            ]);
+            ];
+
+            if ($replaceable) {
+                $before = $existing->only(['check_in_at', 'status', 'notes']);
+                $existing->forceFill([...$attributes, 'notes' => null])->save();
+
+                $existing->adjustments()->create([
+                    'employee_id' => $employee->id,
+                    'adjusted_by' => null,
+                    'before' => $before,
+                    'after' => $existing->only(['check_in_at', 'status', 'notes']),
+                    'reason' => __('تحويل غياب تلقائي إلى حضور بعد تسجيل البصمة.'),
+                ]);
+
+                $record = $existing;
+            } else {
+                $record = AttendanceRecord::query()->create([
+                    'employee_id' => $employee->id,
+                    'work_date' => $today,
+                    ...$attributes,
+                ]);
+            }
 
             $this->logEvent($employee, $record, 'check_in', $point, $distance, 'accepted', null, $record, $location);
 
@@ -260,6 +282,81 @@ class AttendanceService
     }
 
     /**
+     * Flag every employee who has not punched in within the configured window after
+     * their shift start. Runs repeatedly, so it must stay idempotent.
+     */
+    public function markTodaysAbsences(?CarbonInterface $now = null): int
+    {
+        $now = $now !== null ? Carbon::parse($now->toDateTimeString()) : Carbon::now();
+        $today = $now->toDateString();
+        $threshold = (int) config('hr.attendance.absence_after_minutes', 60);
+
+        $isHoliday = OfficialHoliday::query()
+            ->whereDate('start_date', '<=', $now)
+            ->whereDate('end_date', '>=', $now)
+            ->exists();
+
+        if ($isHoliday) {
+            return 0;
+        }
+
+        $created = 0;
+
+        Employee::query()->active()->with('workSchedule.days')->chunkById(200, function ($employees) use ($now, $today, $threshold, &$created): void {
+            foreach ($employees as $employee) {
+                $rule = $this->schedules->for($employee, $now);
+
+                if (! $rule->isWorkingDay || $now->lessThan($rule->start->copy()->addMinutes($threshold))) {
+                    continue;
+                }
+
+                $exists = AttendanceRecord::query()
+                    ->where('employee_id', $employee->id)
+                    ->whereDate('work_date', $today)
+                    ->exists();
+
+                if ($exists) {
+                    continue;
+                }
+
+                $onLeave = LeaveRequest::query()
+                    ->where('employee_id', $employee->id)
+                    ->where('status', 'approved')
+                    ->whereDate('start_date', '<=', $today)
+                    ->whereDate('end_date', '>=', $today)
+                    ->exists();
+
+                AttendanceRecord::query()->create([
+                    'employee_id' => $employee->id,
+                    'work_location_id' => $employee->work_location_id,
+                    'work_date' => $today,
+                    'scheduled_start_at' => $rule->start,
+                    'scheduled_end_at' => $rule->end,
+                    'status' => $onLeave ? AttendanceStatus::Leave : AttendanceStatus::Absent,
+                    'notes' => $onLeave
+                        ? __('إجازة معتمدة (تسجيل تلقائي)')
+                        : __('غياب تلقائي: لم تُسجل بصمة حضور خلال :minutes دقيقة من بداية الدوام.', ['minutes' => $threshold]),
+                ]);
+
+                $created++;
+            }
+        });
+
+        return $created;
+    }
+
+    /**
+     * True when the row was created by the automatic absence job and can still be
+     * replaced by a genuine punch.
+     */
+    public function isAutoAbsence(AttendanceRecord $record): bool
+    {
+        return ! $record->is_manual
+            && $record->check_in_at === null
+            && $record->status === AttendanceStatus::Absent;
+    }
+
+    /**
      * Approve (part of) the recorded lateness so it is no longer counted against the employee.
      */
     public function justifyLate(AttendanceRecord $record, int $minutes, string $reason, ?User $actor = null): AttendanceRecord
@@ -273,7 +370,7 @@ class AttendanceService
             $record->forceFill([
                 'raw_late_minutes' => $raw,
                 'justified_minutes' => $justified,
-                'late_minutes' => max(0, $raw - $justified),
+                'late_minutes' => max(0, $raw - $justified - (int) $record->permission_justified_minutes),
             ]);
 
             if ($record->status === AttendanceStatus::Late && $record->late_minutes === 0) {
@@ -465,6 +562,14 @@ class AttendanceService
             throw AttendanceException::mockLocationDetected();
         }
 
+        $maxAccuracy = (float) config('hr.attendance.max_accuracy_m', 100);
+
+        if ($point->accuracy > 0 && $point->accuracy > $maxAccuracy) {
+            $this->logEvent($employee, null, $type, $point, null, 'rejected', 'low_accuracy');
+
+            throw AttendanceException::lowAccuracy(round($point->accuracy, 1), $maxAccuracy);
+        }
+
         $locations = $this->locationsFor($employee);
 
         if ($locations->isEmpty()) {
@@ -585,9 +690,23 @@ class AttendanceService
             'scheduled_end_at' => $end,
             'worked_minutes' => $worked,
             'early_leave_minutes' => $early,
+            'raw_early_leave_minutes' => $early,
             'overtime_minutes' => $overtime,
             'status' => $status,
         ]);
+
+        app(AttendancePermissionService::class)->syncRecord($record);
+    }
+
+    private function firstRejectedEvent(Employee $employee, string $type): ?AttendanceEvent
+    {
+        return AttendanceEvent::query()
+            ->where('employee_id', $employee->id)
+            ->where('type', $type)
+            ->where('result', 'rejected')
+            ->whereDate('event_at', Carbon::now()->toDateString())
+            ->orderBy('id')
+            ->first();
     }
 
     private function logEvent(
@@ -601,6 +720,21 @@ class AttendanceService
         ?AttendanceRecord $related = null,
         ?WorkLocation $location = null,
     ): AttendanceEvent {
+        if ($result === 'rejected') {
+            $existing = $this->firstRejectedEvent($employee, $type);
+
+            if ($existing !== null) {
+                // Only the first attempt of the day is kept; later ones are counted on it.
+                $meta = $existing->meta ?? [];
+                $meta['attempts'] = (int) ($meta['attempts'] ?? 1) + 1;
+                $meta['last_attempt_at'] = Carbon::now()->toIso8601String();
+
+                $existing->forceFill(['meta' => $meta])->save();
+
+                return $existing;
+            }
+        }
+
         return AttendanceEvent::query()->create([
             'attendance_record_id' => $record?->id ?? $related?->id,
             'employee_id' => $employee->id,

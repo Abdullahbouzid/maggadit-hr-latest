@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\AttendanceController;
+use App\Http\Controllers\Admin\AttendancePermissionController;
+use App\Http\Controllers\Admin\AttendancePermissionTypeController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -16,6 +18,7 @@ use App\Http\Controllers\Admin\LeaveRequestController;
 use App\Http\Controllers\Admin\LeaveTypeController;
 use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\TransferController;
 use App\Http\Controllers\Admin\UserController;
@@ -124,6 +127,23 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::delete('/attendance/review/{event}', [AttendanceController::class, 'destroyEvent'])->name('attendance.review.destroy');
     Route::delete('/attendance/{record}', [AttendanceController::class, 'destroy'])->name('attendance.destroy');
 
+    Route::get('/permissions', [AttendancePermissionController::class, 'index'])->name('permissions.index');
+    Route::get('/permissions/create', [AttendancePermissionController::class, 'create'])->name('permissions.create');
+    Route::post('/permissions', [AttendancePermissionController::class, 'store'])->name('permissions.store');
+    Route::get('/permissions/{permission}', [AttendancePermissionController::class, 'show'])->name('permissions.show');
+    Route::post('/permissions/{permission}/approve', [AttendancePermissionController::class, 'approve'])->name('permissions.approve');
+    Route::get('/permissions/{permission}/reject', [AttendancePermissionController::class, 'rejectForm'])->name('permissions.reject.form');
+    Route::post('/permissions/{permission}/reject', [AttendancePermissionController::class, 'reject'])->name('permissions.reject');
+    Route::delete('/permissions/{permission}', [AttendancePermissionController::class, 'destroy'])->name('permissions.destroy');
+
+    Route::get('/permission-types', [AttendancePermissionTypeController::class, 'index'])->name('permission-types.index');
+    Route::get('/permission-types/create', [AttendancePermissionTypeController::class, 'create'])->name('permission-types.create');
+    Route::post('/permission-types', [AttendancePermissionTypeController::class, 'store'])->name('permission-types.store');
+    Route::get('/permission-types/{permissionType}', [AttendancePermissionTypeController::class, 'show'])->name('permission-types.show');
+    Route::get('/permission-types/{permissionType}/edit', [AttendancePermissionTypeController::class, 'edit'])->name('permission-types.edit');
+    Route::put('/permission-types/{permissionType}', [AttendancePermissionTypeController::class, 'update'])->name('permission-types.update');
+    Route::delete('/permission-types/{permissionType}', [AttendancePermissionTypeController::class, 'destroy'])->name('permission-types.destroy');
+
     Route::get('/leave-requests', [LeaveRequestController::class, 'index'])->name('leave-requests.index');
     Route::get('/leave-requests/{leave}', [LeaveRequestController::class, 'show'])->name('leave-requests.show');
     Route::get('/leave-requests/{leave}/reject', [LeaveRequestController::class, 'rejectForm'])->name('leave-requests.reject.form');
@@ -193,6 +213,10 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
     Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
     Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+
+    Route::get('/roles', [RoleController::class, 'index'])->name('roles.index');
+    Route::get('/roles/{role}/edit', [RoleController::class, 'edit'])->name('roles.edit');
+    Route::put('/roles/{role}', [RoleController::class, 'update'])->name('roles.update');
     Route::get('/audit-log', [AuditLogController::class, 'index'])->name('audit.index');
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
 });

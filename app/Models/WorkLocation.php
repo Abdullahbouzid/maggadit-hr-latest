@@ -25,6 +25,7 @@ class WorkLocation extends Model
         'latitude',
         'longitude',
         'geofence_radius_m',
+        'geofence_inset_m',
         'geofence_type',
         'geofence_polygon',
         'phone',
@@ -39,6 +40,7 @@ class WorkLocation extends Model
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',
             'geofence_radius_m' => 'integer',
+            'geofence_inset_m' => 'integer',
             'geofence_polygon' => 'array',
             'is_active' => 'boolean',
         ];
@@ -82,7 +84,7 @@ class WorkLocation extends Model
     public function containsPoint(float $latitude, float $longitude): bool
     {
         if ($this->hasPolygon()) {
-            return Geo::pointInPolygon($latitude, $longitude, $this->polygonPoints());
+            return Geo::pointInPolygon($latitude, $longitude, $this->allowedPolygonPoints());
         }
 
         return $this->distanceTo($latitude, $longitude) <= $this->geofence_radius_m;
@@ -90,7 +92,12 @@ class WorkLocation extends Model
 
     public function isPolygon(): bool
     {
-        return $this->geofence_type === 'polygon';
+        return in_array($this->geofence_type, ['polygon', 'drawn'], true);
+    }
+
+    public function isFreehand(): bool
+    {
+        return $this->geofence_type === 'drawn';
     }
 
     /**
@@ -118,12 +125,40 @@ class WorkLocation extends Model
     }
 
     /**
+     * Margin (meters) kept between the drawn border and the area where a punch is accepted.
+     */
+    public function insetMeters(): float
+    {
+        $inset = $this->geofence_inset_m ?? (int) config('hr.attendance.default_polygon_inset_m', 15);
+
+        return max(0.0, (float) $inset);
+    }
+
+    /**
+     * The drawn polygon shrunk by the safety margin — this is what the server validates.
+     *
+     * @return array<int, array{0: float, 1: float}>
+     */
+    public function allowedPolygonPoints(): array
+    {
+        $outer = $this->polygonPoints();
+
+        if (count($outer) < 3 || $this->insetMeters() <= 0) {
+            return $outer;
+        }
+
+        $inner = Geo::insetPolygon($outer, $this->insetMeters());
+
+        return count($inner) >= 3 ? $inner : $outer;
+    }
+
+    /**
      * Distance in meters from the point to the allowed area (0 when inside).
      */
     public function distanceToGeofence(float $latitude, float $longitude): float
     {
         if ($this->hasPolygon()) {
-            return Geo::distanceToPolygonMeters($latitude, $longitude, $this->polygonPoints());
+            return Geo::distanceToPolygonMeters($latitude, $longitude, $this->allowedPolygonPoints());
         }
 
         return max(0.0, $this->distanceTo($latitude, $longitude) - (float) $this->geofence_radius_m);
@@ -142,7 +177,11 @@ class WorkLocation extends Model
             'longitude' => (float) $this->longitude,
             'radius_m' => (int) $this->geofence_radius_m,
             'geofence_type' => $this->hasPolygon() ? 'polygon' : 'circle',
+            'geofence_mode' => $this->hasPolygon() ? ($this->isFreehand() ? 'drawn' : 'polygon') : 'circle',
             'polygon' => $this->hasPolygon() ? $this->polygonPoints() : null,
+            'allowed_polygon' => $this->hasPolygon() ? $this->allowedPolygonPoints() : null,
+            'inset_m' => $this->hasPolygon() ? (int) round($this->insetMeters()) : 0,
+            'max_accuracy_m' => (int) config('hr.attendance.max_accuracy_m', 100),
         ];
     }
 

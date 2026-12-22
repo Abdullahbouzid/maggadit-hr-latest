@@ -5,10 +5,12 @@ import '../../core/theme/app_colors.dart';
 import '../../state/attendance_state.dart';
 import '../../state/leave_state.dart';
 import '../../state/notification_state.dart';
+import '../../state/permission_state.dart';
 import '../attendance/attendance_screen.dart';
 import '../home/home_screen.dart';
 import '../leave/leave_screen.dart';
 import '../notifications/notifications_screen.dart';
+import '../permissions/permissions_screen.dart';
 import '../profile/profile_screen.dart';
 
 class AppShell extends StatefulWidget {
@@ -21,7 +23,7 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   int _index = (int.tryParse(Uri.base.queryParameters['tab'] ?? '') ?? 0).clamp(
     0,
-    4,
+    5,
   );
   bool _bootstrapped = false;
 
@@ -33,6 +35,7 @@ class _AppShellState extends State<AppShell> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<AttendanceState>().load();
       context.read<LeaveState>().load();
+      context.read<PermissionState>().load();
       context.read<NotificationState>().load();
     });
   }
@@ -48,6 +51,7 @@ class _AppShellState extends State<AppShell> {
           HomeScreen(onNavigateTab: (index) => setState(() => _index = index)),
           const AttendanceScreen(),
           const LeaveScreen(),
+          const PermissionsScreen(),
           const NotificationsScreen(),
           const ProfileScreen(),
         ],
@@ -92,19 +96,26 @@ class _AppShellState extends State<AppShell> {
                   onTap: () => setState(() => _index = 2),
                 ),
                 _NavItem(
+                  icon: Icons.badge_outlined,
+                  activeIcon: Icons.badge_rounded,
+                  label: 'الأذونات',
+                  active: _index == 3,
+                  onTap: () => setState(() => _index = 3),
+                ),
+                _NavItem(
                   icon: Icons.notifications_none_rounded,
                   activeIcon: Icons.notifications_rounded,
                   label: 'الإشعارات',
-                  active: _index == 3,
+                  active: _index == 4,
                   badge: unread,
-                  onTap: () => setState(() => _index = 3),
+                  onTap: () => setState(() => _index = 4),
                 ),
                 _NavItem(
                   icon: Icons.person_outline_rounded,
                   activeIcon: Icons.person_rounded,
                   label: 'حسابي',
-                  active: _index == 4,
-                  onTap: () => setState(() => _index = 4),
+                  active: _index == 5,
+                  onTap: () => setState(() => _index = 5),
                 ),
               ],
             ),
@@ -176,6 +187,9 @@ class _NavItem extends StatelessWidget {
             const SizedBox(height: 3),
             Text(
               label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 9.5,
                 fontWeight: active ? FontWeight.w800 : FontWeight.w500,

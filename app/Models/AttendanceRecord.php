@@ -41,6 +41,10 @@ class AttendanceRecord extends Model
         'raw_late_minutes',
         'justified_minutes',
         'early_leave_minutes',
+        'raw_early_leave_minutes',
+        'permission_minutes',
+        'permission_justified_minutes',
+        'excused_early_minutes',
         'overtime_minutes',
         'status',
         'is_manual',
@@ -77,6 +81,11 @@ class AttendanceRecord extends Model
     public function events(): HasMany
     {
         return $this->hasMany(AttendanceEvent::class);
+    }
+
+    public function permissions(): HasMany
+    {
+        return $this->hasMany(AttendancePermission::class);
     }
 
     public function adjustments(): HasMany

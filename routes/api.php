@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AnnouncementController;
 use App\Http\Controllers\Api\AttendanceController;
+use App\Http\Controllers\Api\AttendancePermissionController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\DeviceTokenController;
@@ -29,6 +30,11 @@ Route::prefix('v1')->group(function (): void {
         Route::get('leaves', [LeaveController::class, 'index']);
         Route::post('leaves', [LeaveController::class, 'store']);
         Route::post('leaves/{leave}/cancel', [LeaveController::class, 'cancel']);
+
+        Route::get('permissions/types', [AttendancePermissionController::class, 'types']);
+        Route::get('permissions', [AttendancePermissionController::class, 'index']);
+        Route::post('permissions', [AttendancePermissionController::class, 'store']);
+        Route::post('permissions/{permission}/cancel', [AttendancePermissionController::class, 'cancel']);
 
         Route::get('holidays', [HolidayController::class, 'index']);
         Route::get('announcements', [AnnouncementController::class, 'index']);

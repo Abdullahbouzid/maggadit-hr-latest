@@ -10,6 +10,7 @@
       <h1 class="page-title">{{ __('المستخدمون والأدوار والصلاحيات') }}</h1>
       <p class="page-desc">{{ $users->total() }} {{ __('مستخدم ·') }} {{ $roles->count() }} {{ __('أدوار · صلاحيات دقيقة لكل دور') }}</p>
       <div class="page-actions">
+      <a class="btn btn-outline" href="{{ route('admin.roles.index') }}">{{ __('مصفوفة الصلاحيات') }}</a>
       <a class="btn btn-primary" href="{{ route('admin.users.create') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-plus"></use></svg> {{ __('مستخدم جديد') }}
       </a>
@@ -22,7 +23,7 @@
       <div class="card">
         <div class="card-body">
           <div class="row between">
-            <b>{{ $role->name === 'super_admin' ? __('مدير النظام') : ($role->name === 'hr_manager' ? __('مدير الموارد البشرية') : ($role->name === 'branch_manager' ? __('مدير الفرع') : ($role->name === 'employee' ? __('موظف') : $role->name))) }}</b>
+            <b>{{ $roleLabels[$role->name] ?? $role->name }}</b>
             <span class="badge b-info">{{ $role->permissions_count }} {{ __('صلاحية') }}</span>
           </div>
           <div class="small muted mt-8">{{ $role->users_count }} {{ __('مستخدم') }}</div>
@@ -49,7 +50,7 @@
               <td class="small">{{ $user->employee?->full_name_ar ?? '—' }}</td>
               <td>
                 @foreach ($user->roles as $role)
-                  <span class="badge b-neutral">{{ $role->name }}</span>
+                  <span class="badge b-neutral">{{ $roleLabels[$role->name] ?? $role->name }}</span>
                 @endforeach
               </td>
               <td class="num small">{{ $user->last_login_at ?? '—' }}</td>

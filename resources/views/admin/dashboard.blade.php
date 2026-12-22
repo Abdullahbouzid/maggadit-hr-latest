@@ -183,35 +183,5 @@
     </div>
   </div>
 
-  <div class="grid g2">
-    @include('admin.partials.locations-map-live', ['locations' => $locations, 'mapHeight' => 330, 'showManageLink' => true])
-
-    <div class="card">
-      <div class="card-head">
-        <div class="card-title">{{ __('أرصدة الإجازات (ساعات)') }}</div>
-        <a class="btn btn-ghost btn-sm" href="{{ route('admin.leave-balances.index') }}">{{ __('إدارة الأرصدة') }}</a>
-      </div>
-      <div class="card-body">
-        @foreach ($balances as $balance)
-          <div class="kpi-row">
-            <span>{{ $balance['name'] }}</span>
-            <span class="num"><b>{{ $balance['balance'] }}</b> <span class="muted small">{{ __('/ مستخدم') }} {{ $balance['used'] }}</span></span>
-          </div>
-        @endforeach
-      </div>
-      <div class="card-head" style="border-top:1px solid var(--line);border-bottom:0">
-        <div class="card-title" style="font-size:13px">{{ __('العطلات القادمة') }}</div>
-      </div>
-      <div class="card-body tight">
-        @forelse ($upcomingHolidays as $holiday)
-          <div class="row between" style="padding:8px 0">
-            <span>{{ $holiday->name_ar }}</span>
-            <span class="num muted small">{{ $holiday->start_date?->format('d/m/Y') }}</span>
-          </div>
-        @empty
-          <div class="empty">{{ __('لا توجد عطلات قادمة.') }}</div>
-        @endforelse
-      </div>
-    </div>
-  </div>
+  @include('admin.partials.locations-map-live', ['locations' => $locations, 'mapHeight' => 360, 'showManageLink' => true])
 @endsection

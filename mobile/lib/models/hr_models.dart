@@ -33,6 +33,9 @@ class WorkLocationInfo {
     required this.radiusM,
     this.isPrimary = false,
     this.polygon = const [],
+    this.allowedPolygon = const [],
+    this.insetM = 0,
+    this.maxAccuracyM = 100,
   });
 
   final int id;
@@ -45,7 +48,20 @@ class WorkLocationInfo {
   /// Vertices of a drawn geofence as `[lat, lng]`; empty for circular sites.
   final List<List<double>> polygon;
 
+  /// The drawn polygon shrunk by [insetM]; the server only accepts punches here.
+  final List<List<double>> allowedPolygon;
+
+  /// Safety margin kept between the drawn border and the accepted area.
+  final int insetM;
+
+  /// Highest GPS accuracy (metres) the server accepts for this site.
+  final double maxAccuracyM;
+
   bool get isPolygon => polygon.length >= 3;
+
+  /// Area the server validates against (falls back to the drawn shape).
+  List<List<double>> get acceptedPolygon =>
+      allowedPolygon.length >= 3 ? allowedPolygon : polygon;
 
   factory WorkLocationInfo.fromJson(Map<String, dynamic> json) =>
       WorkLocationInfo(
@@ -56,6 +72,9 @@ class WorkLocationInfo {
         radiusM: _toInt(json['radius_m'], 100),
         isPrimary: json['is_primary'] == true,
         polygon: _parsePolygon(json['polygon']),
+        allowedPolygon: _parsePolygon(json['allowed_polygon']),
+        insetM: _toInt(json['inset_m']),
+        maxAccuracyM: _toDouble(json['max_accuracy_m'], 100),
       );
 
   Map<String, dynamic> toJson() => {
@@ -66,6 +85,9 @@ class WorkLocationInfo {
     'radius_m': radiusM,
     'is_primary': isPrimary,
     'polygon': polygon,
+    'allowed_polygon': allowedPolygon,
+    'inset_m': insetM,
+    'max_accuracy_m': maxAccuracyM,
   };
 }
 
@@ -150,6 +172,8 @@ class AttendanceRecord {
     this.lateMinutes = 0,
     this.overtimeMinutes = 0,
     this.earlyLeaveMinutes = 0,
+    this.permissionMinutes = 0,
+    this.permissionJustifiedMinutes = 0,
     this.status = 'present',
     this.statusLabel = 'حاضر',
     this.isManual = false,
@@ -166,6 +190,8 @@ class AttendanceRecord {
   final int lateMinutes;
   final int overtimeMinutes;
   final int earlyLeaveMinutes;
+  final int permissionMinutes;
+  final int permissionJustifiedMinutes;
   final String status;
   final String statusLabel;
   final bool isManual;
@@ -189,6 +215,8 @@ class AttendanceRecord {
         lateMinutes: _toInt(json['late_minutes']),
         overtimeMinutes: _toInt(json['overtime_minutes']),
         earlyLeaveMinutes: _toInt(json['early_leave_minutes']),
+        permissionMinutes: _toInt(json['permission_minutes']),
+        permissionJustifiedMinutes: _toInt(json['permission_justified_minutes']),
         status: json['status'] as String? ?? 'present',
         statusLabel: json['status_label'] as String? ?? 'حاضر',
         isManual: json['is_manual'] == true,
@@ -204,6 +232,7 @@ class AttendanceToday {
     this.workLocations = const [],
     this.serverTime,
     this.requiresGeofenceCheckout = true,
+    this.todayPermissions = const [],
   });
 
   final AttendanceRecord? record;
@@ -214,6 +243,9 @@ class AttendanceToday {
   final List<WorkLocationInfo> workLocations;
   final DateTime? serverTime;
   final bool requiresGeofenceCheckout;
+
+  /// Approved permits that apply to today.
+  final List<TodayPermission> todayPermissions;
 
   List<WorkLocationInfo> get allowedLocations => workLocations.isNotEmpty
       ? workLocations
@@ -240,6 +272,127 @@ class AttendanceToday {
           : const [],
       serverTime: _parseDate(json['server_time']),
       requiresGeofenceCheckout: json['requires_geofence_checkout'] != false,
+      todayPermissions: json['today_permissions'] is List
+          ? (json['today_permissions'] as List)
+                .whereType<Map<String, dynamic>>()
+                .map(TodayPermission.fromJson)
+                .toList(growable: false)
+          : const [],
+    );
+  }
+}
+
+class TodayPermission {
+  const TodayPermission({
+    required this.id,
+    required this.type,
+    required this.fromTime,
+    required this.toTime,
+    required this.minutes,
+  });
+
+  final int id;
+  final String type;
+  final String fromTime;
+  final String toTime;
+  final int minutes;
+
+  String get window => '$fromTime - $toTime';
+
+  factory TodayPermission.fromJson(Map<String, dynamic> json) =>
+      TodayPermission(
+        id: _toInt(json['id']),
+        type: json['type'] as String? ?? '',
+        fromTime: json['from_time'] as String? ?? '',
+        toTime: json['to_time'] as String? ?? '',
+        minutes: _toInt(json['minutes']),
+      );
+}
+
+class AttendancePermissionTypeOption {
+  const AttendancePermissionTypeOption({
+    required this.id,
+    required this.name,
+    this.code = '',
+    this.category = 'other',
+    this.requiresApproval = true,
+    this.requiresDocument = false,
+    this.maxMinutesPerRequest,
+    this.maxPerMonth,
+  });
+
+  final int id;
+  final String name;
+  final String code;
+  final String category;
+  final bool requiresApproval;
+  final bool requiresDocument;
+  final int? maxMinutesPerRequest;
+  final int? maxPerMonth;
+
+  factory AttendancePermissionTypeOption.fromJson(Map<String, dynamic> json) =>
+      AttendancePermissionTypeOption(
+        id: _toInt(json['id']),
+        name: json['name_ar'] as String? ?? '',
+        code: json['code'] as String? ?? '',
+        category: json['category'] as String? ?? 'other',
+        requiresApproval: json['requires_approval'] != false,
+        requiresDocument: json['requires_document'] == true,
+        maxMinutesPerRequest: json['max_minutes_per_request'] == null
+            ? null
+            : _toInt(json['max_minutes_per_request']),
+        maxPerMonth: json['max_per_month'] == null
+            ? null
+            : _toInt(json['max_per_month']),
+      );
+}
+
+class AttendancePermissionItem {
+  const AttendancePermissionItem({
+    required this.id,
+    required this.type,
+    required this.workDate,
+    required this.fromTime,
+    required this.toTime,
+    required this.minutes,
+    this.reason,
+    this.status = 'pending',
+    this.statusLabel = 'قيد الانتظار',
+    this.decisionNote,
+  });
+
+  final int id;
+  final String type;
+  final DateTime workDate;
+  final String fromTime;
+  final String toTime;
+  final int minutes;
+  final String? reason;
+  final String status;
+  final String statusLabel;
+  final String? decisionNote;
+
+  bool get isPending => status == 'pending';
+  bool get isApproved => status == 'approved';
+  bool get canCancel => status == 'pending' || status == 'approved';
+  String get window => '$fromTime - $toTime';
+
+  factory AttendancePermissionItem.fromJson(Map<String, dynamic> json) {
+    final type = json['type'];
+
+    return AttendancePermissionItem(
+      id: _toInt(json['id']),
+      type: type is Map<String, dynamic>
+          ? (type['name_ar'] as String? ?? '')
+          : (json['type_name'] as String? ?? ''),
+      workDate: _parseDate(json['work_date']) ?? DateTime.now(),
+      fromTime: json['from_time'] as String? ?? '',
+      toTime: json['to_time'] as String? ?? '',
+      minutes: _toInt(json['minutes']),
+      reason: json['reason'] as String?,
+      status: json['status'] as String? ?? 'pending',
+      statusLabel: json['status_label'] as String? ?? 'قيد الانتظار',
+      decisionNote: json['decision_note'] as String?,
     );
   }
 }

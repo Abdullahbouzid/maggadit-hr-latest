@@ -7,6 +7,8 @@
       'lng' => (float) $l->longitude,
       'radius' => (int) $l->geofence_radius_m,
       'polygon' => $l->hasPolygon() ? $l->polygonPoints() : null,
+      'allowedPolygon' => $l->hasPolygon() ? $l->allowedPolygonPoints() : null,
+      'inset' => $l->hasPolygon() ? (int) round($l->insetMeters()) : 0,
       'area' => (int) round($l->geofenceAreaSqm()),
       'employees' => (int) ($l->employees_count ?? 0),
       'url' => $l->exists ? route('admin.locations.show', $l) : null,
@@ -64,6 +66,15 @@
               fillColor: '#6B1FBF',
               fillOpacity: 0.14
             }).addTo(map);
+            if (point.allowedPolygon) {
+              L.polygon(point.allowedPolygon, {
+                color: '#17A06D',
+                weight: 1.5,
+                dashArray: '5 4',
+                fillColor: '#17A06D',
+                fillOpacity: 0.16
+              }).addTo(map).bindPopup('منطقة القبول داخل الهامش ' + point.inset + ' م');
+            }
             point.polygon.forEach(function (vertex) { bounds.push(vertex); });
           } else {
             L.circle([point.lat, point.lng], {

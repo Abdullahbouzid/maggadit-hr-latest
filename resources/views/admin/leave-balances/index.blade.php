@@ -8,19 +8,20 @@
   <div class="page-head">
     <div>
       <h1 class="page-title">{{ __('أرصدة الإجازات') }}</h1>
-      <p class="page-desc">{{ __('كل عملية شحن أو خصم تُسجَّل في سجل حركات الأرصدة مع الرصيد قبل وبعد.') }}</p>
+      <p class="page-desc">{{ __('يظهر كل موظف مرة واحدة بإجمالي رصيده. افتح صفحة الموظف لعرض أرصدة كل نوع إجازة وسجل الحركات.') }}</p>
       <div class="page-actions">
-      <a class="btn btn-primary" href="{{ route('admin.leave-balances.charge.form') }}">
-        <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-plus"></use></svg> {{ __('شحن / خصم رصيد') }}
-      </a>
+        <a class="btn btn-primary" href="{{ route('admin.leave-balances.charge.form') }}">
+          <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-plus"></use></svg> {{ __('شحن / خصم رصيد') }}
+        </a>
+      </div>
     </div>
-  </div>
   </div>
 
   <div class="card mb-16">
     <div class="card-head">
-      <div class="card-title">{{ __('الأرصدة الحالية') }}</div>
+      <div class="card-title">{{ __('أرصدة الموظفين') }}</div>
       <form method="GET" class="row" style="gap:8px">
+        <input class="input" name="q" value="{{ request('q') }}" placeholder="{{ __('ابحث بالاسم أو الرقم الوظيفي') }}" style="width:220px">
         <select class="select" name="type" style="width:180px">
           <option value="">{{ __('كل الأنواع') }}</option>
           @foreach ($types as $type)
@@ -33,10 +34,20 @@
     <div class="table-wrap">
       <table class="tbl">
         <thead>
-          <tr><th>{{ __('الموظف') }}</th><th>{{ __('نوع الإجازة') }}</th><th>{{ __('السنة') }}</th><th>{{ __('الرصيد (يوم)') }}</th><th>{{ __('الرصيد (ساعة)') }}</th><th>{{ __('المستخدم (يوم)') }}</th><th>{{ __('المرحّل (ساعة)') }}</th></tr>
+          <tr>
+            <th>{{ __('الموظف') }}</th>
+            <th>{{ __('القسم') }}</th>
+            <th>{{ __('موقع العمل') }}</th>
+            <th>{{ __('أنواع الإجازات') }}</th>
+            <th>{{ __('إجمالي الرصيد (يوم)') }}</th>
+            <th>{{ __('المستخدم (يوم)') }}</th>
+            <th>{{ __('المرحّل (يوم)') }}</th>
+            <th>{{ __('إجراءات') }}</th>
+          </tr>
         </thead>
         <tbody>
           @forelse ($balances as $balance)
+            @php($dailyHours = max(1, (float) ($balance->employee?->daily_hours ?? 8)))
             <tr>
               <td>
                 <div class="person">
@@ -47,15 +58,21 @@
                   </div>
                 </div>
               </td>
-              <td class="small">{{ $balance->leaveType?->name_ar }}</td>
-              <td class="num">{{ $balance->year }}</td>
-              <td class="num"><b>{{ number_format($balance->balance_minutes / 60 / max(1, (float) $balance->employee?->daily_hours), 2) }}</b></td>
-              <td class="num">{{ number_format($balance->balance_minutes / 60, 1) }}</td>
-              <td class="num">{{ number_format($balance->used_minutes / 60 / max(1, (float) $balance->employee?->daily_hours), 2) }}</td>
-              <td class="num">{{ number_format($balance->carried_minutes / 60, 1) }}</td>
+              <td class="small">{{ $balance->employee?->department?->name_ar ?? '—' }}</td>
+              <td class="small">{{ $balance->employee?->workLocation?->name_ar ?? '—' }}</td>
+              <td class="num">{{ $balance->types_count }}</td>
+              <td class="num"><b>{{ number_format($balance->balance_minutes / 60 / $dailyHours, 2) }}</b></td>
+              <td class="num">{{ number_format($balance->used_minutes / 60 / $dailyHours, 2) }}</td>
+              <td class="num">{{ number_format($balance->carried_minutes / 60 / $dailyHours, 2) }}</td>
+              <td>
+                <div class="table-actions">
+                  <a class="btn btn-ghost btn-sm" href="{{ route('admin.leave-balances.show', $balance->employee_id) }}">{{ __('عرض التفاصيل') }}</a>
+                  <a class="btn btn-outline btn-sm" href="{{ route('admin.leave-balances.charge.form', ['employee' => $balance->employee_id]) }}">{{ __('شحن / خصم') }}</a>
+                </div>
+              </td>
             </tr>
           @empty
-            <tr><td colspan="7" class="muted" style="text-align:center;padding:30px">{{ __('لا توجد أرصدة.') }}</td></tr>
+            <tr><td colspan="8" class="muted" style="text-align:center;padding:30px">{{ __('لا توجد أرصدة.') }}</td></tr>
           @endforelse
         </tbody>
       </table>

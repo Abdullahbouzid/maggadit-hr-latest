@@ -32,6 +32,7 @@ class AppServiceProvider extends ServiceProvider
                 'navEmployeeCount' => cache()->remember('nav.employee_count', 60, fn () => Employee::query()->active()->count()),
                 'navPendingLeaves' => LeaveRequest::query()->pending()->count(),
                 'navRejectedCount' => AttendanceEvent::query()->whereDate('created_at', today())->where('result', 'rejected')->count(),
+                'navPendingPermissions' => \App\Models\AttendancePermission::query()->pending()->count(),
             ]);
         });
     }

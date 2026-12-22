@@ -6,7 +6,6 @@ use App\Enums\AttendanceStatus;
 use App\Models\AttendanceEvent;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
-use App\Models\EmployeeLeaveBalance;
 use App\Models\LeaveRequest;
 use App\Models\OfficialHoliday;
 use App\Models\WorkLocation;
@@ -74,18 +73,6 @@ class DashboardController extends Controller
 
         $locations = WorkLocation::query()->withCount('employees')->orderBy('name_ar')->get();
 
-        $balances = EmployeeLeaveBalance::query()
-            ->with('leaveType')
-            ->where('year', (int) $today->year)
-            ->get()
-            ->groupBy('leave_type_id')
-            ->map(fn ($group) => [
-                'name' => $group->first()->leaveType?->name_ar,
-                'balance' => round($group->sum('balance_minutes') / 60, 1),
-                'used' => round($group->sum('used_minutes') / 60, 1),
-            ])
-            ->values();
-
         $yesterday = $today->copy()->subDay();
 
         $presentYesterday = AttendanceRecord::query()
@@ -152,7 +139,7 @@ class DashboardController extends Controller
         });
 
         return view('admin.dashboard', compact(
-            'stats', 'records', 'pendingRequests', 'upcomingHolidays', 'rejectedToday', 'locations', 'balances',
+            'stats', 'records', 'pendingRequests', 'upcomingHolidays', 'rejectedToday', 'locations',
             'deltas', 'attendanceRate', 'donut', 'weekly', 'weeklyMax', 'mapPins',
         ));
 

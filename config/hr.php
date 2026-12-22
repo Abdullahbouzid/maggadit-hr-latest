@@ -6,8 +6,12 @@ return [
         'max_accuracy_m' => env('ATTENDANCE_MAX_ACCURACY_M', 500),
         'allow_mock_location' => env('ATTENDANCE_ALLOW_MOCK_LOCATION', false),
         'default_geofence_radius_m' => env('ATTENDANCE_DEFAULT_RADIUS_M', 100),
+        // Drawn polygons are shrunk by this margin so GPS drift at the border is not accepted.
+        'default_polygon_inset_m' => (int) env('ATTENDANCE_POLYGON_INSET_M', 15),
         'allow_offday_punch' => env('ATTENDANCE_ALLOW_OFFDAY_PUNCH', false),
         'enforce_punch_windows' => env('ATTENDANCE_ENFORCE_PUNCH_WINDOWS', true),
+        // Minutes after the scheduled start before the employee is recorded absent automatically.
+        'absence_after_minutes' => (int) env('ATTENDANCE_ABSENCE_AFTER_MINUTES', 60),
         // Extra minutes beyond the scheduled end before any overtime is counted.
         'overtime_minimum_minutes' => (int) env('ATTENDANCE_OVERTIME_MINIMUM_MINUTES', 30),
         // Weekdays treated as working days when a schedule has no explicit day rules.

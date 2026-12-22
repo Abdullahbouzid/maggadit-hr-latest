@@ -51,6 +51,12 @@ return [
             'rejected' => 'مرفوض',
             'cancelled' => 'ملغي',
         ],
+        'permissionStatus' => [
+            'pending' => 'قيد الانتظار',
+            'approved' => 'معتمد',
+            'rejected' => 'مرفوض',
+            'cancelled' => 'ملغي',
+        ],
         'leaveTransactionType' => [
             'add' => 'إضافة',
             'deduct' => 'خصم',

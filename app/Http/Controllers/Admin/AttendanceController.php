@@ -13,12 +13,15 @@ use App\Services\Attendance\AttendanceService;
 use App\Services\Audit\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class AttendanceController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, AttendanceService $attendance): View
     {
+        $attendance->markTodaysAbsences();
+
         $query = AttendanceRecord::query()->with(['employee.department', 'workLocation']);
 
         if ($request->filled('from')) {
@@ -113,9 +116,16 @@ class AttendanceController extends Controller
     {
         $result = $request->string('result')->toString() === 'approved' ? 'approved' : 'rejected';
 
+        // Only the first attempt of each employee / punch type / day is kept for review.
+        $firstAttemptIds = AttendanceEvent::query()
+            ->selectRaw('MIN(id)')
+            ->where('result', $result)
+            ->groupBy('employee_id', 'type', DB::raw('DATE(event_at)'));
+
         $events = AttendanceEvent::query()
             ->with(['employee', 'workLocation', 'record'])
             ->where('result', $result)
+            ->whereIn('id', $firstAttemptIds)
             ->when($request->filled('reason'), fn ($q) => $q->where('rejection_reason', $request->string('reason')))
             ->latest()
             ->paginate(20)

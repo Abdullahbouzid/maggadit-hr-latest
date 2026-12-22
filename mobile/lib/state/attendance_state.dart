@@ -17,7 +17,6 @@ class AttendanceState extends ChangeNotifier {
   DeviceLocation? _deviceLocation;
   bool _loading = false;
   bool _busy = false;
-  bool _demoMode = kIsWeb;
   String? _error;
 
   AttendanceToday? get today => _today;
@@ -25,8 +24,15 @@ class AttendanceState extends ChangeNotifier {
   DeviceLocation? get deviceLocation => _deviceLocation;
   bool get loading => _loading;
   bool get busy => _busy;
-  bool get demoMode => _demoMode;
   String? get error => _error;
+
+  /// Reading precision limit published by the server for the active site.
+  double get maxAccuracyM => workLocation?.maxAccuracyM ?? 100;
+
+  bool get accuracyPoor {
+    final device = _deviceLocation;
+    return device != null && device.accuracy > 0 && device.accuracy > maxAccuracyM;
+  }
 
   /// The location used for the current punch attempt: the one recorded on
   /// today's record while checked in, otherwise the closest assigned location.
@@ -83,7 +89,7 @@ class AttendanceState extends ChangeNotifier {
       return pointInPolygon(
         lat: device.latitude,
         lng: device.longitude,
-        polygon: location.polygon,
+        polygon: location.acceptedPolygon,
       );
     }
 
@@ -127,7 +133,7 @@ class AttendanceState extends ChangeNotifier {
       return distanceToPolygonMeters(
         lat: lat,
         lng: lng,
-        polygon: location.polygon,
+        polygon: location.acceptedPolygon,
       );
     }
 
@@ -140,20 +146,12 @@ class AttendanceState extends ChangeNotifier {
     return distance <= location.radiusM ? 0 : distance - location.radiusM;
   }
 
-  void setDemoMode(bool value) {
-    if (_demoMode == value) return;
-    _demoMode = value;
-    notifyListeners();
-    refreshLocation();
-  }
-
   Future<void> refreshLocation() async {
     final location = workLocation;
     if (location == null) return;
     try {
       _deviceLocation = await _locationService.resolve(
-        location: location,
-        demoMode: _demoMode,
+        maxAccuracyM: location.maxAccuracyM,
       );
       _error = null;
     } on LocationException catch (e) {
@@ -191,7 +189,7 @@ class AttendanceState extends ChangeNotifier {
     }
 
     final blockedOutsideGeofence =
-        !checkOut && !demoMode && !insideGeofence && allowedLocations.isNotEmpty;
+        !checkOut && !insideGeofence && allowedLocations.isNotEmpty;
 
     if (blockedOutsideGeofence) {
       throw ApiException(
@@ -206,10 +204,16 @@ class AttendanceState extends ChangeNotifier {
     notifyListeners();
     try {
       final device = await _locationService.resolve(
-        location: location,
-        demoMode: _demoMode,
+        maxAccuracyM: location.maxAccuracyM,
       );
       _deviceLocation = device;
+
+      if (device.accuracy > 0 && device.accuracy > location.maxAccuracyM) {
+        throw ApiException(
+          'دقة الموقع ضعيفة (${device.accuracy.round()} م) والحد المسموح '
+          '${location.maxAccuracyM.round()} م. أعد المحاولة في مكان مفتوح.',
+        );
+      }
 
       final record = checkOut
           ? await _repo.checkOut(

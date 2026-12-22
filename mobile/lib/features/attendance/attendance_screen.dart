@@ -119,6 +119,8 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                         MRadarMap(
                           inside: inside,
                           distanceRatio: state.distanceRatio,
+                          polygon: location?.polygon ?? const [],
+                          allowedPolygon: location?.allowedPolygon ?? const [],
                         ),
                         const SizedBox(height: 12),
                         Row(
@@ -144,9 +146,13 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                             ),
                             Expanded(
                               child: _Metric(
-                                label: 'دقة GPS',
+                                label: 'دقة GPS / الحد',
                                 value:
-                                    '${state.deviceLocation?.accuracy.round() ?? '—'} م',
+                                    '${state.deviceLocation?.accuracy.round() ?? '—'}'
+                                    ' / ${state.maxAccuracyM.round()} م',
+                                tone: state.accuracyPoor
+                                    ? AppColors.warning600
+                                    : null,
                               ),
                             ),
                           ],
@@ -218,28 +224,40 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                             ),
                           ),
                         ],
-                        const SizedBox(height: 4),
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          dense: true,
-                          value: state.demoMode,
-                          activeThumbColor: AppColors.brand500,
-                          title: const Text(
-                            'استخدام موقع تجريبي',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
+                        if (state.accuracyPoor) ...[
+                          const SizedBox(height: 10),
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: AppColors.warning100,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.my_location_rounded,
+                                  size: 16,
+                                  color: AppColors.warning600,
+                                ),
+                                const SizedBox(width: 7),
+                                Expanded(
+                                  child: Text(
+                                    'دقة GPS الحالية '
+                                    '${state.deviceLocation?.accuracy.round()} م '
+                                    'وأعلى من الحد المسموح '
+                                    '${state.maxAccuracyM.round()} م. '
+                                    'اقترب من نافذة أو اخرج لمكان مفتوح قبل التسجيل.',
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: AppColors.warning600,
+                                      height: 1.5,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          subtitle: const Text(
-                            'للمعاينة على المتصفح — التحقق النهائي يتم دائماً على الخادم',
-                            style: TextStyle(
-                              fontSize: 10.5,
-                              color: AppColors.ink400,
-                            ),
-                          ),
-                          onChanged: state.setDemoMode,
-                        ),
+                        ],
                       ],
                     ),
                   ),

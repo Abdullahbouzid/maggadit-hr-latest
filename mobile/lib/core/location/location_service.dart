@@ -1,50 +1,33 @@
 import 'package:geolocator/geolocator.dart';
 
-import '../../models/hr_models.dart';
-
 class DeviceLocation {
   const DeviceLocation({
     required this.latitude,
     required this.longitude,
     required this.accuracy,
     this.isMock = false,
-    this.source = 'gps',
   });
 
   final double latitude;
   final double longitude;
   final double accuracy;
   final bool isMock;
-  final String source;
-
-  bool get isDemo => source == 'demo';
 }
 
 class LocationException implements Exception {
-  LocationException(this.message);
+  LocationException(this.message, {this.accuracy});
 
   final String message;
+  final double? accuracy;
 
   @override
   String toString() => message;
 }
 
 class LocationService {
-  /// Demo points sit ~25 m from the work location so the preview flow can be
-  /// exercised without a GPS-capable device. The server still validates.
-  DeviceLocation demoPoint(WorkLocationInfo location) => DeviceLocation(
-    latitude: location.latitude + 0.00022,
-    longitude: location.longitude + 0.00016,
-    accuracy: 8,
-    source: 'demo',
-  );
-
-  Future<DeviceLocation> resolve({
-    required WorkLocationInfo location,
-    required bool demoMode,
-  }) async {
-    if (demoMode) return demoPoint(location);
-
+  /// Real GPS readings only. The server re-validates the coordinates, so the
+  /// phone never fabricates or offsets a position.
+  Future<DeviceLocation> resolve({double maxAccuracyM = 100}) async {
     try {
       final serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
@@ -62,12 +45,7 @@ class LocationService {
         );
       }
 
-      final position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-          timeLimit: Duration(seconds: 20),
-        ),
-      );
+      final position = await _bestReading(maxAccuracyM);
 
       return DeviceLocation(
         latitude: position.latitude,
@@ -82,5 +60,44 @@ class LocationService {
         'تعذّر تحديد موقعك الحالي. تأكد من تشغيل GPS وأعد المحاولة.',
       );
     }
+  }
+
+  /// Takes up to three readings and keeps the most precise one. A reading worse
+  /// than [maxAccuracyM] is rejected instead of being sent as a vague position.
+  Future<Position> _bestReading(double maxAccuracyM) async {
+    Position? best;
+
+    for (var attempt = 0; attempt < 3; attempt++) {
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.best,
+          timeLimit: Duration(seconds: 25),
+        ),
+      );
+
+      if (best == null || position.accuracy < best.accuracy) {
+        best = position;
+      }
+
+      if (best.accuracy > 0 && best.accuracy <= maxAccuracyM) {
+        return best;
+      }
+    }
+
+    if (best == null) {
+      throw LocationException(
+        'تعذّر قراءة موقعك. تأكد من تشغيل GPS وأعد المحاولة.',
+      );
+    }
+
+    if (best.accuracy > maxAccuracyM) {
+      throw LocationException(
+        'دقة الموقع ضعيفة (${best.accuracy.round()} م) والحد المسموح '
+        '${maxAccuracyM.round()} م. اخرج إلى مكان مفتوح وأعد المحاولة.',
+        accuracy: best.accuracy,
+      );
+    }
+
+    return best;
   }
 }

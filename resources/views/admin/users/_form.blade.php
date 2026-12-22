@@ -34,7 +34,10 @@
         <input type="checkbox" name="roles[]" value="{{ $role->name }}"
           @checked(in_array($role->name, old('roles', $user?->roles->pluck('name')->all() ?? []), true))
           style="accent-color:var(--brand-500);width:16px;height:16px">
-        {{ $role->name }}
+        <span>
+          {{ $roleLabels[$role->name] ?? $role->name }}
+          <span class="muted" style="font-size:11px">({{ $role->permissions_count ?? $role->permissions->count() }} {{ __('صلاحية') }})</span>
+        </span>
       </label>
     @endforeach
   </div>

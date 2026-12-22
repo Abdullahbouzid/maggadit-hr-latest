@@ -55,6 +55,7 @@
         <th>ساعات</th>
         <th>تأخير</th>
         <th>مبرَّر</th>
+        <th>أذونات</th>
         <th>إضافي</th>
         <th>الحالة</th>
         <th>التسجيل</th>
@@ -73,6 +74,7 @@
           <td>{{ round(((int) $record->worked_minutes) / 60, 1) }}</td>
           <td>{{ (int) $record->late_minutes }}</td>
           <td>{{ (int) $record->justified_minutes }}</td>
+          <td>{{ (int) $record->permission_minutes }}</td>
           <td>{{ (int) $record->overtime_minutes }}</td>
           <td><span class="badge {{ $record->late_minutes > 0 ? 'late' : ($record->status->value === 'absent' ? 'absent' : 'ok') }}">{{ $record->status->getLabel() }}</span></td>
           <td>{{ $record->is_manual ? 'يدوي' : 'آلي' }}</td>

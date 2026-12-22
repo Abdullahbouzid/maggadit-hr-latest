@@ -12,24 +12,27 @@ use App\Services\Audit\AuditLogger;
 use App\Services\Leave\LeaveBalanceService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class LeaveBalanceController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = EmployeeLeaveBalance::query()->with(['employee', 'leaveType']);
-
-        if ($request->filled('type')) {
-            $query->where('leave_type_id', $request->integer('type'));
-        }
-        if ($request->filled('q')) {
-            $term = $request->string('q');
-            $query->whereHas('employee', fn ($q) => $q->search($term));
-        }
+        // One row per employee; the per-type breakdown lives on the employee page.
+        $query = EmployeeLeaveBalance::query()
+            ->selectRaw('employee_id, MAX(year) as year, COUNT(DISTINCT leave_type_id) as types_count, SUM(balance_minutes) as balance_minutes, SUM(used_minutes) as used_minutes, SUM(carried_minutes) as carried_minutes')
+            ->with(['employee.department', 'employee.workLocation'])
+            ->when($request->filled('type'), fn ($q) => $q->where('leave_type_id', $request->integer('type')))
+            ->when($request->filled('q'), function ($q) use ($request): void {
+                $term = $request->string('q');
+                $q->whereHas('employee', fn ($sub) => $sub->search($term));
+            })
+            ->groupBy('employee_id')
+            ->orderByDesc('balance_minutes');
 
         return view('admin.leave-balances.index', [
-            'balances' => $query->orderByDesc('year')->paginate(15)->withQueryString(),
+            'balances' => $query->paginate(15)->withQueryString(),
             'types' => LeaveType::query()->orderBy('sort_order')->get(),
             'units' => LeaveUnit::cases(),
             'operations' => LeaveTransactionType::cases(),
@@ -45,12 +48,30 @@ class LeaveBalanceController extends Controller
     {
         abort_unless($request->user()->can('leave-balances.charge'), 403);
 
+        $selectedEmployee = $request->integer('employee') ?: null;
+
         return view('admin.leave-balances.charge', [
             'employees' => Employee::query()->orderBy('full_name_ar')->get(),
             'types' => LeaveType::query()->orderBy('sort_order')->get(),
             'units' => LeaveUnit::cases(),
             'operations' => LeaveTransactionType::cases(),
-            'selectedEmployee' => $request->integer('employee') ?: null,
+            'selectedEmployee' => $selectedEmployee,
+            'employee' => $selectedEmployee !== null ? Employee::query()->find($selectedEmployee) : null,
+            'balances' => $selectedEmployee !== null
+                ? EmployeeLeaveBalance::query()
+                    ->where('employee_id', $selectedEmployee)
+                    ->where('year', (int) \Illuminate\Support\Carbon::now()->year)
+                    ->get()
+                    ->keyBy('leave_type_id')
+                : collect(),
+            'recentTransactions' => $selectedEmployee !== null
+                ? LeaveBalanceTransaction::query()
+                    ->with(['leaveType', 'createdBy'])
+                    ->where('employee_id', $selectedEmployee)
+                    ->latest()
+                    ->limit(8)
+                    ->get()
+                : collect(),
         ]);
     }
 
@@ -78,39 +99,59 @@ class LeaveBalanceController extends Controller
 
         $data = $request->validate([
             'employee_id' => ['required', 'exists:employees,id'],
-            'leave_type_id' => ['required', 'exists:leave_types,id'],
             'type' => ['required', 'in:add,deduct,correction'],
-            'quantity' => ['required', 'numeric', 'min:0.5'],
             'unit' => ['required', 'in:days,hours,half_day'],
             'reason' => ['required', 'string', 'max:255'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*' => ['nullable', 'numeric', 'min:0.5'],
+        ], [
+            'items.required' => __('اختر نوع إجازة واحداً على الأقل وحدّد الكمية.'),
         ]);
 
         $employee = Employee::query()->findOrFail($data['employee_id']);
-        $type = LeaveType::query()->findOrFail($data['leave_type_id']);
+        $operation = LeaveTransactionType::from($data['type']);
+        $unit = LeaveUnit::from($data['unit']);
+
+        $items = collect($data['items'])
+            ->filter(fn ($quantity): bool => $quantity !== null && $quantity !== '')
+            ->map(fn ($quantity, $typeId): array => [(int) $typeId, (float) $quantity]);
+
+        if ($items->isEmpty()) {
+            return back()->withInput()->withErrors(['items' => __('اختر نوع إجازة واحداً على الأقل وحدّد الكمية.')]);
+        }
+
+        $types = LeaveType::query()->whereIn('id', $items->keys())->get()->keyBy('id');
 
         try {
-            $transaction = $service->charge(
-                $employee,
-                $type,
-                LeaveTransactionType::from($data['type']),
-                (float) $data['quantity'],
-                LeaveUnit::from($data['unit']),
-                $data['reason'],
-                $request->user(),
-            );
+            $transactions = DB::transaction(function () use ($items, $types, $employee, $operation, $unit, $data, $request, $service) {
+                return $items->map(function (array $item) use ($types, $employee, $operation, $unit, $data, $request, $service) {
+                    [$typeId, $quantity] = $item;
+                    $type = $types->get($typeId);
 
-            AuditLogger::log(
-                'leave-balance.charged',
-                __('حركة رصيد إجازات (').$data['type'].__(') للموظف ').$employee->full_name_ar,
-                $transaction,
-                ['quantity' => $data['quantity'], 'unit' => $data['unit'], 'reason' => $data['reason']],
-            );
+                    if ($type === null) {
+                        throw new \InvalidArgumentException(__('نوع إجازة غير معروف.'));
+                    }
+
+                    return $service->charge($employee, $type, $operation, $quantity, $unit, $data['reason'], $request->user());
+                });
+            });
         } catch (\InvalidArgumentException $e) {
-            return back()->withInput()->withErrors(['charge' => $e->getMessage()]);
+            return back()->withInput()->withErrors(['items' => $e->getMessage()]);
         }
+
+        AuditLogger::log(
+            'leave-balance.charged',
+            __('حركة رصيد إجازات (').$data['type'].__(') للموظف ').$employee->full_name_ar,
+            $transactions->first(),
+            [
+                'items' => $items->map(fn (array $item): array => ['leave_type_id' => $item[0], 'quantity' => $item[1]])->all(),
+                'unit' => $data['unit'],
+                'reason' => $data['reason'],
+            ],
+        );
 
         return redirect()
             ->route('admin.leave-balances.show', $employee)
-            ->with('status', __('تم تحديث الرصيد وتسجيل الحركة في سجل الأرصدة.'));
+            ->with('status', __('تم تحديث :count رصيد وتسجيل الحركات في سجل الأرصدة.', ['count' => $transactions->count()]));
     }
 }

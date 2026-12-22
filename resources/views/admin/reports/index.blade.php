@@ -106,18 +106,20 @@
         <label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" name="late_only" value="1" @checked(request()->boolean('late_only')) style="accent-color:var(--brand-500);width:16px;height:16px"> {{ __('المتأخرون فقط') }}</label>
         <label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" name="overtime_only" value="1" @checked(request()->boolean('overtime_only')) style="accent-color:var(--brand-500);width:16px;height:16px"> {{ __('العمل الإضافي فقط') }}</label>
         <label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" name="missing_checkout" value="1" @checked(request()->boolean('missing_checkout')) style="accent-color:var(--brand-500);width:16px;height:16px"> {{ __('لم يسجلوا انصرافاً') }}</label>
+        <label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" name="with_permissions" value="1" @checked(request()->boolean('with_permissions')) style="accent-color:var(--brand-500);width:16px;height:16px"> {{ __('من لديهم أذونات') }}</label>
         <button class="btn btn-primary btn-sm" type="submit">{{ __('تطبيق الفلاتر') }}</button>
         <a class="btn btn-ghost btn-sm" href="{{ route('admin.reports.index') }}">{{ __('إعادة تعيين') }}</a>
       </form>
     </div>
   </div>
 
-  <div class="grid g5 mb-16">
+  <div class="grid g6 mb-16">
     <div class="stat"><div class="stat-top"><div><div class="stat-label">{{ __('السجلات') }}</div><div class="stat-value">{{ $summary['records'] }}</div></div></div></div>
     <div class="stat"><div class="stat-top"><div><div class="stat-label">{{ __('ساعات العمل') }}</div><div class="stat-value">{{ $summary['worked_hours'] }}</div></div></div></div>
     <div class="stat"><div class="stat-top"><div><div class="stat-label">{{ __('دقائق التأخير') }}</div><div class="stat-value">{{ $summary['late_minutes'] }}</div></div></div></div>
     <div class="stat"><div class="stat-top"><div><div class="stat-label">{{ __('دقائق إضافي') }}</div><div class="stat-value">{{ $summary['overtime_minutes'] }}</div></div></div></div>
     <div class="stat"><div class="stat-top"><div><div class="stat-label">{{ __('بدون انصراف') }}</div><div class="stat-value">{{ $summary['missing_checkout'] }}</div></div></div></div>
+    <div class="stat"><div class="stat-top"><div><div class="stat-label">{{ __('دقائق الأذونات') }}</div><div class="stat-value">{{ $summary['permission_minutes'] }}</div></div></div></div>
   </div>
 
   <div class="card mb-16">
@@ -139,6 +141,7 @@
             <th>{{ __('ساعات') }}</th>
             <th>{{ __('تأخير') }}</th>
             <th>{{ __('مبرَّر') }}</th>
+            <th>{{ __('أذونات') }}</th>
             <th>{{ __('إضافي') }}</th>
             <th>{{ __('الحالة') }}</th>
           </tr>
@@ -162,6 +165,13 @@
               <td class="num">{{ round(((int) $record->worked_minutes) / 60, 1) }}</td>
               <td class="num">{{ (int) $record->late_minutes }}</td>
               <td class="num">{{ (int) $record->justified_minutes }}</td>
+              <td class="num">
+                @if ($record->permissions->isNotEmpty())
+                  <span title="{{ $record->permissions->map(fn ($p) => ($p->type?->name_ar ?? '').' '.$p->windowLabel())->implode(' · ') }}">{{ (int) $record->permission_minutes }}</span>
+                @else
+                  —
+                @endif
+              </td>
               <td class="num">{{ (int) $record->overtime_minutes }}</td>
               <td>
                 <span class="badge {{ ['present' => 'b-success', 'late' => 'b-warning', 'absent' => 'b-danger', 'leave' => 'b-info', 'holiday' => 'b-neutral'][$record->status->value] ?? 'b-neutral' }}">
@@ -170,7 +180,7 @@
               </td>
             </tr>
           @empty
-            <tr><td colspan="10" class="muted" style="text-align:center;padding:30px">{{ __('لا توجد بيانات مطابقة للفلاتر.') }}</td></tr>
+            <tr><td colspan="11" class="muted" style="text-align:center;padding:30px">{{ __('لا توجد بيانات مطابقة للفلاتر.') }}</td></tr>
           @endforelse
         </tbody>
       </table>
@@ -186,7 +196,7 @@
     </div>
     <div class="table-wrap">
       <table class="tbl">
-        <thead><tr><th>{{ __('الموظف') }}</th><th>{{ __('القسم') }}</th><th>{{ __('أيام مسجّلة') }}</th><th>{{ __('ساعات العمل') }}</th><th>{{ __('تأخير (د)') }}</th><th>{{ __('إضافي (د)') }}</th><th>{{ __('غياب') }}</th></tr></thead>
+        <thead><tr><th>{{ __('الموظف') }}</th><th>{{ __('القسم') }}</th><th>{{ __('أيام مسجّلة') }}</th><th>{{ __('ساعات العمل') }}</th><th>{{ __('تأخير (د)') }}</th><th>{{ __('أذونات (د)') }}</th><th>{{ __('إضافي (د)') }}</th><th>{{ __('غياب') }}</th></tr></thead>
         <tbody>
           @forelse ($byEmployee as $row)
             <tr>

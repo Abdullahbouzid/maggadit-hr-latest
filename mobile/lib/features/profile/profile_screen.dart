@@ -7,6 +7,7 @@ import '../../core/widgets/m_header.dart';
 import '../../state/auth_state.dart';
 import '../holidays/holidays_screen.dart';
 import '../notifications/notifications_screen.dart';
+import '../policies/policies_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -146,8 +147,13 @@ class ProfileScreen extends StatelessWidget {
                       const Divider(height: 1),
                       _MenuRow(
                         icon: Icons.shield_outlined,
-                        label: 'الأمان والخصوصية',
-                        onTap: () {},
+                        label: 'السياسات والخصوصية',
+                        trailing: 'AR / EN',
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const PoliciesScreen(),
+                          ),
+                        ),
                       ),
                     ],
                   ),
