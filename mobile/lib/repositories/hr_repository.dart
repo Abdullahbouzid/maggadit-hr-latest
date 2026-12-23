@@ -88,6 +88,7 @@ class HrRepository {
     required double longitude,
     required double accuracy,
     required bool isMock,
+    int? workLocationId,
   }) async {
     final body = await _api.post(
       '/attendance/check-in',
@@ -96,6 +97,7 @@ class HrRepository {
         'longitude': longitude,
         'accuracy': accuracy,
         'is_mock': isMock,
+        if (workLocationId != null) 'work_location_id': workLocationId,
       },
     );
     return AttendanceRecord.fromJson(body['data'] as Map<String, dynamic>);
@@ -106,6 +108,7 @@ class HrRepository {
     required double longitude,
     required double accuracy,
     required bool isMock,
+    int? workLocationId,
   }) async {
     final body = await _api.post(
       '/attendance/check-out',
@@ -114,6 +117,7 @@ class HrRepository {
         'longitude': longitude,
         'accuracy': accuracy,
         'is_mock': isMock,
+        if (workLocationId != null) 'work_location_id': workLocationId,
       },
     );
     return AttendanceRecord.fromJson(body['data'] as Map<String, dynamic>);

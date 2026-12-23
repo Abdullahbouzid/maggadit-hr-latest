@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
+import 'core/i18n/app_l10n.dart';
 import 'core/theme/app_colors.dart';
 import 'core/widgets/brand_logo.dart';
 import 'core/theme/app_theme.dart';
@@ -14,11 +15,13 @@ class MaggaditApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final locale = context.watch<LocaleController>();
+
     return MaterialApp(
       title: 'Maggadit Attendance',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.build(),
-      locale: const Locale('ar'),
+      locale: locale.locale,
       supportedLocales: const [Locale('ar'), Locale('en')],
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
@@ -26,7 +29,7 @@ class MaggaditApp extends StatelessWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       builder: (context, child) => Directionality(
-        textDirection: TextDirection.rtl,
+        textDirection: locale.direction,
         child: _PhoneFrame(child: child ?? const SizedBox.shrink()),
       ),
       home: const _RootGate(),

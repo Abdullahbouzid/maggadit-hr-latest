@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../i18n/tr_text.dart';
 
 import '../theme/app_colors.dart';
 
@@ -10,7 +11,7 @@ class MCard extends StatelessWidget {
     this.onTap,
     this.color = AppColors.white,
     this.borderColor = AppColors.ink150,
-    this.radius = 16,
+    this.radius = 18,
   });
 
   final Widget child;
@@ -22,12 +23,28 @@ class MCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final flat = color != AppColors.white;
+
     final content = Container(
       padding: padding,
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(color: borderColor),
+        boxShadow: flat
+            ? null
+            : [
+                BoxShadow(
+                  color: AppColors.brand900.withValues(alpha: 0.055),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
+                ),
+                BoxShadow(
+                  color: AppColors.ink900.withValues(alpha: 0.02),
+                  blurRadius: 2,
+                  offset: const Offset(0, 1),
+                ),
+              ],
       ),
       child: child,
     );

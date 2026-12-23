@@ -10,6 +10,31 @@ Arabic-first (RTL) HR platform: Laravel admin panel, REST API and a Flutter empl
 | API root | https://attendance.maggadit-projects.com/api/v1 |
 | Employee web app | https://attendance.maggadit-projects.com/app/ |
 
+## Local setup
+
+Requirements: PHP 8.3+, Composer, Node 20+ (for Vite assets), MySQL 8 / MariaDB 10.6+, Flutter 3.9+.
+
+```
+composer install
+cp .env.example .env          # then set DB_* and run: php artisan key:generate
+php artisan migrate --seed    # seeds roles, demo locations, employees, leave types
+php artisan storage:link
+npm install && npm run build
+php artisan serve             # http://127.0.0.1:8000/admin  ·  API: /api/v1
+```
+
+Seeded logins (password `password` for all): `admin@maggadit.ly` (Super Admin), employee numbers `MGD-0002`, `MGD-0005`, … for the mobile app.
+
+Flutter app:
+
+```
+cd mobile
+flutter pub get
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1   # Android emulator
+```
+
+The downloadable archive ships source only: no `vendor/`, `node_modules/`, Flutter `build/`, compiled web bundle, `.env`, or database dumps. Run the steps above after unzipping.
+
 ## Server configuration
 
 `.env` must contain at least:

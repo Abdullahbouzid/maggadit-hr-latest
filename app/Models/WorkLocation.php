@@ -81,23 +81,38 @@ class WorkLocation extends Model
         return Geo::distanceMeters((float) $this->latitude, (float) $this->longitude, $latitude, $longitude);
     }
 
-    public function containsPoint(float $latitude, float $longitude): bool
+    public function containsPoint(float $latitude, float $longitude, float $slackMeters = 0.0): bool
     {
         if ($this->hasPolygon()) {
             return Geo::pointInPolygon($latitude, $longitude, $this->allowedPolygonPoints());
         }
 
-        return $this->distanceTo($latitude, $longitude) <= $this->geofence_radius_m;
+        $slack = max(0.0, $slackMeters);
+
+        return $this->distanceTo($latitude, $longitude) <= (float) $this->geofence_radius_m + $slack;
     }
 
+    /**
+     * `drawn` is kept for rows created before the freehand mode was removed;
+     * they are treated as regular polygons.
+     */
     public function isPolygon(): bool
     {
         return in_array($this->geofence_type, ['polygon', 'drawn'], true);
     }
 
-    public function isFreehand(): bool
+    public function geofenceMode(): string
     {
-        return $this->geofence_type === 'drawn';
+        return $this->hasPolygon() ? 'polygon' : 'circle';
+    }
+
+    /**
+     * Extra meters accepted around a circle so a 2–4 m centre stays usable
+     * with the GPS accuracy reported by the device.
+     */
+    public function accuracySlackMeters(): float
+    {
+        return max(0.0, (float) config('hr.attendance.geofence_slack_m', 25));
     }
 
     /**
@@ -147,9 +162,30 @@ class WorkLocation extends Model
             return $outer;
         }
 
-        $inner = Geo::insetPolygon($outer, $this->insetMeters());
+        $outerArea = Geo::polygonAreaSqm($outer);
 
-        return count($inner) >= 3 ? $inner : $outer;
+        // A fixed margin can collapse a small drawn polygon into a self-intersecting
+        // shape, which would reject every point. Step the margin down until the
+        // result is still a sane polygon that contains the site centre.
+        foreach ([1.0, 0.75, 0.5, 0.25] as $factor) {
+            $inner = Geo::insetPolygon($outer, $this->insetMeters() * $factor);
+
+            if (count($inner) < 3) {
+                continue;
+            }
+
+            if ($outerArea > 0 && Geo::polygonAreaSqm($inner) < $outerArea * 0.4) {
+                continue;
+            }
+
+            if (! Geo::pointInPolygon((float) $this->latitude, (float) $this->longitude, $inner)) {
+                continue;
+            }
+
+            return $inner;
+        }
+
+        return $outer;
     }
 
     /**
@@ -176,8 +212,9 @@ class WorkLocation extends Model
             'latitude' => (float) $this->latitude,
             'longitude' => (float) $this->longitude,
             'radius_m' => (int) $this->geofence_radius_m,
-            'geofence_type' => $this->hasPolygon() ? 'polygon' : 'circle',
-            'geofence_mode' => $this->hasPolygon() ? ($this->isFreehand() ? 'drawn' : 'polygon') : 'circle',
+            'geofence_type' => $this->geofenceMode(),
+            'geofence_mode' => $this->geofenceMode(),
+            'accuracy_slack_m' => (int) round($this->accuracySlackMeters()),
             'polygon' => $this->hasPolygon() ? $this->polygonPoints() : null,
             'allowed_polygon' => $this->hasPolygon() ? $this->allowedPolygonPoints() : null,
             'inset_m' => $this->hasPolygon() ? (int) round($this->insetMeters()) : 0,

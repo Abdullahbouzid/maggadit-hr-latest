@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:provider/provider.dart';
+
+import '../../core/i18n/tr_text.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/theme/app_colors.dart';
@@ -51,7 +53,10 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
     } on ApiException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message), backgroundColor: AppColors.danger600),
+        SnackBar(
+          content: Text(e.message),
+          backgroundColor: AppColors.danger600,
+        ),
       );
     }
   }
@@ -81,7 +86,10 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
             title: 'الأذونات',
             subtitle:
                 '${state.pendingCount} قيد الانتظار · ${_minutes(state.approvedMinutes)} معتمدة',
-            trailing: MIconButton(icon: Icons.refresh_rounded, onTap: state.load),
+            trailing: MIconButton(
+              icon: Icons.refresh_rounded,
+              onTap: state.load,
+            ),
             child: Row(
               children: [
                 _TabChip(
@@ -104,7 +112,9 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
                 ? const Padding(
                     padding: EdgeInsets.symmetric(vertical: 60),
                     child: Center(
-                      child: CircularProgressIndicator(color: AppColors.brand500),
+                      child: CircularProgressIndicator(
+                        color: AppColors.brand500,
+                      ),
                     ),
                   )
                 : Column(
@@ -152,25 +162,28 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
                       const SizedBox(height: 14),
                       if (items.isEmpty)
                         MCard(
-                          child: Column(
-                            children: [
-                              const Icon(
-                                Icons.badge_outlined,
-                                size: 30,
-                                color: AppColors.ink300,
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                _tab == 0
-                                    ? 'لا توجد أذونات بعد. اطلب إذناً للتأخير أو الخروج المبكر.'
-                                    : 'لا توجد أذونات قيد الانتظار.',
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: AppColors.ink500,
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: Column(
+                              children: [
+                                const Icon(
+                                  Icons.badge_outlined,
+                                  size: 30,
+                                  color: AppColors.ink300,
                                 ),
-                              ),
-                            ],
+                                const SizedBox(height: 8),
+                                Text(
+                                  _tab == 0
+                                      ? 'لا توجد أذونات بعد. اطلب إذناً للتأخير أو الخروج المبكر.'
+                                      : 'لا توجد أذونات قيد الانتظار.',
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.ink500,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         )
                       else

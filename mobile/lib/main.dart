@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'app.dart';
 import 'core/api/api_client.dart';
+import 'core/i18n/app_l10n.dart';
 import 'core/location/location_service.dart';
 import 'core/storage/session_store.dart';
 import 'repositories/hr_repository.dart';
@@ -20,11 +21,14 @@ Future<void> main() async {
   final api = ApiClient();
   final repository = HrRepository(api);
   final sessionStore = SessionStore();
+  final locale = LocaleController();
+  await locale.load();
 
   runApp(
     MultiProvider(
       providers: [
         Provider<HrRepository>.value(value: repository),
+        ChangeNotifierProvider<LocaleController>.value(value: locale),
         ChangeNotifierProvider(
           create: (_) => AuthState(repository, sessionStore)..bootstrap(),
         ),

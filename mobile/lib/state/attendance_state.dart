@@ -18,6 +18,7 @@ class AttendanceState extends ChangeNotifier {
   bool _loading = false;
   bool _busy = false;
   String? _error;
+  int? _selectedLocationId;
 
   AttendanceToday? get today => _today;
   List<AttendanceRecord> get history => _history;
@@ -34,12 +35,39 @@ class AttendanceState extends ChangeNotifier {
     return device != null && device.accuracy > 0 && device.accuracy > maxAccuracyM;
   }
 
+  int? get selectedLocationId => _selectedLocationId;
+
+  /// The location the employee explicitly picked for this punch.
+  void selectLocation(int? id) {
+    if (_selectedLocationId == id) return;
+    _selectedLocationId = id;
+    notifyListeners();
+  }
+
+  /// Extra metres granted for the reported GPS accuracy on a centre circle.
+  double get accuracySlack {
+    final location = workLocation;
+    final device = _deviceLocation;
+    if (location == null || device == null || location.isPolygon) return 0;
+    if (device.accuracy <= 0) return 0;
+    return device.accuracy < location.accuracySlackM
+        ? device.accuracy
+        : location.accuracySlackM.toDouble();
+  }
+
   /// The location used for the current punch attempt: the one recorded on
   /// today's record while checked in, otherwise the closest assigned location.
   WorkLocationInfo? get workLocation {
     final record = _today?.record;
     final locations = _today?.allowedLocations ?? const <WorkLocationInfo>[];
     if (locations.isEmpty) return _today?.workLocation;
+
+    final selected = _selectedLocationId;
+    if (selected != null) {
+      for (final candidate in locations) {
+        if (candidate.id == selected) return candidate;
+      }
+    }
 
     if (record?.checkIn != null) {
       final matched = _today?.workLocation;
@@ -99,7 +127,47 @@ class AttendanceState extends ChangeNotifier {
           toLat: location.latitude,
           toLng: location.longitude,
         ) <=
-        location.radiusM;
+        location.radiusM + accuracySlack;
+  }
+
+  /// Whether the employee currently stands inside [location]'s geofence.
+  bool isInsideLocation(WorkLocationInfo location) {
+    final device = _deviceLocation;
+    if (device == null) return false;
+
+    if (location.isPolygon) {
+      return pointInPolygon(
+        lat: device.latitude,
+        lng: device.longitude,
+        polygon: location.acceptedPolygon,
+      );
+    }
+
+    final slack = device.accuracy <= 0
+        ? 0.0
+        : (device.accuracy < location.accuracySlackM
+              ? device.accuracy
+              : location.accuracySlackM.toDouble());
+
+    return distanceInMeters(
+          fromLat: device.latitude,
+          fromLng: device.longitude,
+          toLat: location.latitude,
+          toLng: location.longitude,
+        ) <=
+        location.radiusM + slack;
+  }
+
+  /// Distance (metres) between the employee and [location]'s centre.
+  int distanceToLocation(WorkLocationInfo location) {
+    final device = _deviceLocation;
+    if (device == null) return 0;
+    return distanceInMeters(
+      fromLat: device.latitude,
+      fromLng: device.longitude,
+      toLat: location.latitude,
+      toLng: location.longitude,
+    ).round();
   }
 
   /// How far the employee is beyond the allowed area (0 when inside).
@@ -116,7 +184,9 @@ class AttendanceState extends ChangeNotifier {
       toLat: location.latitude,
       toLng: location.longitude,
     );
-    return (distance - location.radiusM).clamp(0, 99999).round();
+    return (distance - location.radiusM - accuracySlack)
+        .clamp(0, 99999)
+        .round();
   }
 
   double get distanceRatio {
@@ -221,12 +291,14 @@ class AttendanceState extends ChangeNotifier {
               longitude: device.longitude,
               accuracy: device.accuracy,
               isMock: device.isMock,
+              workLocationId: location.id,
             )
           : await _repo.checkIn(
               latitude: device.latitude,
               longitude: device.longitude,
               accuracy: device.accuracy,
               isMock: device.isMock,
+              workLocationId: location.id,
             );
 
       _today = AttendanceToday(

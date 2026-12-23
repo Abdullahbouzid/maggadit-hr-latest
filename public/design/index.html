@@ -87,7 +87,7 @@
 
 <header class="topnav">
   <div class="wrap">
-    <img src="assets/logo-mark-brand.svg" alt="Maggadit">
+    <img src="assets/logo-mark-brand.png" alt="Maggadit">
     <div>
       <div class="tn-name">Maggadit Attendance</div>
       <div class="tn-sub">نظام الحضور والإجازات</div>
@@ -98,6 +98,7 @@
       <a href="#type">الخطوط</a>
       <a href="#components">المكوّنات</a>
       <a href="#screens">الشاشات</a>
+      <a href="#live">حالة التنفيذ</a>
       <a href="blueprint.html">الهيكل التقني</a>
     </nav>
   </div>
@@ -115,10 +116,11 @@
           <a class="btn btn-primary btn-lg" href="admin/dashboard.html"><svg class="i"><use href="assets/icons.svg#i-monitor"></use></svg> لوحة التحكم</a>
           <a class="btn btn-outline btn-lg" href="mobile/index.html"><svg class="i"><use href="assets/icons.svg#i-smartphone"></use></svg> تطبيق الموظف</a>
           <a class="btn btn-ghost btn-lg" href="blueprint.html"><svg class="i"><use href="assets/icons.svg#i-layers"></use></svg> الهيكل التقني وERD</a>
+          <a class="btn btn-outline btn-lg" href="/downloads/maggadit-attendance.zip" download><svg class="i"><use href="assets/icons.svg#i-download"></use></svg> تنزيل المشروع ZIP</a>
         </div>
       </div>
       <div class="logo-card">
-        <img src="assets/logo-mark-white.svg" alt="Maggadit">
+        <img src="assets/logo-mark-white.png" alt="Maggadit">
         <div class="lw">Magga<span>dit</span></div>
         <div class="la">ماغاديت للصناعات الغذائية</div>
         <div class="le">MAGGADIT FOR FOOD INDUSTRIES</div>
@@ -132,12 +134,12 @@
       <div class="sec-desc">الشعار مبني على معيّن هندسي متشابك؛ استُخدم كما هو مع إعادة رسم نظيفة بمساحات حماية واضحة.</div></div></div>
     <div class="grid g3">
       <div class="card"><div class="card-body" style="background:linear-gradient(160deg,#2E2438,#1F1927);border-radius:17px;text-align:center;padding:34px">
-        <img src="assets/logo-mark-white.svg" width="76" height="76" alt="">
+        <img src="assets/logo-mark-white.png" width="76" height="76" alt="">
         <div style="color:#fff;font-weight:800;font-size:19px;margin-top:12px">Maggadit</div>
         <div class="small" style="color:rgba(255,255,255,.5);font-size:10.5px">النسخة الأساسية على الخلفيات الداكنة</div>
       </div></div>
       <div class="card"><div class="card-body" style="background:#fff;border-radius:17px;text-align:center;padding:34px">
-        <img src="assets/logo-mark-brand.svg" width="76" height="76" alt="">
+        <img src="assets/logo-mark-brand.png" width="76" height="76" alt="">
         <div style="color:var(--brand-900);font-weight:800;font-size:19px;margin-top:12px">Maggadit</div>
         <div class="small muted" style="font-size:10.5px">النسخة على الخلفيات الفاتحة</div>
       </div></div>
@@ -360,6 +362,57 @@
     </div>
   </section>
 
+
+  <!-- LIVE -->
+  <section class="sec" id="live">
+    <div class="sec-head"><div><div class="sec-num">07 — LIVE</div><div class="sec-title">حالة التنفيذ الحالية</div>
+      <div class="sec-desc">لقطات من النسخة العاملة الآن (Laravel + MySQL + Flutter Web)، لمقارنة التصميم بالمنفّذ قبل الاعتماد.</div></div></div>
+
+    <div class="grid g3">
+      <a class="card" href="/admin/dashboard" style="text-decoration:none;padding:0;overflow:hidden;align-self:start"><img src="shots/admin-dashboard.png" alt="لوحة التحكم" style="width:100%;display:block;border-radius:17px 17px 0 0"></a>
+      <a class="card" href="/admin/employees" style="text-decoration:none;padding:0;overflow:hidden;align-self:start"><img src="shots/admin-employees.png" alt="الموظفون" style="width:100%;display:block;border-radius:17px 17px 0 0"></a>
+      <a class="card" href="/admin/locations" style="text-decoration:none;padding:0;overflow:hidden;align-self:start"><img src="shots/admin-locations.png" alt="مواقع العمل" style="width:100%;display:block;border-radius:17px 17px 0 0"></a>
+    </div>
+    <div class="grid g3 mt-16" style="align-items:start">
+      <a href="/app/" style="display:block;max-width:300px;margin:0 auto"><img src="shots/app-login.png" alt="دخول التطبيق" style="width:100%;display:block;border-radius:22px;border:1px solid var(--line);box-shadow:0 12px 30px rgba(46,36,56,.10)"></a>
+      <a href="/app/" style="display:block;max-width:300px;margin:0 auto"><img src="shots/app-home.png" alt="الرئيسية" style="width:100%;display:block;border-radius:22px;border:1px solid var(--line);box-shadow:0 12px 30px rgba(46,36,56,.10)"></a>
+      <a href="/app/" style="display:block;max-width:300px;margin:0 auto"><img src="shots/app-attendance.png" alt="تسجيل الحضور" style="width:100%;display:block;border-radius:22px;border:1px solid var(--line);box-shadow:0 12px 30px rgba(46,36,56,.10)"></a>
+    </div>
+
+    <div class="card mt-16" style="padding:0;overflow:hidden"><a href="/admin/locations/1/edit" style="display:block"><img src="shots/admin-geofence.png" alt="محرر النطاق الجغرافي" style="width:100%;display:block"></a>
+      <div class="card-body" style="padding:12px 16px"><span class="small muted">محرر النطاق الجغرافي على الخريطة: سحب الرؤوس، مساحة المضلع، وهامش الأمان المحسوب على الخادم.</span></div>
+    </div>
+
+    <div class="grid g3 mt-16" style="align-items:start">
+      <a href="/app/" style="display:block;max-width:300px;margin:0 auto"><img src="shots/app-leaves.png" alt="الإجازات" style="width:100%;display:block;border-radius:22px;border:1px solid var(--line);box-shadow:0 12px 30px rgba(46,36,56,.10)"></a>
+      <a href="/app/" style="display:block;max-width:300px;margin:0 auto"><img src="shots/app-permissions.png" alt="الأذونات" style="width:100%;display:block;border-radius:22px;border:1px solid var(--line);box-shadow:0 12px 30px rgba(46,36,56,.10)"></a>
+      <a href="/app/" style="display:block;max-width:300px;margin:0 auto"><img src="shots/app-profile.png" alt="حسابي" style="width:100%;display:block;border-radius:22px;border:1px solid var(--line);box-shadow:0 12px 30px rgba(46,36,56,.10)"></a>
+    </div>
+
+    <div class="card mt-16"><div class="card-body" style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">
+      <a class="btn btn-primary" href="/admin"><svg class="i"><use href="assets/icons.svg#i-monitor"></use></svg> فتح لوحة التحكم</a>
+      <a class="btn btn-outline" href="/app/"><svg class="i"><use href="assets/icons.svg#i-smartphone"></use></svg> فتح تطبيق الموظف</a>
+      <span class="small muted">حساب تجريبي للموظف: <code>MGD-0002</code> · كلمة المرور <code>password</code></span>
+    </div></div>
+
+    <div class="grid g2 mt-16">
+      <div class="card"><div class="card-body">
+        <div class="card-title mb-8">نقاط تحتاج قرارك</div>
+        <div class="kpi-row" style="padding:9px 0"><span class="small">درجة البنفسجي: <code>#6A4E8D</code> كما في التصميم أم أقرب للشعار <code>#7C5CA8</code>؟</span></div>
+        <div class="kpi-row" style="padding:9px 0"><span class="small">شعار شاشة الدخول: مربع رمادي <code>#494C53</code> (الحالي) أم الشعار الكامل مع الاسم؟</span></div>
+        <div class="kpi-row" style="padding:9px 0"><span class="small">تبويبات التطبيق: الموكاب يعرض (الرئيسية · حضور · سجل · الأذونات · حسابي)، والمنفّذ (الرئيسية · الحضور · الإجازات · الأذونات · حسابي) — أيّهما نعتمد؟</span></div>
+        <div class="kpi-row" style="padding:9px 0"><span class="small">مفتاح AR/EN: في «حسابي» فقط أم في الشريط العلوي أيضاً؟</span></div>
+        <div class="kpi-row" style="padding:9px 0"><span class="small">الوضع الليلي: الآن أم لاحقاً؟</span></div>
+      </div></div>
+      <div class="card"><div class="card-body">
+        <div class="card-title mb-8">قواعد ثابتة في التنفيذ</div>
+        <div class="note" style="font-size:11.5px;margin-bottom:10px"><svg class="i i-sm"><use href="assets/icons.svg#i-shield-check"></use></svg><div>الوقت والموقع والمصداقية تُحسم في الخادم؛ التطبيق عرض وطلب فقط.</div></div>
+        <div class="note" style="font-size:11.5px;margin-bottom:10px"><svg class="i i-sm"><use href="assets/icons.svg#i-target"></use></svg><div>هامش أمان داخلي للمضلعات + هامش دقة 25م للمواقع المركزية، وقابلان للتعديل من الإعدادات.</div></div>
+        <div class="note" style="font-size:11.5px"><svg class="i i-sm"><use href="assets/icons.svg#i-wallet"></use></svg><div>أي تعديل رصيد يمرّ بحركة مسجّلة (قبل → بعد) بالوحدة الأصلية.</div></div>
+      </div></div>
+    </div>
+  </section>
+
   <!-- PRINCIPLES -->
   <section class="sec">
     <div class="sec-head"><div><div class="sec-num">06 — PRINCIPLES</div><div class="sec-title">قرارات التصميم</div></div></div>
@@ -374,10 +427,11 @@
   </section>
 
   <footer class="foot">
-    <img src="assets/logo-mark-brand.svg" width="30" height="30" alt="">
+    <img src="assets/logo-mark-brand.png" width="30" height="30" alt="">
     <div class="small">Maggadit Attendance · تصميم الواجهات v1.0 · 2026</div>
     <div class="right">
       <a class="btn btn-outline btn-sm" href="blueprint.html">الهيكل التقني وERD</a>
+      <a class="btn btn-outline btn-sm" href="/downloads/maggadit-attendance.zip" download>تنزيل ZIP (10 MB)</a>
       <a class="btn btn-primary btn-sm" href="admin/dashboard.html">ابدأ المعاينة</a>
     </div>
   </footer>

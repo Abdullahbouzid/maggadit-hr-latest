@@ -32,7 +32,16 @@ class AuthState extends ChangeNotifier {
     final cached = await _store.readEmployee();
 
     if (token == null && _previewEmployee.isNotEmpty) {
-      await login(_previewEmployee, _previewPassword);
+      var ok = false;
+      try {
+        ok = await login(_previewEmployee, _previewPassword);
+      } on ApiException {
+        ok = false;
+      }
+      if (!ok) {
+        _status = AuthStatus.signedOut;
+        notifyListeners();
+      }
       return;
     }
 

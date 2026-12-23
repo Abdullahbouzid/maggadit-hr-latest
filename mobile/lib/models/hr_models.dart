@@ -36,6 +36,7 @@ class WorkLocationInfo {
     this.allowedPolygon = const [],
     this.insetM = 0,
     this.maxAccuracyM = 100,
+    this.accuracySlackM = 25,
   });
 
   final int id;
@@ -57,6 +58,10 @@ class WorkLocationInfo {
   /// Highest GPS accuracy (metres) the server accepts for this site.
   final double maxAccuracyM;
 
+  /// Extra metres the server adds to a centre circle for GPS accuracy, so a
+  /// 2–4 m centre stays usable.
+  final int accuracySlackM;
+
   bool get isPolygon => polygon.length >= 3;
 
   /// Area the server validates against (falls back to the drawn shape).
@@ -75,6 +80,7 @@ class WorkLocationInfo {
         allowedPolygon: _parsePolygon(json['allowed_polygon']),
         insetM: _toInt(json['inset_m']),
         maxAccuracyM: _toDouble(json['max_accuracy_m'], 100),
+        accuracySlackM: _toInt(json['accuracy_slack_m'], 25),
       );
 
   Map<String, dynamic> toJson() => {
@@ -88,6 +94,7 @@ class WorkLocationInfo {
     'allowed_polygon': allowedPolygon,
     'inset_m': insetM,
     'max_accuracy_m': maxAccuracyM,
+    'accuracy_slack_m': accuracySlackM,
   };
 }
 

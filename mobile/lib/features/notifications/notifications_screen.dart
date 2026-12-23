@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:provider/provider.dart';
+import '../../core/i18n/tr_text.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/format.dart';
@@ -15,7 +16,11 @@ class NotificationsScreen extends StatefulWidget {
   State<NotificationsScreen> createState() => _NotificationsScreenState();
 }
 
+enum _Filter { all, unread, read }
+
 class _NotificationsScreenState extends State<NotificationsScreen> {
+  _Filter _filter = _Filter.all;
+
   @override
   void initState() {
     super.initState();
@@ -27,12 +32,20 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<NotificationState>();
+    final items = switch (_filter) {
+      _Filter.unread => state.items.where((item) => item.isUnread).toList(),
+      _Filter.read => state.items.where((item) => !item.isUnread).toList(),
+      _Filter.all => state.items,
+    };
+    final unreadCount = state.items.where((item) => item.isUnread).length;
+    final readCount = state.items.length - unreadCount;
 
     return Scaffold(
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
           MHeader(
+            showBack: Navigator.of(context).canPop(),
             title: 'الإشعارات',
             subtitle: state.unread > 0
                 ? '${state.unread} إشعار غير مقروء'
@@ -43,7 +56,31 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Row(
+              children: [
+                _FilterChip(
+                  label: 'الكل (${state.items.length})',
+                  active: _filter == _Filter.all,
+                  onTap: () => setState(() => _filter = _Filter.all),
+                ),
+                const SizedBox(width: 6),
+                _FilterChip(
+                  label: 'غير المقروءة ($unreadCount)',
+                  active: _filter == _Filter.unread,
+                  onTap: () => setState(() => _filter = _Filter.unread),
+                ),
+                const SizedBox(width: 6),
+                _FilterChip(
+                  label: 'المقروءة ($readCount)',
+                  active: _filter == _Filter.read,
+                  onTap: () => setState(() => _filter = _Filter.read),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
             child: state.loading
                 ? const Padding(
                     padding: EdgeInsets.symmetric(vertical: 60),
@@ -53,7 +90,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       ),
                     ),
                   )
-                : state.items.isEmpty
+                : items.isEmpty && _filter != _Filter.all
+                ? const MEmpty(
+                    icon: Icons.filter_alt_off_rounded,
+                    text: 'لا توجد إشعارات في هذا التصنيف',
+                    hint: 'جرّب تصنيفاً آخر أو اعرض الكل',
+                  )
+                : items.isEmpty
                 ? const MEmpty(
                     icon: Icons.notifications_none_rounded,
                     text: 'لا توجد إشعارات',
@@ -91,7 +134,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           ),
                         ),
                       ],
-                      ...state.items.map(
+                      ...items.map(
                         (item) => Padding(
                           padding: const EdgeInsets.only(bottom: 8),
                           child: _NotificationTile(item: item),
@@ -101,6 +144,49 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _FilterChip extends StatelessWidget {
+  const _FilterChip({
+    required this.label,
+    required this.active,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          height: 34,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: active ? AppColors.brand600 : AppColors.white,
+            borderRadius: BorderRadius.circular(11),
+            border: Border.all(
+              color: active ? AppColors.brand600 : AppColors.ink150,
+            ),
+          ),
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w700,
+              color: active ? Colors.white : AppColors.ink500,
+            ),
+          ),
+        ),
       ),
     );
   }

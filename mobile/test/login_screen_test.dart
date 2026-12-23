@@ -18,7 +18,11 @@ void main() {
       expect(field.controller!.text, isEmpty);
     }
 
-    expect(find.textContaining('password'), findsNothing);
+    for (final field in fields) {
+      expect(field.decoration?.hintText ?? '', isNot(contains('@')));
+      expect(field.decoration?.hintText ?? '', isNot(contains('password')));
+    }
+    expect(find.textContaining('admin@'), findsNothing);
     expect(find.textContaining('تجريبي'), findsNothing);
   });
 }

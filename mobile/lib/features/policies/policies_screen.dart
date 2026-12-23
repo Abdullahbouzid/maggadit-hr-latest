@@ -1,5 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:provider/provider.dart';
 
+import '../../core/i18n/app_l10n.dart';
+import '../../core/i18n/tr_text.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/m_card.dart';
 import '../../core/widgets/m_header.dart';
@@ -14,8 +17,6 @@ class PoliciesScreen extends StatefulWidget {
 }
 
 class _PoliciesScreenState extends State<PoliciesScreen> {
-  bool _english = false;
-
   static const _sections = <_PolicySection>[
     _PolicySection(
       icon: Icons.privacy_tip_outlined,
@@ -76,128 +77,125 @@ class _PoliciesScreenState extends State<PoliciesScreen> {
       icon: Icons.phone_in_talk_outlined,
       titleAr: 'الدعم',
       titleEn: 'Support',
-      bodyAr:
-          'إذا واجهت مشكلة في تسجيل الحضور أو رفض صلاحية الموقع، راجع قسم المساعدة في التطبيق أو تواصل مع قسم الموارد البشرية.',
-      bodyEn:
-          'If you have trouble checking in or the location permission is denied, check the in-app help or contact your HR department.',
+      bodyAr: 'إذا واجهت مشكلة في تسجيل الحضور أو رفض صلاحية الموقع، راجع قسم المساعدة في التطبيق أو تواصل مع قسم الموارد البشرية.',
+      bodyEn: 'If you have trouble checking in or the location permission is denied, check the in-app help or contact your HR department.',
     ),
   ];
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: _english ? TextDirection.ltr : TextDirection.rtl,
-      child: Scaffold(
-        body: ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            MHeader(
-              title: _english ? 'Policies & privacy' : 'السياسات والخصوصية',
-              subtitle: _english
-                  ? 'How we handle your data'
-                  : 'كيف نتعامل مع بياناتك',
-              showBack: true,
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  MCard(
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            _english ? 'العربية' : 'English',
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.ink700,
-                            ),
+    final locale = context.watch<LocaleController>();
+    final english = !locale.isArabic;
+
+    return Scaffold(
+      body: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          MHeader(
+            title: 'السياسات والخصوصية',
+            subtitle: 'كيف نتعامل مع بياناتك',
+            showBack: true,
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                MCard(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          english ? 'العربية / English' : 'العربية / English',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.ink700,
                           ),
                         ),
-                        Switch(
-                          value: _english,
-                          activeThumbColor: AppColors.brand600,
-                          onChanged: (value) => setState(() => _english = value),
+                      ),
+                      Switch(
+                        value: english,
+                        activeThumbColor: AppColors.brand600,
+                        onChanged: (value) =>
+                            locale.setLocale(value ? 'en' : 'ar'),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                for (final section in _sections) ...[
+                  MCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              width: 34,
+                              height: 34,
+                              decoration: BoxDecoration(
+                                color: AppColors.brand100,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(
+                                section.icon,
+                                size: 18,
+                                color: AppColors.brand600,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                english ? section.titleEn : section.titleAr,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.ink900,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          english ? section.bodyEn : section.bodyAr,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            height: 1.7,
+                            color: AppColors.ink600,
+                          ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  for (final section in _sections) ...[
-                    MCard(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Container(
-                                width: 34,
-                                height: 34,
-                                decoration: BoxDecoration(
-                                  color: AppColors.brand100,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Icon(
-                                  section.icon,
-                                  size: 18,
-                                  color: AppColors.brand600,
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  _english ? section.titleEn : section.titleAr,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w800,
-                                    color: AppColors.ink900,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            _english ? section.bodyEn : section.bodyAr,
-                            style: const TextStyle(
-                              fontSize: 12.5,
-                              height: 1.7,
-                              color: AppColors.ink600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-                  Center(
-                    child: Text(
-                      _english ? 'Last updated · 2026' : 'آخر تحديث · 2026',
-                      style: const TextStyle(
-                        fontSize: 10.5,
-                        color: AppColors.ink400,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Center(
-                    child: Text(
-                      _english
-                          ? 'Maggadit for Food Industries'
-                          : 'ماغاديت للصناعات الغذائية',
-                      style: const TextStyle(
-                        fontSize: 10.5,
-                        color: AppColors.ink400,
-                      ),
-                    ),
-                  ),
+                  const SizedBox(height: 12),
                 ],
-              ),
+                Center(
+                  child: Text(
+                    english ? 'Last updated · 2026' : 'آخر تحديث · 2026',
+                    style: const TextStyle(
+                      fontSize: 10.5,
+                      color: AppColors.ink400,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Center(
+                  child: Text(
+                    english
+                        ? 'Maggadit for Food Industries'
+                        : 'ماغاديت للصناعات الغذائية',
+                    style: const TextStyle(
+                      fontSize: 10.5,
+                      color: AppColors.ink400,
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

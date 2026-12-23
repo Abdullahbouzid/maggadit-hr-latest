@@ -25,9 +25,16 @@ class LocationException implements Exception {
 }
 
 class LocationService {
+  /// Web demo builds pass `--dart-define=PREVIEW_GEOFIX=lat,lng` so reviewers can
+  /// see the in-range flow without granting browser geolocation. Empty by default.
+  static const _previewFix = String.fromEnvironment('PREVIEW_GEOFIX');
+
   /// Real GPS readings only. The server re-validates the coordinates, so the
   /// phone never fabricates or offsets a position.
   Future<DeviceLocation> resolve({double maxAccuracyM = 100}) async {
+    final preview = _previewLocation();
+    if (preview != null) return preview;
+
     try {
       final serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
@@ -60,6 +67,17 @@ class LocationService {
         'تعذّر تحديد موقعك الحالي. تأكد من تشغيل GPS وأعد المحاولة.',
       );
     }
+  }
+
+  DeviceLocation? _previewLocation() {
+    final parts = _previewFix.split(',');
+    if (parts.length != 2) return null;
+
+    final lat = double.tryParse(parts[0].trim());
+    final lng = double.tryParse(parts[1].trim());
+    if (lat == null || lng == null) return null;
+
+    return DeviceLocation(latitude: lat, longitude: lng, accuracy: 12);
   }
 
   /// Takes up to three readings and keeps the most precise one. A reading worse

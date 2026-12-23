@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../i18n/tr_text.dart';
 
 import '../theme/app_colors.dart';
 
@@ -100,12 +101,16 @@ class MIconButton extends StatelessWidget {
     this.onTap,
     this.dot = false,
     this.tone,
+    this.count = 0,
   });
 
   final IconData icon;
   final VoidCallback? onTap;
   final bool dot;
   final Color? tone;
+
+  /// Unread counter rendered as a small badge on the top corner.
+  final int count;
 
   @override
   Widget build(BuildContext context) {
@@ -123,7 +128,34 @@ class MIconButton extends StatelessWidget {
           alignment: Alignment.center,
           children: [
             Icon(icon, size: 18, color: tone ?? Colors.white),
-            if (dot)
+            if (count > 0)
+              Positioned(
+                top: 3,
+                left: 3,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 1,
+                  ),
+                  constraints: const BoxConstraints(minWidth: 15),
+                  decoration: BoxDecoration(
+                    color: AppColors.danger500,
+                    borderRadius: BorderRadius.circular(99),
+                    border: Border.all(color: AppColors.brand900, width: 1.2),
+                  ),
+                  child: Text(
+                    count > 9 ? '9+' : '$count',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 8,
+                      height: 1.2,
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              )
+            else if (dot)
               Positioned(
                 top: 8,
                 right: 9,

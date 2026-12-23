@@ -38,6 +38,9 @@
                   <div class="sub mono">{{ number_format($location->geofenceAreaSqm()) }} {{ __('م²') }}</div>
                 @else
                   {{ $location->geofence_radius_m }} {{ __('م') }}
+                  @if ($location->accuracySlackMeters() > 0)
+                    <div class="sub mono">+{{ (int) round($location->accuracySlackMeters()) }} {{ __('م هامش دقة') }}</div>
+                  @endif
                 @endif
               </td>
               <td class="small">{{ $location->manager?->full_name_ar ?? '—' }}</td>

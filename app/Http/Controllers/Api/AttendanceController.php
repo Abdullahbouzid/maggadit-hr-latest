@@ -83,7 +83,11 @@ class AttendanceController extends Controller
         $employee = $this->employee($request);
 
         try {
-            $record = $this->attendance->checkIn($employee, $request->toPoint());
+            $record = $this->attendance->checkIn(
+                $employee,
+                $request->toPoint(),
+                $request->integer('work_location_id') ?: null,
+            );
         } catch (AttendanceException $e) {
             return response()->json([
                 'message' => $e->getMessage(),
@@ -105,7 +109,11 @@ class AttendanceController extends Controller
         $employee = $this->employee($request);
 
         try {
-            $record = $this->attendance->checkOut($employee, $request->toPoint());
+            $record = $this->attendance->checkOut(
+                $employee,
+                $request->toPoint(),
+                $request->integer('work_location_id') ?: null,
+            );
         } catch (AttendanceException $e) {
             return response()->json([
                 'message' => $e->getMessage(),

@@ -1,13 +1,31 @@
 <?php
 
 return [
+    // Leaflet tile servers, tried in order until one answers. Production networks
+    // sometimes block tile.openstreetmap.org; override with MAP_TILE_URLS="url1,url2".
+    'map' => [
+        'tiles' => array_values(array_filter(array_map('trim', explode(',', (string) env(
+            'MAP_TILE_URLS',
+            implode(',', [
+                'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+                'https://tile.openstreetmap.de/{z}/{x}/{y}.png',
+                'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+                'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+            ])
+        ))))),
+    ],
+
     'attendance' => [
         'require_geofence_checkout' => env('ATTENDANCE_GEOFENCE_CHECKOUT', true),
         'max_accuracy_m' => env('ATTENDANCE_MAX_ACCURACY_M', 500),
         'allow_mock_location' => env('ATTENDANCE_ALLOW_MOCK_LOCATION', false),
         'default_geofence_radius_m' => env('ATTENDANCE_DEFAULT_RADIUS_M', 100),
-        // Drawn polygons are shrunk by this margin so GPS drift at the border is not accepted.
+        // Polygons are shrunk by this margin so GPS drift at the border is not accepted.
         'default_polygon_inset_m' => (int) env('ATTENDANCE_POLYGON_INSET_M', 15),
+        // Small centre circles (2–4 m) stay usable because the device GPS accuracy
+        // is added on top of the radius, capped by this value.
+        'use_accuracy_slack' => env('ATTENDANCE_USE_ACCURACY_SLACK', true),
+        'geofence_slack_m' => (int) env('ATTENDANCE_GEOFENCE_SLACK_M', 25),
         'allow_offday_punch' => env('ATTENDANCE_ALLOW_OFFDAY_PUNCH', false),
         'enforce_punch_windows' => env('ATTENDANCE_ENFORCE_PUNCH_WINDOWS', true),
         // Minutes after the scheduled start before the employee is recorded absent automatically.

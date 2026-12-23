@@ -105,4 +105,9 @@ class AttendanceException extends RuntimeException
     {
         return new self('missing_location', __('لم يتم تحديد موقع العمل للموظف. راجع إدارة الموارد البشرية.'));
     }
+
+    public static function locationNotAssigned(): self
+    {
+        return new self('location_not_assigned', __('موقع العمل المحدد غير مسند إليك. اختر أحد مواقعك المسندة.'));
+    }
 }

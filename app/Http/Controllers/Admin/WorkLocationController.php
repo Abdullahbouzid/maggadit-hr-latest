@@ -76,8 +76,8 @@ class WorkLocationController extends Controller
             'address' => ['nullable', 'string', 'max:255'],
             'latitude' => ['required', 'numeric', 'between:-90,90'],
             'longitude' => ['required', 'numeric', 'between:-180,180'],
-            'geofence_type' => ['nullable', 'in:circle,polygon,drawn'],
-            'geofence_radius_m' => ['nullable', 'integer', 'min:10', 'max:5000'],
+            'geofence_type' => ['nullable', 'in:circle,polygon'],
+            'geofence_radius_m' => ['nullable', 'integer', 'min:1', 'max:5000'],
             'geofence_inset_m' => ['nullable', 'integer', 'min:0', 'max:200'],
             'geofence_polygon' => ['nullable', 'string'],
             'manager_id' => ['nullable', 'exists:employees,id'],
@@ -87,7 +87,7 @@ class WorkLocationController extends Controller
         $data['is_active'] = $request->boolean('is_active');
         $type = $data['geofence_type'] ?? 'circle';
 
-        if (in_array($type, ['polygon', 'drawn'], true)) {
+        if ($type === 'polygon') {
             $points = $this->polygonFromRequest($request);
             $data['geofence_polygon'] = $points;
 

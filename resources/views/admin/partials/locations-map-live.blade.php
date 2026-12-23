@@ -17,6 +17,7 @@
 
 <link rel="stylesheet" href="{{ asset('ui/vendor/leaflet/leaflet.css') }}">
 <script src="{{ asset('ui/vendor/leaflet/leaflet.js') }}"></script>
+<script src="{{ asset('ui/assets/map-tiles.js') }}"></script>
 
 <div class="card">
   <div class="card-head">
@@ -47,10 +48,11 @@
         if (!el || !window.L) return;
 
         var map = L.map(el, { scrollWheelZoom: false, attributionControl: true });
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          maxZoom: 19,
-          attribution: '&copy; OpenStreetMap'
-        }).addTo(map);
+        map.setView([32.8872, 13.1913], 7);
+        window.MaggaditMap.attachTiles(map, {
+          el: el,
+          providers: @json(config('hr.map.tiles'))
+        });
 
         var bounds = [];
         points.forEach(function (point) {

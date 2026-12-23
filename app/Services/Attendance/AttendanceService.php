@@ -24,9 +24,9 @@ class AttendanceService
 {
     public function __construct(private readonly WorkScheduleResolver $schedules) {}
 
-    public function checkIn(Employee $employee, GeoPoint $point): AttendanceRecord
+    public function checkIn(Employee $employee, GeoPoint $point, ?int $preferredLocationId = null): AttendanceRecord
     {
-        [$location, $distance] = $this->resolveLocation($employee, $point, 'check_in');
+        [$location, $distance] = $this->resolveLocation($employee, $point, 'check_in', $preferredLocationId);
 
         $now = Carbon::now();
         $today = $now->toDateString();
@@ -103,7 +103,7 @@ class AttendanceService
         });
     }
 
-    public function checkOut(Employee $employee, GeoPoint $point): AttendanceRecord
+    public function checkOut(Employee $employee, GeoPoint $point, ?int $preferredLocationId = null): AttendanceRecord
     {
         $record = $this->openRecord($employee);
 
@@ -117,7 +117,7 @@ class AttendanceService
         $distance = null;
 
         if (config('hr.attendance.require_geofence_checkout', true)) {
-            [$location, $distance] = $this->resolveLocation($employee, $point, 'check_out');
+            [$location, $distance] = $this->resolveLocation($employee, $point, 'check_out', $preferredLocationId);
         }
 
         if ($location === null) {
@@ -554,7 +554,7 @@ class AttendanceService
      *
      * @return array{0: WorkLocation, 1: float}
      */
-    private function resolveLocation(Employee $employee, GeoPoint $point, string $type): array
+    private function resolveLocation(Employee $employee, GeoPoint $point, string $type, ?int $preferredLocationId = null): array
     {
         if ($point->isMock && ! config('hr.attendance.allow_mock_location', false)) {
             $this->logEvent($employee, null, $type, $point, null, 'rejected', 'mock_location');
@@ -576,6 +576,44 @@ class AttendanceService
             throw AttendanceException::missingLocation();
         }
 
+        $slack = $this->geofenceSlack($point);
+
+        if ($preferredLocationId !== null) {
+            $preferred = $locations->firstWhere('id', $preferredLocationId);
+
+            if ($preferred === null) {
+                $this->logEvent($employee, null, $type, $point, null, 'rejected', 'location_not_assigned');
+
+                throw AttendanceException::locationNotAssigned();
+            }
+
+            $distance = (float) Geo::distanceMeters(
+                $point->latitude,
+                $point->longitude,
+                (float) $preferred->latitude,
+                (float) $preferred->longitude,
+            );
+
+            if ($preferred->containsPoint($point->latitude, $point->longitude, $slack)) {
+                return [$preferred, $distance];
+            }
+
+            $this->logEvent($employee, null, $type, $point, $distance, 'rejected', 'outside_geofence', null, $preferred);
+
+            if ($preferred->hasPolygon()) {
+                throw AttendanceException::outsidePolygon(
+                    (int) round($preferred->distanceToGeofence($point->latitude, $point->longitude)),
+                    $preferred->name_ar,
+                );
+            }
+
+            throw AttendanceException::outsideGeofence(
+                (int) round($distance),
+                (int) $preferred->geofence_radius_m,
+                $preferred->name_ar,
+            );
+        }
+
         $measured = $locations->map(function (WorkLocation $location) use ($point): array {
             return [
                 'location' => $location,
@@ -593,7 +631,7 @@ class AttendanceService
             /** @var WorkLocation $location */
             $location = $candidate['location'];
 
-            if ($location->containsPoint($point->latitude, $point->longitude)) {
+            if ($location->containsPoint($point->latitude, $point->longitude, $slack)) {
                 return [$location, (float) $candidate['distance']];
             }
         }
@@ -615,6 +653,21 @@ class AttendanceService
             (int) $location->geofence_radius_m,
             $location->name_ar,
         );
+    }
+
+    /**
+     * A small circle (2–4 m) only works when the GPS accuracy reported by the
+     * device is folded into the check; accuracy is capped to stay meaningful.
+     */
+    private function geofenceSlack(GeoPoint $point): float
+    {
+        if (! config('hr.attendance.use_accuracy_slack', true)) {
+            return 0.0;
+        }
+
+        $cap = max(0.0, (float) config('hr.attendance.geofence_slack_m', 25));
+
+        return min(max(0.0, (float) $point->accuracy), $cap);
     }
 
     private function lateMinutes(ScheduleRule $rule, CarbonInterface $at): int

@@ -1,8 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:provider/provider.dart';
+
+import '../../core/i18n/tr_text.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/m_card.dart';
+import '../../core/i18n/app_l10n.dart';
 import '../../core/widgets/m_header.dart';
 import '../../state/auth_state.dart';
 import '../holidays/holidays_screen.dart';
@@ -90,7 +93,7 @@ class ProfileScreen extends StatelessWidget {
                         value: workLocation == null
                             ? '—'
                             : workLocation.isPolygon
-                            ? 'نطاق مرسوم'
+                            ? 'مضلع'
                             : '${workLocation.radiusM} متر',
                       ),
                     ],
@@ -141,8 +144,8 @@ class ProfileScreen extends StatelessWidget {
                       _MenuRow(
                         icon: Icons.language_rounded,
                         label: 'اللغة',
-                        trailing: 'العربية',
-                        onTap: () {},
+                        trailing: context.isEnglish ? 'English' : 'العربية',
+                        onTap: () => _pickLanguage(context),
                       ),
                       const Divider(height: 1),
                       _MenuRow(
@@ -189,6 +192,71 @@ class ProfileScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+Future<void> _pickLanguage(BuildContext context) async {
+  final controller = context.read<LocaleController>();
+
+  final picked = await showModalBottomSheet<String>(
+    context: context,
+    backgroundColor: Colors.white,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    builder: (sheetContext) => SafeArea(
+      top: false,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(height: 10),
+          Container(
+            width: 40,
+            height: 4,
+            decoration: BoxDecoration(
+              color: AppColors.ink200,
+              borderRadius: BorderRadius.circular(99),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            sheetContext.tr('اللغة'),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 8),
+          for (final option in const [
+            (code: 'ar', label: 'العربية', hint: 'Arabic'),
+            (code: 'en', label: 'English', hint: 'الإنجليزية'),
+          ])
+            ListTile(
+              leading: Icon(
+                controller.code == option.code
+                    ? Icons.radio_button_checked_rounded
+                    : Icons.radio_button_unchecked_rounded,
+                color: controller.code == option.code
+                    ? AppColors.brand600
+                    : AppColors.ink300,
+                size: 20,
+              ),
+              title: Text(
+                option.label,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              subtitle: Text(
+                sheetContext.tr(option.hint),
+                style: const TextStyle(fontSize: 10.5),
+              ),
+              onTap: () => Navigator.of(sheetContext).pop(option.code),
+            ),
+          const SizedBox(height: 8),
+        ],
+      ),
+    ),
+  );
+
+  if (picked != null) await controller.setLocale(picked);
 }
 
 class _MenuRow extends StatelessWidget {

@@ -20,6 +20,7 @@ class CheckInRequest extends FormRequest
             'accuracy' => ['nullable', 'numeric', 'min:0', 'max:10000'],
             'device' => ['nullable', 'string', 'max:255'],
             'is_mock' => ['nullable', 'boolean'],
+            'work_location_id' => ['nullable', 'integer', 'min:1'],
         ];
     }
 

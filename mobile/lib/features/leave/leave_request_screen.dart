@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:provider/provider.dart';
+import '../../core/i18n/app_l10n.dart';
+import '../../core/i18n/tr_text.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/theme/app_colors.dart';
@@ -277,8 +279,8 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
                 TextField(
                   controller: _reason,
                   maxLines: 3,
-                  decoration: const InputDecoration(
-                    hintText: 'اكتب سبباً موجزاً…',
+                  decoration: InputDecoration(
+                    hintText: context.tr('اكتب سبباً موجزاً…'),
                   ),
                 ),
                 const SizedBox(height: 14),

@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:provider/provider.dart';
+
+import '../../core/i18n/tr_text.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/theme/app_colors.dart';
@@ -8,6 +10,7 @@ import '../../core/widgets/m_badge.dart';
 import '../../core/widgets/m_card.dart';
 import '../../core/widgets/m_header.dart';
 import '../../core/widgets/m_radar_map.dart';
+import '../../models/hr_models.dart';
 import '../../state/attendance_state.dart';
 
 class AttendanceScreen extends StatefulWidget {
@@ -55,6 +58,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
     final location = state.workLocation;
     final record = state.today?.record;
     final inside = state.insideGeofence;
+    final hasFix = state.deviceLocation != null;
     final distance = state.distanceMeters.round();
     final radius = location?.radiusM ?? 0;
 
@@ -108,10 +112,14 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                             ),
                             const Spacer(),
                             MBadge(
-                              inside ? 'داخل النطاق' : 'خارج النطاق',
-                              tone: inside
-                                  ? BadgeTone.success
-                                  : BadgeTone.danger,
+                              !hasFix
+                                  ? 'بانتظار الموقع'
+                                  : (inside ? 'داخل النطاق' : 'خارج النطاق'),
+                              tone: !hasFix
+                                  ? BadgeTone.neutral
+                                  : (inside
+                                        ? BadgeTone.success
+                                        : BadgeTone.danger),
                             ),
                           ],
                         ),
@@ -127,21 +135,26 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                           children: [
                             Expanded(
                               child: _Metric(
-                                label: 'المسافة عن الموقع',
-                                value: '$distance م',
-                                tone: inside
-                                    ? AppColors.success600
-                                    : AppColors.danger600,
+                                label: location?.isPolygon == true
+                                    ? 'المسافة إلى الحد'
+                                    : 'المسافة عن الموقع',
+                                value: hasFix ? '$distance م' : '—',
+                                tone: !hasFix
+                                    ? null
+                                    : (inside
+                                          ? AppColors.success600
+                                          : AppColors.danger600),
                               ),
                             ),
                             Expanded(
                               child: _Metric(
                                 label: location?.isPolygon == true
-                                    ? 'نطاق مضلع'
+                                    ? 'نوع النطاق'
                                     : 'نطاق السماح',
                                 value: location?.isPolygon == true
-                                    ? 'رسم دقيق'
-                                    : '$radius م',
+                                    ? 'مضلع'
+                                    : '$radius م'
+                                          '${state.accuracySlack > 0 ? ' +${state.accuracySlack.round()}' : ''}',
                               ),
                             ),
                             Expanded(
@@ -277,30 +290,22 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                           ),
                           const SizedBox(height: 4),
                           const Text(
-                            'يمكنك البصم من أقرب موقع مسند لك ضمن نطاقه.',
+                            'اختر الموقع الذي تقف فيه الآن. لا يمكن البصم إلا من داخل نطاق الموقع المحدد.',
                             style: TextStyle(
                               fontSize: 10.5,
                               color: AppColors.ink400,
+                              height: 1.5,
                             ),
                           ),
                           const SizedBox(height: 10),
-                          Wrap(
-                            spacing: 6,
-                            runSpacing: 6,
-                            children: [
-                              for (final item in state.allowedLocations)
-                                MBadge(
-                                  item.isPolygon
-                                      ? '${item.name} · مضلع'
-                                      : '${item.name} · ${item.radiusM}م',
-                                  tone: item.id == location?.id
-                                      ? (inside
-                                            ? BadgeTone.success
-                                            : BadgeTone.warning)
-                                      : BadgeTone.neutral,
-                                ),
-                            ],
-                          ),
+                          for (final item in state.allowedLocations)
+                            _LocationOption(
+                              location: item,
+                              selected: item.id == location?.id,
+                              inside: state.isInsideLocation(item),
+                              distanceM: state.distanceToLocation(item),
+                              onTap: () => state.selectLocation(item.id),
+                            ),
                         ],
                       ),
                     ),
@@ -460,6 +465,105 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _LocationOption extends StatelessWidget {
+  const _LocationOption({
+    required this.location,
+    required this.selected,
+    required this.inside,
+    required this.distanceM,
+    required this.onTap,
+  });
+
+  final WorkLocationInfo location;
+  final bool selected;
+  final bool inside;
+  final int distanceM;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 170),
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.brand50 : AppColors.white,
+            borderRadius: BorderRadius.circular(13),
+            border: Border.all(
+              color: selected
+                  ? (inside ? AppColors.success500 : AppColors.brand400)
+                  : AppColors.ink150,
+              width: selected ? 1.4 : 1,
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  color: inside ? AppColors.success100 : AppColors.ink100,
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: Icon(
+                  inside ? Icons.my_location_rounded : Icons.place_outlined,
+                  size: 15,
+                  color: inside ? AppColors.success600 : AppColors.ink400,
+                ),
+              ),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      location.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      location.isPolygon
+                          ? 'مضلع · $distanceM م عن المركز'
+                          : 'نطاق ${location.radiusM} م · $distanceM م عن المركز',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 9.8,
+                        color: AppColors.ink400,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 6),
+              MBadge(
+                inside ? 'داخل النطاق' : 'خارج النطاق',
+                tone: inside ? BadgeTone.success : BadgeTone.danger,
+              ),
+              if (selected) ...[
+                const SizedBox(width: 6),
+                const Icon(
+                  Icons.check_circle_rounded,
+                  size: 16,
+                  color: AppColors.brand600,
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }

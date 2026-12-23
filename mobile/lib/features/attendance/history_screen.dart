@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:provider/provider.dart';
+import '../../core/i18n/tr_text.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/format.dart';
@@ -269,6 +270,7 @@ class _SummaryCard extends StatelessWidget {
           ),
           const SizedBox(height: 3),
           RichText(
+            textDirection: Directionality.of(context),
             text: TextSpan(
               children: [
                 TextSpan(

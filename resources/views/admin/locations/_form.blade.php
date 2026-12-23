@@ -20,12 +20,12 @@
     <div class="field"><label>{{ __('خط العرض') }}</label><input class="input mono" type="number" step="0.0000001" name="latitude" value="{{ old('latitude', $location?->latitude) }}" required></div>
     <div class="field"><label>{{ __('خط الطول') }}</label><input class="input mono" type="number" step="0.0000001" name="longitude" value="{{ old('longitude', $location?->longitude) }}" required></div>
     <div class="field">
-      <label>{{ __('نطاق السماح (متر)') }}</label>
-      <input class="input mono" type="number" min="10" max="5000" name="geofence_radius_m" value="{{ old('geofence_radius_m', $location?->geofence_radius_m ?? 100) }}">
-      <div class="small muted" style="margin-top:4px">{{ __('يُستخدم في وضع الدائرة، ويُحسب تلقائياً في وضع المضلع.') }}</div>
+      <label>{{ __('المسافة المسموحة حول المركز (متر)') }}</label>
+      <input class="input mono" type="number" min="1" max="5000" name="geofence_radius_m" value="{{ old('geofence_radius_m', $location?->geofence_radius_m ?? 100) }}">
+      <div class="small muted" style="margin-top:4px">{{ __('يُستخدم في الوضع المركزي، ويُحسب تلقائياً في وضع المضلع. يمكن اعتماد المركز فقط بمسافة ٢ أو ٤ أمتار.') }}</div>
     </div>
     <div class="field">
-      <label>{{ __('هامش الأمان الداخلي للمضلع (متر)') }}</label>
+      <label>{{ __('هامش الأمان الداخلي للمضلع (متر) — للمضلع فقط') }}</label>
       <input class="input mono" type="number" min="0" max="200" name="geofence_inset_m" value="{{ old('geofence_inset_m', $location?->geofence_inset_m ?? config('hr.attendance.default_polygon_inset_m', 15)) }}">
       <div class="small muted" style="margin-top:4px">{{ __('يُقلَّص المضلع المرسوم بهذا الهامش من الداخل، ولا تُقبل البصمة إلا داخل المساحة الداخلية.') }}</div>
     </div>

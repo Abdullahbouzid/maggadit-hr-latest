@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:provider/provider.dart';
+import '../../core/i18n/tr_text.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/format.dart';
@@ -13,6 +14,7 @@ import '../../state/notification_state.dart';
 import '../attendance/history_screen.dart';
 import '../holidays/holidays_screen.dart';
 import '../leave/leave_request_screen.dart';
+import '../notifications/notifications_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.onNavigateTab});
@@ -80,9 +82,18 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ),
                     MIconButton(
-                      icon: Icons.notifications_none_rounded,
-                      dot: notifications.unread > 0,
-                      onTap: () => onNavigateTab(3),
+                      icon: notifications.unread > 0
+                          ? Icons.notifications_rounded
+                          : Icons.notifications_none_rounded,
+                      count: notifications.unread,
+                      onTap: () async {
+                        await Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const NotificationsScreen(),
+                          ),
+                        );
+                        if (context.mounted) await notifications.load();
+                      },
                     ),
                   ],
                 ),
@@ -234,7 +245,7 @@ class HomeScreen extends StatelessWidget {
                         icon: Icons.person_outline_rounded,
                         label: 'ملفي الشخصي',
                         tone: AppColors.ink600,
-                        onTap: () => onNavigateTab(5),
+                        onTap: () => onNavigateTab(4),
                       ),
                     ),
                   ],
@@ -590,6 +601,7 @@ class _SummaryTile extends StatelessWidget {
           ),
           const SizedBox(height: 3),
           RichText(
+            textDirection: Directionality.of(context),
             text: TextSpan(
               children: [
                 TextSpan(
