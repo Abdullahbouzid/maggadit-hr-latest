@@ -105,4 +105,25 @@ class LocalizationTest extends TestCase
 
         $this->assertSame([], array_values(array_unique($missing)), 'Missing English translations for: '.implode(', ', array_unique($missing)));
     }
+
+    public function test_every_translation_key_used_in_php_has_an_english_entry(): void
+    {
+        $dictionary = json_decode(File::get(lang_path('en.json')), true);
+
+        $missing = [];
+        foreach (File::allFiles(app_path()) as $file) {
+            preg_match_all("/__\('((?:[^'\\\\]|\\\\.)*)'/s", $file->getContents(), $matches);
+            foreach ($matches[1] as $key) {
+                $key = str_replace("\\'", "'", $key);
+                if (! preg_match('/[\x{0600}-\x{06FF}]/u', $key)) {
+                    continue;
+                }
+                if (! array_key_exists($key, $dictionary)) {
+                    $missing[] = $key;
+                }
+            }
+        }
+
+        $this->assertSame([], array_values(array_unique($missing)), 'Missing English translations for: '.implode(', ', array_unique($missing)));
+    }
 }

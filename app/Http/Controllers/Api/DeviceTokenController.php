@@ -28,7 +28,7 @@ class DeviceTokenController extends Controller
             ],
         );
 
-        return response()->json(['message' => 'تم تسجيل جهاز الإشعارات.', 'data' => ['id' => $token->id]]);
+        return response()->json(['message' => __('تم تسجيل جهاز الإشعارات.'), 'data' => ['id' => $token->id]]);
     }
 
     public function destroy(Request $request): JsonResponse
@@ -40,6 +40,6 @@ class DeviceTokenController extends Controller
             ->where('token', $data['token'])
             ->delete();
 
-        return response()->json(['message' => 'تم إلغاء تسجيل الجهاز.']);
+        return response()->json(['message' => __('تم إلغاء تسجيل الجهاز.')]);
     }
 }

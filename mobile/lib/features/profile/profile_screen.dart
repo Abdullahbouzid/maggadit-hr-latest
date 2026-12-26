@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/i18n/tr_text.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/brand_logo.dart';
 import '../../core/widgets/m_card.dart';
 import '../../core/i18n/app_l10n.dart';
 import '../../core/widgets/m_header.dart';
@@ -176,7 +177,9 @@ class ProfileScreen extends StatelessWidget {
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 18),
+                const Center(child: BrandLogoPlate(size: 96)),
+                const SizedBox(height: 10),
                 const Center(
                   child: Text(
                     'Maggadit Attendance · الإصدار 1.0.0',

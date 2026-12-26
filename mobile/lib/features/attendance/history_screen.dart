@@ -11,7 +11,9 @@ import '../../models/hr_models.dart';
 import '../../state/attendance_state.dart';
 
 class HistoryScreen extends StatefulWidget {
-  const HistoryScreen({super.key});
+  const HistoryScreen({super.key, this.showBack = true});
+
+  final bool showBack;
 
   @override
   State<HistoryScreen> createState() => _HistoryScreenState();
@@ -51,7 +53,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           MHeader(
             title: 'سجل الحضور والانصراف',
             subtitle: formatMonthYear(DateTime.now()),
-            showBack: true,
+            showBack: widget.showBack,
             trailing: MIconButton(
               icon: Icons.refresh_rounded,
               onTap: state.load,

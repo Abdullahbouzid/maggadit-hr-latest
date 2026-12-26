@@ -216,14 +216,56 @@ class AttendanceService
             ->first();
     }
 
+    /**
+     * The punch still awaiting a check-out. Records older than the window (a shift that
+     * was never closed) are ignored so they cannot block the next working day.
+     */
     public function openRecord(Employee $employee): ?AttendanceRecord
     {
+        $since = Carbon::now()->subHours((int) config('hr.attendance.open_record_window_hours', 18));
+
         return AttendanceRecord::query()
             ->where('employee_id', $employee->id)
             ->whereNotNull('check_in_at')
             ->whereNull('check_out_at')
+            ->where('check_in_at', '>=', $since)
             ->latest('check_in_at')
             ->first();
+    }
+
+    /**
+     * Close records whose shift ended without a check-out so reports stay truthful.
+     * Called by the nightly `hr:close-stale-attendance` command.
+     */
+    public function closeStaleRecords(?CarbonInterface $date = null): int
+    {
+        $cutoff = Carbon::parse($date?->toDateString() ?? Carbon::today()->toDateString())->startOfDay();
+
+        $stale = AttendanceRecord::query()
+            ->whereNotNull('check_in_at')
+            ->whereNull('check_out_at')
+            ->where('check_in_at', '<', $cutoff)
+            ->get();
+
+        foreach ($stale as $record) {
+            $previous = ['status' => $record->getOriginal('status'), 'notes' => $record->notes];
+            $note = trim(((string) $record->notes !== '' ? $record->notes."\n" : '').__('لم يُسجَّل الانصراف — أُغلق السجل تلقائياً.'));
+
+            $record->forceFill([
+                'status' => AttendanceStatus::Incomplete,
+                'notes' => $note,
+            ])->save();
+
+            $record->adjustments()->create([
+                'employee_id' => $record->employee_id,
+                'adjusted_by' => null,
+                'before' => $previous,
+                'after' => ['status' => AttendanceStatus::Incomplete->value, 'notes' => $note],
+                'reason' => __('إغلاق تلقائي لسجل حضور دون انصراف.'),
+            ]);
+        }
+
+        return $stale->count();
     }
 
     /**

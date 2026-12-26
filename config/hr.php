@@ -26,6 +26,9 @@ return [
         'geofence_slack_m' => (int) env('ATTENDANCE_GEOFENCE_SLACK_M', 25),
         'allow_offday_punch' => env('ATTENDANCE_ALLOW_OFFDAY_PUNCH', false),
         'enforce_punch_windows' => env('ATTENDANCE_ENFORCE_PUNCH_WINDOWS', true),
+        // A record left open (no check-out) stops blocking punches after this many hours,
+        // so a forgotten check-out on one day cannot lock the employee out the next day.
+        'open_record_window_hours' => (int) env('ATTENDANCE_OPEN_RECORD_WINDOW_HOURS', 18),
         // Minutes after the scheduled start before the employee is recorded absent automatically.
         'absence_after_minutes' => (int) env('ATTENDANCE_ABSENCE_AFTER_MINUTES', 60),
         // Extra minutes beyond the scheduled end before any overtime is counted.

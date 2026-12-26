@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شاشة الإقلاع — Maggadit Attendance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/mobile.css">
+</head>
+<body>
+
+<header class="gal-head">
+  <img src="../assets/logo-mark-white.png" alt="Maggadit">
+  <div>
+    <div class="gal-title">شاشة الإقلاع — Maggadit Attendance</div>
+    <div class="gal-sub">Flutter · تظهر أثناء التحقق من الجلسة المحفوظة · تصميم v1.0</div>
+  </div>
+  <nav class="gal-nav">
+    <a href="../index.html">دليل التصميم</a>
+    <a href="index.html">شاشات التطبيق</a>
+    <a href="../admin/dashboard.html">لوحة التحكم</a>
+  </nav>
+</header>
+
+<main class="gal-wrap">
+<div class="gal-grid">
+
+  <div class="gal-item">
+    <div class="gal-cap">
+      <div class="n">00</div>
+      <div class="t">شاشة الإقلاع (Splash)</div>
+      <div class="d">شعار على خلفية متدرّجة + مؤشّر تحميل · تظهر أقل من ثانية أثناء قراءة الجلسة</div>
+    </div>
+    <div class="phone">
+      <div class="screen" style="background:linear-gradient(180deg,#3C2F4D 0%,#2E2438 52%,#211A2C 100%)">
+        <div class="sbar on-dark"><span>9:41</span><div class="sicons"><svg><use href="../assets/icons.svg#i-signal"></use></svg><svg><use href="../assets/icons.svg#i-wifi"></use></svg><span class="batt"></span></div></div>
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px">
+          <div style="width:236px;height:236px;border-radius:52px;overflow:hidden;background:#494C53;box-shadow:0 18px 46px rgba(0,0,0,.38)">
+            <img src="../assets/logo_full.png" alt="Maggadit" style="width:100%;height:100%;object-fit:cover;display:block">
+          </div>
+          <div class="splash-spin" role="progressbar" aria-label="جارٍ التحقق من الجلسة"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="gal-item">
+    <div class="gal-cap">
+      <div class="n">—</div>
+      <div class="t">ملاحظات التنفيذ</div>
+      <div class="d">المطابقة مع الكود</div>
+    </div>
+    <div style="width:390px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 20px;font-size:12.5px;line-height:1.9;color:var(--ink-600)">
+      <div><b>الملف:</b> <span class="m-mono">mobile/lib/app.dart</span> → <span class="m-mono">_SplashScreen</span></div>
+      <div><b>الخلفية:</b> <span class="m-mono">AppColors.authGradient</span> — <span class="m-mono">#3C2F4D → #2E2438 → #211A2C</span> (من الأعلى للأسفل)</div>
+      <div><b>الشعار:</b> <span class="m-mono">BrandLogoPlate(size: 236)</span> — <span class="m-mono">logo_full.png</span> (الشعار الأصلي الكامل) داخل لوح charcoal <span class="m-mono">#494C53</span>، زوايا <span class="m-mono">52px</span>، ظل <span class="m-mono">blur 46</span></div>
+      <div><b>المؤشّر:</b> <span class="m-mono">CircularProgressIndicator</span> — <span class="m-mono">22×22</span>، سماكة <span class="m-mono">2</span>، أبيض بشفافية <span class="m-mono">60%</span></div>
+      <div><b>المنطق:</b> <span class="m-mono">AuthStatus.booting</span> → ثم <span class="m-mono">LoginScreen</span> أو <span class="m-mono">AppShell</span></div>
+      <div><b>لا يوجد نص:</b> الشاشة بلا كلمات، فتعمل بالعربية والإنجليزية بلا ترجمة.</div>
+      <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);color:var(--ink-400)">ملاحظة تصميم: يمكن إضافة اسم التطبيق تحت الشعار إن رغبت، أو استخدام شعار التطبيق الرسمي (<span class="m-mono">app_icon.png</span>) بدل اللوح الداكن.</div>
+    </div>
+  </div>
+
+</div>
+</main>
+
+<style>
+@keyframes splash-spin { to { transform: rotate(360deg); } }
+.splash-spin {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,.18);
+  border-top-color: rgba(255,255,255,.6);
+  animation: splash-spin .9s linear infinite;
+}
+</style>
+</body>
+</html>

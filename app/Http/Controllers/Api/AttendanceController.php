@@ -36,12 +36,12 @@ class AttendanceController extends Controller
                 'is_checked_in' => $record?->check_in_at !== null && $record?->check_out_at === null,
                 'work_location' => $location ? [
                     'id' => $location->id,
-                    'name' => $location->name_ar,
+                    'name' => $location->display_name,
                     ...$location->geofencePayload(),
                 ] : null,
                 'work_locations' => $locations->map(fn ($item) => [
                     'id' => $item->id,
-                    'name' => $item->name_ar,
+                    'name' => $item->display_name,
                     ...$item->geofencePayload(),
                     'is_primary' => (bool) $item->pivot?->is_primary || $item->id === $employee->work_location_id,
                 ])->values(),
@@ -67,7 +67,7 @@ class AttendanceController extends Controller
                     ->approvedForDate($employee, $now)
                     ->map(fn ($permission) => [
                         'id' => $permission->id,
-                        'type' => $permission->type?->name_ar,
+                        'type' => $permission->type?->display_name,
                         'from_time' => substr((string) $permission->from_time, 0, 5),
                         'to_time' => substr((string) $permission->to_time, 0, 5),
                         'minutes' => (int) $permission->minutes,
@@ -99,7 +99,7 @@ class AttendanceController extends Controller
         $this->notifyCheckIn($employee, $record);
 
         return response()->json([
-            'message' => 'تم تسجيل الحضور بنجاح.',
+            'message' => __('تم تسجيل الحضور بنجاح.'),
             'data' => $this->recordPayload($record),
         ], 201);
     }
@@ -125,7 +125,7 @@ class AttendanceController extends Controller
         $this->notifyCheckOut($employee, $record);
 
         return response()->json([
-            'message' => 'تم تسجيل الانصراف بنجاح.',
+            'message' => __('تم تسجيل الانصراف بنجاح.'),
             'data' => $this->recordPayload($record),
         ]);
     }
@@ -159,7 +159,7 @@ class AttendanceController extends Controller
         $late = (int) $record->late_minutes;
         $body = __('تم تسجيل حضورك الساعة :time في :location.', [
             'time' => $record->check_in_at?->format('H:i') ?? now()->format('H:i'),
-            'location' => $record->workLocation?->name_ar ?? '—',
+            'location' => $record->workLocation?->display_name ?? '—',
         ]);
 
         if ($late > 0) {

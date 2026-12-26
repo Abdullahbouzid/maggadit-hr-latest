@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// The Maggadit diamond mark (white artwork on transparent) on a dark plate.
-///
-/// The mark is pure white, so it needs the charcoal surface behind it — the
-/// plate keeps that colour instead of going transparent.
+/// The original Maggadit lockup (diamond mark + wordmark + Arabic/English
+/// company name) presented on the charcoal plate it was designed on.
 class BrandLogoPlate extends StatelessWidget {
   const BrandLogoPlate({super.key, this.size = 232});
 
@@ -29,10 +27,9 @@ class BrandLogoPlate extends StatelessWidget {
         ],
       ),
       clipBehavior: Clip.antiAlias,
-      padding: EdgeInsets.all(size * 0.16),
       child: Image.asset(
-        'assets/branding/logo_mark_white.png',
-        fit: BoxFit.contain,
+        'assets/branding/logo_full.png',
+        fit: BoxFit.cover,
         filterQuality: FilterQuality.high,
       ),
     );

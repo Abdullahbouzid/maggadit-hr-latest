@@ -107,6 +107,47 @@ class AttendanceCheckInTest extends TestCase
         }
     }
 
+    public function test_open_punch_from_previous_day_does_not_block_check_in(): void
+    {
+        $service = app(AttendanceService::class);
+        $service->checkIn($this->employee, $this->point(32.8872, 13.1913));
+
+        Carbon::setTestNow(Carbon::parse('2026-03-03 08:00:00'));
+
+        $today = $service->checkIn($this->employee, $this->point(32.8872, 13.1913));
+
+        $this->assertTrue($today->work_date->isSameDay('2026-03-03'));
+        $this->assertSame(2, \App\Models\AttendanceRecord::query()->where('employee_id', $this->employee->id)->count());
+    }
+
+    public function test_stale_records_are_closed_as_incomplete(): void
+    {
+        $service = app(AttendanceService::class);
+        $record = $service->checkIn($this->employee, $this->point(32.8872, 13.1913));
+
+        Carbon::setTestNow(Carbon::parse('2026-03-04 09:00:00'));
+
+        $closed = $service->closeStaleRecords();
+
+        $record->refresh();
+
+        $this->assertSame(1, $closed);
+        $this->assertSame(AttendanceStatus::Incomplete, $record->status);
+        $this->assertNull($record->check_out_at);
+        $this->assertStringContainsString('لم يُسجَّل الانصراف', (string) $record->notes);
+    }
+
+    public function test_stale_command_reports_closed_records(): void
+    {
+        app(AttendanceService::class)->checkIn($this->employee, $this->point(32.8872, 13.1913));
+
+        Carbon::setTestNow(Carbon::parse('2026-03-04 09:00:00'));
+
+        $this->artisan('hr:close-stale-attendance')
+            ->expectsOutput('1 stale attendance record(s) closed.')
+            ->assertSuccessful();
+    }
+
     public function test_check_out_calculates_worked_minutes(): void
     {
         $service = app(AttendanceService::class);

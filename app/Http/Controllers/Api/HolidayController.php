@@ -17,7 +17,7 @@ class HolidayController extends Controller
             ->get()
             ->map(fn (OfficialHoliday $h) => [
                 'id' => $h->id,
-                'name' => $h->name_ar,
+                'name' => $h->display_name,
                 'name_en' => $h->name_en,
                 'start_date' => $h->start_date->toDateString(),
                 'end_date' => $h->end_date->toDateString(),

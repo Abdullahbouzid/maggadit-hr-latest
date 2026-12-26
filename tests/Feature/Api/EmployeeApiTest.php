@@ -128,6 +128,35 @@ class EmployeeApiTest extends TestCase
             ->assertJsonPath('data.worked_minutes', 480);
     }
 
+    public function test_open_check_in_message_follows_accept_language(): void
+    {
+        $token = $this->login();
+
+        $this->withToken($token)->postJson('/api/v1/attendance/check-in', [
+            'latitude' => 32.8872,
+            'longitude' => 13.1913,
+        ])->assertCreated();
+
+        $this->withToken($token)
+            ->withHeader('Accept-Language', 'en')
+            ->postJson('/api/v1/attendance/check-in', [
+                'latitude' => 32.8872,
+                'longitude' => 13.1913,
+            ])
+            ->assertStatus(422)
+            ->assertJsonPath('reason', 'already_checked_in')
+            ->assertJsonPath('message', 'You have an open check-in. Check out first.');
+
+        $this->withToken($token)
+            ->withHeader('Accept-Language', 'ar')
+            ->postJson('/api/v1/attendance/check-in', [
+                'latitude' => 32.8872,
+                'longitude' => 13.1913,
+            ])
+            ->assertStatus(422)
+            ->assertJsonPath('message', 'لديك حضور مسجل دون انصراف. يجب تسجيل الانصراف أولاً.');
+    }
+
     public function test_check_in_outside_geofence_returns_422(): void
     {
         $token = $this->login();

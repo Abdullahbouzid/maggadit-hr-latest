@@ -89,9 +89,9 @@
 
   <aside class="auth-brand-side">
     <div class="brand-lockup">
-      <img class="mark" src="{{ asset('ui/assets/logo-mark-white.png') }}" alt="">
-      <div class="brand-word">Magga<span>dit</span></div>
-      <div class="brand-ar">{{ __('ماغاديت للصناعات الغذائية') }}</div>
+      <div class="brand-plate">
+        <img src="{{ asset('ui/assets/logo-full.png') }}" alt="{{ __('ماغاديت للصناعات الغذائية') }} — Maggadit for Food Industries">
+      </div>
     </div>
 
     <div class="brand-tag">{{ __('إدارة الحضور والإجازات') }}<br>{{ __('بدقة، من أي مكان.') }}</div>

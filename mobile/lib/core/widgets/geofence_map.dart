@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../i18n/app_l10n.dart';
 import '../theme/app_colors.dart';
 
 /// Centre-radius geofence map.
@@ -308,14 +309,14 @@ class _GeofenceMapPainter extends CustomPainter {
   void _paintRadiusTag(Canvas canvas, Offset center, double ring, Color accent) {
     final text = TextPainter(
       text: TextSpan(
-        text: '${_formatMeters(radiusM)} م',
+        text: tr('${_formatMeters(radiusM)} م'),
         style: TextStyle(
           fontSize: 10,
           fontWeight: FontWeight.w700,
           color: accent,
         ),
       ),
-      textDirection: TextDirection.rtl,
+      textDirection: activeL10n.direction,
     )..layout();
 
     final origin = Offset(
@@ -401,14 +402,14 @@ class _GeofenceMapPainter extends CustomPainter {
 
     final label = TextPainter(
       text: TextSpan(
-        text: '${_formatMeters(metres)} م',
+        text: tr('${_formatMeters(metres)} م'),
         style: const TextStyle(
           fontSize: 8.5,
           fontWeight: FontWeight.w600,
           color: Color(0xFF5C5764),
         ),
       ),
-      textDirection: TextDirection.rtl,
+      textDirection: activeL10n.direction,
     )..layout();
     label.paint(canvas, start.translate(0, 5));
   }

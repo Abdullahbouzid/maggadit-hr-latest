@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Department extends Model
 {
     use HasFactory;
+    use \App\Models\Concerns\HasLocalizedName;
     use SoftDeletes;
 
     protected $fillable = [
@@ -58,10 +59,5 @@ class Department extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
-    }
-
-    public function getDisplayNameAttribute(): string
-    {
-        return $this->name_ar;
     }
 }

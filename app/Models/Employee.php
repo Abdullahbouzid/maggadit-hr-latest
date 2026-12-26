@@ -143,6 +143,6 @@ class Employee extends Model
 
     public function getFullNameAttribute(): string
     {
-        return $this->full_name_ar;
+        return \App\Support\Locale::pick($this->full_name_en, $this->full_name_ar);
     }
 }

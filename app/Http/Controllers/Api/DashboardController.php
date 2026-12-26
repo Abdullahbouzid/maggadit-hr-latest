@@ -34,7 +34,7 @@ class DashboardController extends Controller
             ->with('leaveType')
             ->get()
             ->map(fn (EmployeeLeaveBalance $b) => [
-                'leave_type' => $b->leaveType->name_ar,
+                'leave_type' => $b->leaveType->display_name,
                 'balance_days' => round($b->balance_minutes / 60 / max((float) $employee->daily_hours, 1), 2),
             ]);
 
@@ -64,7 +64,7 @@ class DashboardController extends Controller
                     ->limit(3)
                     ->get()
                     ->map(fn (OfficialHoliday $h) => [
-                        'name' => $h->name_ar,
+                        'name' => $h->display_name,
                         'start_date' => $h->start_date->toDateString(),
                         'end_date' => $h->end_date->toDateString(),
                     ]),

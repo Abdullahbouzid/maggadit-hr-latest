@@ -33,7 +33,12 @@ flutter pub get
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1   # Android emulator
 ```
 
-The downloadable archive ships source only: no `vendor/`, `node_modules/`, Flutter `build/`, compiled web bundle, `.env`, or database dumps. Run the steps above after unzipping.
+Two archives are published in `public/downloads/`:
+
+- `maggadit-attendance-full-latest.zip` — includes `vendor/` and the built web bundle (`public/app/`), so it runs after `cp .env.example .env` + `php artisan key:generate` + `php artisan migrate --seed`.
+- `maggadit-attendance-source-latest.zip` — source only; run `composer install` first.
+
+Neither archive contains `.env`, `.runtime/`, `node_modules/`, Flutter `build/`, logs, caches or database dumps.
 
 ## Server configuration
 

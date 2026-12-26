@@ -33,7 +33,7 @@ class LeaveController extends Controller
             ->get()
             ->map(fn (EmployeeLeaveBalance $b) => [
                 'leave_type_id' => $b->leave_type_id,
-                'leave_type' => $b->leaveType->name_ar,
+                'leave_type' => $b->leaveType->display_name,
                 'year' => $b->year,
                 'balance_days' => round($b->balance_minutes / 60 / max((float) $employee->daily_hours, 1), 2),
                 'balance_hours' => round($b->balance_minutes / 60, 2),
@@ -52,7 +52,7 @@ class LeaveController extends Controller
             ->get()
             ->map(fn (LeaveType $t) => [
                 'id' => $t->id,
-                'name' => $t->name_ar,
+                'name' => $t->display_name,
                 'annual_days' => (float) $t->annual_days,
                 'requires_approval' => (bool) $t->requires_approval,
                 'deducts_balance' => (bool) $t->deducts_balance,
@@ -93,7 +93,7 @@ class LeaveController extends Controller
         }
 
         return response()->json([
-            'message' => 'تم تقديم طلب الإجازة بنجاح وهو قيد الموافقة.',
+            'message' => __('تم تقديم طلب الإجازة بنجاح وهو قيد الموافقة.'),
             'data' => $this->payload($leave->load('leaveType')),
         ], 201);
     }
@@ -110,7 +110,7 @@ class LeaveController extends Controller
             return response()->json(['message' => $e->getMessage()], 422);
         }
 
-        return response()->json(['message' => 'تم إلغاء الطلب.', 'data' => $this->payload($leave->load('leaveType'))]);
+        return response()->json(['message' => __('تم إلغاء الطلب.'), 'data' => $this->payload($leave->load('leaveType'))]);
     }
 
     private function employee(Request $request): Employee
@@ -126,7 +126,7 @@ class LeaveController extends Controller
     {
         return [
             'id' => $leave->id,
-            'leave_type' => $leave->leaveType?->name_ar,
+            'leave_type' => $leave->leaveType?->display_name,
             'start_date' => $leave->start_date->toDateString(),
             'end_date' => $leave->end_date->toDateString(),
             'unit' => $leave->unit->value,

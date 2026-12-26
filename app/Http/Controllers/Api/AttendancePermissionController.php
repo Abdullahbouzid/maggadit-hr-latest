@@ -125,7 +125,7 @@ class AttendancePermissionController extends Controller
         return [
             'id' => $type->id,
             'code' => $type->code,
-            'name_ar' => $type->name_ar,
+            'name' => $type->display_name, 'name_ar' => $type->name_ar,
             'name_en' => $type->name_en,
             'category' => $type->category,
             'requires_approval' => $type->requires_approval,

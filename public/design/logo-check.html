@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الشعار الأصلي الكامل مطبَّق على واجهات التطبيق — Maggadit Attendance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800&family=Inter:wght@700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#EDEBF1;color:#221F29;font-family:Tajawal,sans-serif;padding:28px}
+h1{font-size:24px;font-weight:800;margin:0 0 6px}
+.sub{font-size:13px;color:#6E6A78;margin-bottom:22px}
+.sub a{color:#6A4E8D;margin-inline-end:10px}
+.row{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+.box{background:#fff;border:1px solid #E3E0E8;border-radius:20px;padding:16px;text-align:center;width:330px}
+.shot{width:298px;border-radius:18px;display:block;border:1px solid #E3E0E8}
+.cap{margin-top:12px;font-size:13px;line-height:1.7;color:#56525F}
+.cap b{display:block;font-size:15px;color:#221F29;margin-bottom:2px}
+.note{margin-top:24px;background:#fff;border:1px solid #E3E0E8;border-radius:18px;padding:18px 20px;max-width:1080px;font-size:13.5px;line-height:1.9;color:#3F3C47}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+th,td{padding:8px 10px;border-bottom:1px solid #EFEDF3;text-align:start}
+th{color:#6E6A78;font-weight:600}
+code{background:#F3F1F7;padding:1px 5px;border-radius:5px;font-size:12px}
+.tag{display:inline-block;background:#E7F6EC;color:#1C7A3E;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px}
+</style>
+</head>
+<body>
+
+<h1>الشعار الأصلي الكامل مطبَّق ومعتمد <span style="display:inline-block;background:#E7F6EC;color:#1C7A3E;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;vertical-align:6px">معتمد ✓</span></h1>
+<div class="sub">
+  <a href="index.html">دليل التصميم</a>
+  <a href="mobile/index.html">كل شاشات التطبيق (13)</a>
+  <a href="mobile/splash.html">شاشة الإقلاع</a>
+  <a href="mobile/nav.html">شريط التنقل السفلي</a>
+</div>
+
+<div class="row">
+  <div class="box">
+    <img class="shot" src="shots/app-splash.png" alt="شاشة الإقلاع">
+    <div class="cap"><b>شاشة الإقلاع — معاينة التصميم</b><code>BrandLogoPlate(size: 236)</code></div>
+  </div>
+  <div class="box">
+    <img class="shot" src="shots/app-login.png" alt="شاشة الدخول">
+    <div class="cap"><b>شاشة الدخول — التقاط حقيقي من التطبيق</b><code>BrandLogoPlate(size: 206)</code></div>
+  </div>
+  <div class="box">
+    <img class="shot" src="assets/logo_full.png" alt="ملف الشعار">
+    <div class="cap"><b>الأصل المستخدم</b><code>mobile/assets/branding/logo_full.png</code> · 863×863</div>
+  </div>
+</div>
+
+<div class="note">
+  <b>ما تم تغييره:</b> استُبدل الرمز الأبيض الأحادي بالشعار الأصلي الكامل (الرمز + كلمة Maggadit + «ماغاديت للصناعات الغذائية» + الاسم الإنجليزي) مع المربعات البنفسجية، على خلفيته الأصلية <code>#494C53</code>. الشكل مقصوص بإحاطة متساوية (بدون نجمة الزخرفة في الزاوية).
+  <table>
+    <tr><th>الشاشة</th><th>الملف</th><th>الحالة</th></tr>
+    <tr><td>شاشة الإقلاع (Splash)</td><td><code>lib/app.dart</code> → <code>_SplashScreen</code></td><td><span class="tag">مُطبَّق</span></td></tr>
+    <tr><td>تسجيل الدخول</td><td><code>lib/features/auth/login_screen.dart</code></td><td><span class="tag">مُطبَّق</span></td></tr>
+    <tr><td>الملف الشخصي (تذييل العلامة)</td><td><code>lib/features/profile/profile_screen.dart</code></td><td><span class="tag">مُطبَّق</span></td></tr>
+    <tr><td>أيقونة التطبيق والغلاف</td><td><code>app_icon.png</code> / <code>app_cover.png</code></td><td><span class="tag">كان مطابقاً</span></td></tr>
+    <tr><td>باقي الشاشات (الرئيسية · الحضور · السجل · الإجازات · الأذونات · العطلات · الإشعارات)</td><td>—</td><td>لا يحتوي شعاراً في التصميم الحالي</td></tr>
+  </table>
+  <div style="margin-top:10px;color:#6E6A78">لم تُمس لوحة التحكم (Admin) — ما زالت تستخدم الرمز الأحادي الأبيض/البنفسجي.</div>
+</div>
+
+</body>
+</html>

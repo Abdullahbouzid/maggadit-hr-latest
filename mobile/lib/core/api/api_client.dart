@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import '../i18n/app_l10n.dart';
 import 'api_config.dart';
 import 'api_exception.dart';
 
@@ -27,6 +28,7 @@ class ApiClient {
   Map<String, String> get _headers => {
     'Accept': 'application/json',
     'Content-Type': 'application/json',
+    'Accept-Language': activeL10n.code,
     if (token != null) 'Authorization': 'Bearer $token',
   };
 
@@ -72,7 +74,7 @@ class ApiClient {
       response = await request().timeout(const Duration(seconds: 20));
     } catch (_) {
       throw ApiException(
-        'تعذّر الاتصال بالخادم. تحقق من الشبكة ثم أعد المحاولة.',
+        tr('تعذّر الاتصال بالخادم. تحقق من الشبكة ثم أعد المحاولة.'),
       );
     }
 

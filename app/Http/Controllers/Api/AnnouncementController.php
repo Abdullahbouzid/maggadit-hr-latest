@@ -29,7 +29,7 @@ class AnnouncementController extends Controller
                 'title' => $announcement->title,
                 'body' => $announcement->body,
                 'type' => $announcement->as_holiday ? 'holiday' : 'leave',
-                'leave_type' => $announcement->leaveType?->name_ar,
+                'leave_type' => $announcement->leaveType?->display_name,
                 'start_date' => $announcement->start_date->toDateString(),
                 'end_date' => $announcement->end_date->toDateString(),
                 'days' => $announcement->daysCount(),

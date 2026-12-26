@@ -24,13 +24,13 @@ class AuthController extends Controller
 
         if (! $user instanceof User || ! Hash::check($data['password'], $user->password)) {
             return response()->json([
-                'message' => 'الرقم الوظيفي أو كلمة المرور غير صحيحة.',
+                'message' => __('الرقم الوظيفي أو كلمة المرور غير صحيحة.'),
             ], 401);
         }
 
         if (! $employee->isActive() || ! $user->is_active) {
             return response()->json([
-                'message' => 'حساب الموظف غير نشط. راجع إدارة الموارد البشرية.',
+                'message' => __('حساب الموظف غير نشط. راجع إدارة الموارد البشرية.'),
             ], 403);
         }
 
@@ -48,7 +48,7 @@ class AuthController extends Controller
     {
         $request->user()?->currentAccessToken()?->delete();
 
-        return response()->json(['message' => 'تم تسجيل الخروج.']);
+        return response()->json(['message' => __('تم تسجيل الخروج.')]);
     }
 
     public function me(Request $request): JsonResponse
@@ -67,16 +67,16 @@ class AuthController extends Controller
         return [
             'id' => $employee->id,
             'employee_number' => $employee->employee_number,
-            'name' => $employee->full_name_ar,
+            'name' => $employee->full_name,
             'name_en' => $employee->full_name_en,
             'email' => $employee->email,
             'phone' => $employee->phone,
             'photo_url' => $employee->avatar_path ? asset('storage/'.$employee->avatar_path) : null,
-            'department' => $employee->department?->name_ar,
-            'job_position' => $employee->jobPosition?->name_ar,
+            'department' => $employee->department?->display_name,
+            'job_position' => $employee->jobPosition?->display_name,
             'work_location' => $employee->workLocation ? [
                 'id' => $employee->workLocation->id,
-                'name' => $employee->workLocation->name_ar,
+                'name' => $employee->workLocation->display_name,
                 ...$employee->workLocation->geofencePayload(),
             ] : null,
             'daily_hours' => (float) $employee->daily_hours,

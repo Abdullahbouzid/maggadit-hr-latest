@@ -9,7 +9,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// to English when the app runs in English. Strings that have no translation
 /// yet fall back to the Arabic source instead of showing a key.
 class LocaleController extends ChangeNotifier {
-  LocaleController({String code = 'ar'}) : _code = code;
+  LocaleController({String code = 'ar'}) : _code = code {
+    useLocale(code);
+  }
 
   static const storageKey = 'app_locale';
   static const supported = ['ar', 'en'];
@@ -32,6 +34,7 @@ class LocaleController extends ChangeNotifier {
     final stored = prefs.getString(storageKey);
     if (stored != null && supported.contains(stored) && stored != _code) {
       _code = stored;
+      useLocale(_code);
       notifyListeners();
     }
   }
@@ -39,6 +42,7 @@ class LocaleController extends ChangeNotifier {
   Future<void> setLocale(String code) async {
     if (!supported.contains(code) || code == _code) return;
     _code = code;
+    useLocale(code);
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(storageKey, code);
@@ -47,6 +51,16 @@ class LocaleController extends ChangeNotifier {
   Future<void> toggle() => setLocale(isArabic ? 'en' : 'ar');
 }
 
+AppL10n _active = const AppL10n('ar');
+
+/// Current locale for helpers that run outside the widget tree.
+AppL10n get activeL10n => _active;
+
+void useLocale(String code) => _active = AppL10n(code);
+
+/// Translate an Arabic source string for the active locale.
+String tr(String input) => _active.translate(input);
+
 class AppL10n {
   const AppL10n(this.code);
 
@@ -54,19 +68,57 @@ class AppL10n {
 
   bool get isArabic => code == 'ar';
 
+  TextDirection get direction =>
+      isArabic ? TextDirection.rtl : TextDirection.ltr;
+
   String translate(String input) {
     if (isArabic || input.isEmpty) return input;
 
-    final exact = _en[input];
-    if (exact != null) return exact;
+    final direct = _lookup(input);
+    if (direct != null) return direct;
 
-    for (final rule in _rules) {
-      final match = rule.$1.firstMatch(input);
-      if (match != null) return rule.$2(match);
+    final normalized = _normalizeUnits(input);
+    if (normalized != input) {
+      final viaUnits = _lookup(normalized);
+      if (viaUnits != null) return viaUnits;
     }
 
     // Interpolated labels keep their Arabic wording rather than a broken key.
-    return input;
+    return _translateParts(input) ?? input;
+  }
+
+  String? _lookup(String value) {
+    final exact = _en[value];
+    if (exact != null) return exact;
+
+    for (final rule in _rules) {
+      final match = rule.$1.firstMatch(value);
+      if (match != null) return rule.$2(match);
+    }
+
+    return null;
+  }
+
+  /// Summaries such as "عمل 8 س · تأخير 5 د" translate segment by segment.
+  String? _translateParts(String value) {
+    if (!value.contains(' · ')) return null;
+
+    final parts = value.split(' · ');
+    final translated = parts.map(translate).toList();
+
+    return listEquals(translated, parts) ? null : translated.join(' · ');
+  }
+
+  /// Duration units glued to a number ("8 س", "30 د") become Latin units so the
+  /// rules below can match summaries built from Arabic source strings.
+  String _normalizeUnits(String input) {
+    if (isArabic) return input;
+
+    return input
+        .replaceAllMapped(RegExp(r'([\d.]+) س(?![ا-ي])'), (m) => '${m[1]} h')
+        .replaceAllMapped(RegExp(r'([\d.]+) د(?![ا-ي])'), (m) => '${m[1]} m')
+        .replaceAllMapped(RegExp(r'([\d.]+) دقيقة'), (m) => '${m[1]} min')
+        .replaceAllMapped(RegExp(r'([\d.]+) متر'), (m) => '${m[1]} m');
   }
 
   static const Map<String, String> _en = {
@@ -76,6 +128,8 @@ class AppL10n {
     'الأذونات': 'Permits',
     'الإشعارات': 'Notifications',
     'حسابي': 'Profile',
+    'سجلي': 'My records',
+    'ملفي': 'My profile',
     'الملف الشخصي': 'Profile',
     'صباح الخير': 'Good morning',
     'مساء الخير': 'Good evening',
@@ -260,26 +314,72 @@ class AppL10n {
     'م': 'M',
     'ع': 'A',
     'د': 'm',
+    'المسافة عن المركز': 'Distance from centre',
+    'اختر الموقع الذي تقف فيه الآن. لا يمكن البصم إلا من داخل نطاق الموقع المحدد.':
+        "Pick the site you are standing at now. You can only punch inside that site's geofence.",
+    'لا يوجد موقع عمل معتمد لهذا الحساب.':
+        'No work site is assigned to this account.',
+    'تم تسجيل الحضور بنجاح.': 'Checked in successfully.',
+    'تم تسجيل الانصراف بنجاح.': 'Checked out successfully.',
+    'تم إرسال طلب الإذن للموافقة.': 'Permit request sent for approval.',
+    'تم تسجيل الإذن.': 'Permit recorded.',
+    'استجابة غير صالحة من الخادم.': 'Invalid response from the server.',
+    'تعذّر الاتصال بالخادم. تحقق من الشبكة ثم أعد المحاولة.':
+        'Cannot reach the server. Check your connection and try again.',
+    'بدون موقع': 'No site',
+    'ملفي الشخصي': 'My profile',
+    'إشعار': 'Notification',
+    'لا توجد إشعارات في هذا التصنيف': 'No notifications in this filter',
+    'جرّب تصنيفاً آخر أو اعرض الكل': 'Try another filter or show all',
+    'لا توجد أذونات بعد. اطلب إذناً للتأخير أو الخروج المبكر.':
+        'No permits yet. Request one for a late arrival or an early leave.',
+    'لا توجد أذونات قيد الانتظار.': 'No pending permits.',
+    'الإذن المعتمد يُحتسب ضمن ساعات العمل ويُرفع عنك التأخير أو الخروج المبكر المغطى بمدته.':
+        'An approved permit counts as work time and clears the late arrival or early leave it covers.',
+    'سيُعاد الرصيد إلى حسابك إذا كان الطلب معتمداً. هل تريد المتابعة؟':
+        'The balance is returned if the request was approved. Continue?',
+    'أي شحن أو خصم للرصيد يُسجَّل في سجل حركات مستقل مع الرصيد قبل وبعد، ولا يمكن تعديل الرصيد مباشرة.':
+        'Every credit or debit is logged with the before and after balance; balances cannot be edited directly.',
+    'حاضر': 'Present',
+    'متأخر': 'Late',
+    'غائب': 'Absent',
+    'إجازة': 'On leave',
+    'عطلة رسمية': 'Official holiday',
+    'دوام غير مكتمل': 'Incomplete shift',
+    'عمل إضافي': 'Overtime',
+    'معتمد': 'Approved',
+    'مرفوض': 'Rejected',
+    'ملغي': 'Cancelled',
+    'يوم': 'day',
+    'دقيقة': 'minute',
+    'اليوم': 'Today',
+    'غداً': 'Tomorrow',
+    'انتهت': 'Ended',
+    'س': 'h',
   };
 
   static final List<(RegExp, String Function(Match))> _rules = [
+    (RegExp(r'^عمل ([\d.]+) س$'), (m) => 'Worked ${m[1]} h'),
+    (RegExp(r'^عمل ([\d.]+) س ([\d.]+) د$'), (m) => 'Worked ${m[1]} h ${m[2]} m'),
+    (RegExp(r'^إضافي ([\d.]+) د$'), (m) => 'Overtime ${m[1]} min'),
+    (RegExp(r'^إجمالي العمل ([\d.]+) س$'), (m) => 'Total worked ${m[1]} h'),
     (
       RegExp(r'^(\d+) إشعار غير مقروء$'),
       (m) => '${m[1]} unread notifications',
     ),
     (RegExp(r'^(\d+) إشعار$'), (m) => '${m[1]} notifications'),
-    (RegExp(r'^(\d+) يوم$'), (m) => '${m[1]} days'),
+    (RegExp(r'^([\d.]+) يوم$'), (m) => '${m[1]} days'),
     (RegExp(r'^(\d+) يوم متبقٍ$'), (m) => '${m[1]} days left'),
-    (RegExp(r'^(\d+) ساعة$'), (m) => '${m[1]} hours'),
+    (RegExp(r'^([\d.]+) ساعة$'), (m) => '${m[1]} hours'),
     (RegExp(r'^(\d+) ساعة متاحة$'), (m) => '${m[1]} hours available'),
     (RegExp(r'^(\d+) دقيقة$'), (m) => '${m[1]} min'),
     (RegExp(r'^(\d+) متر$'), (m) => '${m[1]} m'),
     (RegExp(r'^(\d+) م$'), (m) => '${m[1]} m'),
     (RegExp(r'^(\d+) س$'), (m) => '${m[1]} h'),
     (RegExp(r'^تأخير (\d+) د$'), (m) => 'Late ${m[1]} min'),
-    (RegExp(r'^بداية الدوام (.+)$'), (m) => 'Shift starts ${m[1]}'),
-    (RegExp(r'^إجمالي العمل (.+)$'), (m) => 'Total worked ${m[1]}'),
-    (RegExp(r'^عمل (.+)$'), (m) => 'Worked ${m[1]}'),
+    (RegExp(r'^بداية الدوام ([^·]+)$'), (m) => 'Shift starts ${m[1]}'),
+    (RegExp(r'^إجمالي العمل ([^·]+)$'), (m) => 'Total worked ${m[1]}'),
+    (RegExp(r'^عمل ([^·]+)$'), (m) => 'Worked ${m[1]}'),
     (
       RegExp(r'^الرصيد السنوي (.+) يوم · المستخدم (.+)$'),
       (m) => 'Annual ${m[1]} days · used ${m[2]}',
@@ -309,7 +409,7 @@ class AppL10n {
       (m) => '${m[1]} days left · ${m[2]} pending requests',
     ),
     (
-      RegExp(r'^(.+) → (.+) · (\d+) يوم$'),
+      RegExp(r'^(.+) → (.+) · ([\d.]+) يوم$'),
       (m) => '${m[1]} → ${m[2]} · ${m[3]} days',
     ),
     (
@@ -320,7 +420,7 @@ class AppL10n {
           'You are ${m[1]} m outside the work geofence. Move closer to enable the punch button.',
     ),
     (
-      RegExp(r'^دقة الموقع ضعيفة \((\d+) م\) والحد المسموح$'),
+      RegExp(r'^دقة الموقع ضعيفة \(([\d.]+) م\) والحد المسموح$'),
       (m) => 'GPS accuracy is poor (${m[1]} m) and the allowed limit is',
     ),
     (
@@ -331,6 +431,56 @@ class AppL10n {
       RegExp(r'^الإصدار (.+) · Maggadit Attendance$'),
       (m) => 'Version ${m[1]} · Maggadit Attendance',
     ),
+    (RegExp(r'^المقروءة \((\d+)\)$'), (m) => 'Read (${m[1]})'),
+    (RegExp(r'^غير المقروءة \((\d+)\)$'), (m) => 'Unread (${m[1]})'),
+    (
+      RegExp(r'^نطاق ([\d.]+) م · ([\d.]+) م عن المركز$'),
+      (m) => 'Radius ${m[1]} m · ${m[2]} m from centre',
+    ),
+    (
+      RegExp(r'^أنت خارج نطاق جميع مواقع العمل المسندة لك\. اقترب من الموقع لمسافة ([\d.]+) متر أو أقل\.$'),
+      (m) =>
+          'You are outside every work site assigned to you. Move within ${m[1]} m.',
+    ),
+    (
+      RegExp(r'^([\d.]+) م\. أعد المحاولة في مكان مفتوح\.$'),
+      (m) => '${m[1]} m. Retry in an open area.',
+    ),
+    (
+      RegExp(r'^([\d.]+) م\. اخرج إلى مكان مفتوح وأعد المحاولة\.$'),
+      (m) => '${m[1]} m. Move to an open area and retry.',
+    ),
+    (RegExp(r'^([\d.]+) م\.$'), (m) => '${m[1]} m.'),
+    (RegExp(r'^([\d.]+) م$'), (m) => '${m[1]} m'),
+    (RegExp(r'^([\d.]+) متر$'), (m) => '${m[1]} m'),
+    (RegExp(r'^([\d.]+) متر أو أقل\.$'), (m) => '${m[1]} m or less.'),
+    (RegExp(r'^حدث خطأ غير متوقع \((\d+)\)\.$'), (m) => 'Unexpected error (${m[1]}).'),
+    (RegExp(r'^· تأخير (\d+) د$'), (m) => '· Late ${m[1]} min'),
+    (RegExp(r'^· إضافي (\d+) د$'), (m) => '· Overtime ${m[1]} min'),
+    (RegExp(r'^(.+) · (\d+)د$'), (m) => '${m[1]} · ${m[2]} min'),
+    (
+      RegExp(
+        r'^دقة الموقع ضعيفة \(([\d.]+) م\) والحد المسموح ([\d.]+) م\. أعد المحاولة في مكان مفتوح\.$',
+      ),
+      (m) =>
+          'GPS accuracy is poor (${m[1]} m) and the allowed limit is ${m[2]} m. Retry in an open area.',
+    ),
+    (
+      RegExp(
+        r'^دقة الموقع ضعيفة \(([\d.]+) م\) والحد المسموح ([\d.]+) م\. اخرج إلى مكان مفتوح وأعد المحاولة\.$',
+      ),
+      (m) =>
+          'GPS accuracy is poor (${m[1]} m) and the allowed limit is ${m[2]} m. Move to an open area and retry.',
+    ),
+    (
+      RegExp(
+        r'^دقة GPS الحالية ([\d.]+) م وأعلى من الحد المسموح ([\d.]+) م\. اقترب من نافذة أو اخرج لمكان مفتوح قبل التسجيل\.$',
+      ),
+      (m) =>
+          'Current GPS accuracy is ${m[1]} m, above the allowed ${m[2]} m. Move near a window or outdoors before checking in.',
+    ),
+    (RegExp(r'^(.+) / ([\d.]+) م$'), (m) => '${m[1]} / ${m[2]} m'),
+    (RegExp(r'^([\d.]+) دقيقة$'), (m) => '${m[1]} min'),
   ];
 }
 

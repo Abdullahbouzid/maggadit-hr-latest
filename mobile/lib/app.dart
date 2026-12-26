@@ -112,7 +112,7 @@ class _SplashScreen extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const BrandLogoPlate(size: 232),
+              const BrandLogoPlate(size: 236),
               const SizedBox(height: 26),
               SizedBox(
                 width: 22,

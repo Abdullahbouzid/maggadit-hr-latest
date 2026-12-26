@@ -22,6 +22,42 @@ void main() {
     expect(english.translate('الفرع الأول · 100م'), 'الفرع الأول · 100 m');
   });
 
+  test('english translates statuses and leave labels', () {
+    expect(english.translate('حاضر'), 'Present');
+    expect(english.translate('دوام غير مكتمل'), 'Incomplete shift');
+    expect(english.translate('نصف يوم'), 'Half day');
+    expect(english.translate('عطلة رسمية'), 'Official holiday');
+    expect(english.translate('ملغي'), 'Cancelled');
+  });
+
+  test('english translates compound record summaries', () {
+    expect(
+      english.translate('عمل 8 س · تأخير 5 د · إضافي 30 د'),
+      'Worked 8 h · Late 5 min · Overtime 30 min',
+    );
+  });
+
+  test('english translates geofence and accuracy messages', () {
+    expect(
+      english.translate(
+        'أنت خارج نطاق جميع مواقع العمل المسندة لك. اقترب من الموقع لمسافة 100 متر أو أقل.',
+      ),
+      'You are outside every work site assigned to you. Move within 100 m.',
+    );
+    expect(
+      english.translate(
+        'دقة الموقع ضعيفة (45 م) والحد المسموح 30 م. أعد المحاولة في مكان مفتوح.',
+      ),
+      'GPS accuracy is poor (45 m) and the allowed limit is 30 m. Retry in an open area.',
+    );
+  });
+
+  test('english translates list counters and permit details', () {
+    expect(english.translate('المقروءة (4)'), 'Read (4)');
+    expect(english.translate('غير المقروءة (4)'), 'Unread (4)');
+    expect(english.translate('مدة الإذن: 60 دقيقة'), 'Permit duration: 60 min');
+  });
+
   test('unknown arabic falls back to the source string', () {
     expect(english.translate('نص غير مترجم'), 'نص غير مترجم');
   });

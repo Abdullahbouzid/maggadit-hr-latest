@@ -15,6 +15,7 @@ import '../attendance/history_screen.dart';
 import '../holidays/holidays_screen.dart';
 import '../leave/leave_request_screen.dart';
 import '../notifications/notifications_screen.dart';
+import '../permissions/permissions_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.onNavigateTab});
@@ -120,7 +121,7 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(height: 14),
                 _TodayCard(
                   attendance: attendance,
-                  onOpenAttendance: () => onNavigateTab(1),
+                  onOpenAttendance: () => onNavigateTab(2),
                 ),
               ],
             ),
@@ -180,7 +181,7 @@ class HomeScreen extends StatelessWidget {
                         icon: Icons.fingerprint_rounded,
                         label: 'تسجيل الحضور',
                         tone: AppColors.success600,
-                        onTap: () => onNavigateTab(1),
+                        onTap: () => onNavigateTab(2),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -236,7 +237,11 @@ class HomeScreen extends StatelessWidget {
                         icon: Icons.badge_outlined,
                         label: 'أذوناتي',
                         tone: AppColors.brand600,
-                        onTap: () => onNavigateTab(3),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const PermissionsScreen(),
+                          ),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -311,7 +316,7 @@ class HomeScreen extends StatelessWidget {
                 MSectionHeader(
                   title: 'رصيد الإجازات',
                   action: 'التفاصيل',
-                  onAction: () => onNavigateTab(2),
+                  onAction: () => onNavigateTab(3),
                 ),
                 if (leave.balances.isEmpty)
                   const MEmpty(

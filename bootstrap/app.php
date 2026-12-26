@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // theme/locale are written by JS and must stay readable server-side
         $middleware->encryptCookies(except: ['theme', 'locale']);
         $middleware->web(append: [\App\Http\Middleware\SetLocale::class]);
+        $middleware->api(prepend: [\App\Http\Middleware\SetApiLocale::class]);
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {

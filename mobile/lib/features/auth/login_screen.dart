@@ -61,7 +61,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       const Flexible(
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: BrandLogoPlate(size: 168),
+                          child: BrandLogoPlate(size: 206),
                         ),
                       ),
                       const SizedBox(height: 20),

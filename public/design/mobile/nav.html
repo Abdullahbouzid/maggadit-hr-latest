@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شريط التنقل السفلي — Maggadit Attendance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/mobile.css">
+<style>
+.nav-wrap{max-width:1320px;margin:0 auto;padding:26px 24px 60px}
+.nav-grid{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+.nav-card{width:390px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 14px 0;box-sizing:border-box}
+.nav-card .lbl{font-size:12px;font-weight:700;color:var(--ink-600);margin:2px 4px 10px;display:flex;justify-content:space-between;align-items:center}
+.nav-card .lbl span{font-family:var(--font-en);font-size:10.5px;color:var(--ink-400);font-weight:600}
+.nav-card .stage{position:relative;height:118px;background:#F6F5F9;border-radius:14px 14px 0 0;margin:0 -14px;overflow:hidden}
+.nav-card .tabbar{position:absolute;left:0;right:0;bottom:0;height:78px}
+.nav-spec{width:390px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 20px;box-sizing:border-box;font-size:12.5px;line-height:1.95;color:var(--ink-600)}
+.nav-spec b{color:var(--ink-900)}
+.nav-spec .m-mono{font-family:var(--font-en);font-size:11.5px;background:var(--ink-50);padding:1px 6px;border-radius:6px}
+.nav-spec .row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:5px 0}
+.nav-spec .row:last-child{border-bottom:0}
+.swatch{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-2px;margin-inline-end:5px;border:1px solid rgba(0,0,0,.06)}
+</style>
+</head>
+<body>
+
+<header class="gal-head">
+  <img src="../assets/logo-mark-white.png" alt="Maggadit">
+  <div>
+    <div class="gal-title">شريط التنقل السفلي — Bottom Navigation</div>
+    <div class="gal-sub">Flutter · 4 تبويبات + زر بصمة مركزي عائم · تصميم v1.0</div>
+  </div>
+  <nav class="gal-nav">
+    <a href="../index.html"><svg><use href="../assets/icons.svg#i-grid"></use></svg> دليل التصميم</a>
+    <a href="index.html"><svg><use href="../assets/icons.svg#i-grid"></use></svg> شاشات التطبيق</a>
+    <a href="splash.html"><svg><use href="../assets/icons.svg#i-grid"></use></svg> شاشة الإقلاع</a>
+    <a href="../admin/dashboard.html"><svg><use href="../assets/icons.svg#i-monitor"></use></svg> لوحة التحكم</a>
+  </nav>
+</header>
+
+<main class="nav-wrap">
+<div class="nav-grid">
+
+  <div class="nav-card">
+    <div class="lbl">الرئيسية نشطة <span>index 0</span></div>
+    <div class="stage">
+      <div class="tabbar">
+        <div class="tab on"><svg><use href="../assets/icons.svg#i-home"></use></svg>الرئيسية</div>
+        <div class="tab"><svg><use href="../assets/icons.svg#i-history"></use></svg>سجلي</div>
+        <div class="tab mid"><div class="fab"><svg><use href="../assets/icons.svg#i-fingerprint"></use></svg></div></div>
+        <div class="tab"><svg><use href="../assets/icons.svg#i-calendar-check"></use></svg>الإجازات</div>
+        <div class="tab"><svg><use href="../assets/icons.svg#i-user"></use></svg>ملفي</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-card">
+    <div class="lbl">سجلي نشط <span>index 1</span></div>
+    <div class="stage">
+      <div class="tabbar">
+        <div class="tab"><svg><use href="../assets/icons.svg#i-home"></use></svg>الرئيسية</div>
+        <div class="tab on"><svg><use href="../assets/icons.svg#i-history"></use></svg>سجلي</div>
+        <div class="tab mid"><div class="fab"><svg><use href="../assets/icons.svg#i-fingerprint"></use></svg></div></div>
+        <div class="tab"><svg><use href="../assets/icons.svg#i-calendar-check"></use></svg>الإجازات</div>
+        <div class="tab"><svg><use href="../assets/icons.svg#i-user"></use></svg>ملفي</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-card">
+    <div class="lbl">زر البصمة نشط <span>index 2 · تسجيل الحضور</span></div>
+    <div class="stage">
+      <div class="tabbar">
+        <div class="tab"><svg><use href="../assets/icons.svg#i-home"></use></svg>الرئيسية</div>
+        <div class="tab"><svg><use href="../assets/icons.svg#i-history"></use></svg>سجلي</div>
+        <div class="tab mid on"><div class="fab" style="background:linear-gradient(150deg,#8A6BAE,#513E6B)"><svg><use href="../assets/icons.svg#i-fingerprint"></use></svg></div></div>
+        <div class="tab"><svg><use href="../assets/icons.svg#i-calendar-check"></use></svg>الإجازات</div>
+        <div class="tab"><svg><use href="../assets/icons.svg#i-user"></use></svg>ملفي</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-card">
+    <div class="lbl">الإجازات نشطة <span>index 3</span></div>
+    <div class="stage">
+      <div class="tabbar">
+        <div class="tab"><svg><use href="../assets/icons.svg#i-home"></use></svg>الرئيسية</div>
+        <div class="tab"><svg><use href="../assets/icons.svg#i-history"></use></svg>سجلي</div>
+        <div class="tab mid"><div class="fab"><svg><use href="../assets/icons.svg#i-fingerprint"></use></svg></div></div>
+        <div class="tab on"><svg><use href="../assets/icons.svg#i-calendar-check"></use></svg>الإجازات</div>
+        <div class="tab"><svg><use href="../assets/icons.svg#i-user"></use></svg>ملفي</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-card">
+    <div class="lbl">ملفي نشط <span>index 4</span></div>
+    <div class="stage">
+      <div class="tabbar">
+        <div class="tab"><svg><use href="../assets/icons.svg#i-home"></use></svg>الرئيسية</div>
+        <div class="tab"><svg><use href="../assets/icons.svg#i-history"></use></svg>سجلي</div>
+        <div class="tab mid"><div class="fab"><svg><use href="../assets/icons.svg#i-fingerprint"></use></svg></div></div>
+        <div class="tab"><svg><use href="../assets/icons.svg#i-calendar-check"></use></svg>الإجازات</div>
+        <div class="tab on"><svg><use href="../assets/icons.svg#i-user"></use></svg>ملفي</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-spec">
+    <div style="font-size:14px;font-weight:800;color:var(--ink-900);margin-bottom:8px">مواصفات التنفيذ</div>
+    <div class="row"><span>الملف</span><span class="m-mono">lib/features/shell/app_bottom_nav.dart</span></div>
+    <div class="row"><span>الشريط</span><span>ارتفاع <span class="m-mono">66</span> + SafeArea · خلفية بيضاء 96% · حد علوي <span class="m-mono">#E3E0E8</span></span></div>
+    <div class="row"><span>التبويبات</span><span>الرئيسية · سجلي · [بصمة] · الإجازات · ملفي</span></div>
+    <div class="row"><span>نشط</span><span><span class="swatch" style="background:#6A4E8D"></span><span class="m-mono">#6A4E8D</span> (براند 600) + أيقونة ممتلئة</span></div>
+    <div class="row"><span>غير نشط</span><span><span class="swatch" style="background:#8C8896"></span><span class="m-mono">#8C8896</span> (ink 400)</span></div>
+    <div class="row"><span>زر البصمة</span><span>دائرة <span class="m-mono">58</span> · إطار أبيض <span class="m-mono">5</span> · تدرّج <span class="m-mono">#A98FC8 → #6A4E8D</span></span></div>
+    <div class="row"><span>الرفع</span><span><span class="m-mono">26</span> بكسل فوق الشريط · ظل <span class="m-mono">0 12 24 -8 rgba(106,78,141,.45)</span></span></div>
+    <div class="row"><span>مقاسات</span><span>أيقونة <span class="m-mono">21</span> · نص <span class="m-mono">9.5</span> · بصمة <span class="m-mono">26</span></span></div>
+    <div class="row"><span>سلوك</span><span>زر البصمة يفتح شاشة تسجيل الحضور مباشرة (index 2)</span></div>
+    <div class="row"><span>الأذونات</span><span>تفتح من اختصار «أذوناتي» في الرئيسية (شاشة مستقلة)</span></div>
+    <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);color:var(--ink-400)">مطابق لصور التصميم: الشريط الأبيض + الزر الدائري البنفسجي بالبصمة في المنتصف، وأسماء التبويبات نفسها في كل الشاشات.</div>
+  </div>
+
+</div>
+</main>
+
+</body>
+</html>

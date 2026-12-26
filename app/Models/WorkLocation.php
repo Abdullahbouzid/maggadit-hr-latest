@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class WorkLocation extends Model
 {
     use HasFactory;
+    use \App\Models\Concerns\HasLocalizedName;
     use SoftDeletes;
 
     protected $fillable = [

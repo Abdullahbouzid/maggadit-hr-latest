@@ -13,6 +13,7 @@ class JobPosition extends Model
 {
     use HasFactory;
     use SoftDeletes;
+    use \App\Models\Concerns\HasLocalizedName;
 
     protected $fillable = [
         'code',
@@ -43,5 +44,10 @@ class JobPosition extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
+    }
+
+    public function getDisplayNameAttribute(): string
+    {
+        return \App\Support\Locale::pick($this->title_en, $this->title_ar);
     }
 }

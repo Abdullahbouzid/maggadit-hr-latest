@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class OfficialHoliday extends Model
 {
     use HasFactory;
+    use \App\Models\Concerns\HasLocalizedName;
     use SoftDeletes;
 
     protected $fillable = [
