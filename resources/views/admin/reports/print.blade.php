@@ -62,6 +62,7 @@
         <th>{{ __('تأخير') }}</th>
         <th>{{ __('إضافي') }}</th>
         <th>{{ __('الحالة') }}</th>
+        <th>{{ __('المبرر') }}</th>
       </tr>
     </thead>
     <tbody>
@@ -78,9 +79,10 @@
           <td class="num">{{ (int) $record->late_minutes }}</td>
           <td class="num">{{ (int) $record->overtime_minutes }}</td>
           <td>{{ $record->status->getLabel() }}</td>
+          <td class="small">{{ \Illuminate\Support\Str::limit($record->justificationReason(), 60) ?: '—' }}</td>
         </tr>
       @empty
-        <tr><td colspan="11">{{ __('لا توجد بيانات مطابقة للفلاتر.') }}</td></tr>
+        <tr><td colspan="12">{{ __('لا توجد بيانات مطابقة للفلاتر.') }}</td></tr>
       @endforelse
     </tbody>
   </table>

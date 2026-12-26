@@ -13,17 +13,6 @@ int _toInt(dynamic value, [int fallback = 0]) {
   return int.tryParse('${value ?? ''}') ?? fallback;
 }
 
-List<List<double>> _parsePolygon(dynamic value) {
-  if (value is! List) return const [];
-  final points = <List<double>>[];
-  for (final pair in value) {
-    if (pair is List && pair.length >= 2) {
-      points.add([_toDouble(pair[0]), _toDouble(pair[1])]);
-    }
-  }
-  return points;
-}
-
 class WorkLocationInfo {
   const WorkLocationInfo({
     required this.id,
@@ -32,9 +21,6 @@ class WorkLocationInfo {
     required this.longitude,
     required this.radiusM,
     this.isPrimary = false,
-    this.polygon = const [],
-    this.allowedPolygon = const [],
-    this.insetM = 0,
     this.maxAccuracyM = 100,
     this.accuracySlackM = 25,
   });
@@ -46,27 +32,12 @@ class WorkLocationInfo {
   final int radiusM;
   final bool isPrimary;
 
-  /// Vertices of a drawn geofence as `[lat, lng]`; empty for circular sites.
-  final List<List<double>> polygon;
-
-  /// The drawn polygon shrunk by [insetM]; the server only accepts punches here.
-  final List<List<double>> allowedPolygon;
-
-  /// Safety margin kept between the drawn border and the accepted area.
-  final int insetM;
-
   /// Highest GPS accuracy (metres) the server accepts for this site.
   final double maxAccuracyM;
 
-  /// Extra metres the server adds to a centre circle for GPS accuracy, so a
-  /// 2–4 m centre stays usable.
+  /// Extra metres the server adds to the circle for GPS accuracy, so a 2–4 m
+  /// centre stays usable.
   final int accuracySlackM;
-
-  bool get isPolygon => polygon.length >= 3;
-
-  /// Area the server validates against (falls back to the drawn shape).
-  List<List<double>> get acceptedPolygon =>
-      allowedPolygon.length >= 3 ? allowedPolygon : polygon;
 
   factory WorkLocationInfo.fromJson(Map<String, dynamic> json) =>
       WorkLocationInfo(
@@ -76,9 +47,6 @@ class WorkLocationInfo {
         longitude: _toDouble(json['longitude']),
         radiusM: _toInt(json['radius_m'], 100),
         isPrimary: json['is_primary'] == true,
-        polygon: _parsePolygon(json['polygon']),
-        allowedPolygon: _parsePolygon(json['allowed_polygon']),
-        insetM: _toInt(json['inset_m']),
         maxAccuracyM: _toDouble(json['max_accuracy_m'], 100),
         accuracySlackM: _toInt(json['accuracy_slack_m'], 25),
       );
@@ -90,9 +58,6 @@ class WorkLocationInfo {
     'longitude': longitude,
     'radius_m': radiusM,
     'is_primary': isPrimary,
-    'polygon': polygon,
-    'allowed_polygon': allowedPolygon,
-    'inset_m': insetM,
     'max_accuracy_m': maxAccuracyM,
     'accuracy_slack_m': accuracySlackM,
   };

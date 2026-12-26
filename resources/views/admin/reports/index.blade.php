@@ -144,6 +144,7 @@
             <th>{{ __('أذونات') }}</th>
             <th>{{ __('إضافي') }}</th>
             <th>{{ __('الحالة') }}</th>
+            <th>{{ __('المبرر') }}</th>
           </tr>
         </thead>
         <tbody>
@@ -178,9 +179,17 @@
                   {{ $record->status->getLabel() }}
                 </span>
               </td>
+              <td class="small" style="max-width:220px">
+                @php($reason = $record->justificationReason())
+                @if ($reason !== '')
+                  <span title="{{ $reason }}">{{ \Illuminate\Support\Str::limit($reason, 48) }}</span>
+                @else
+                  <span class="muted">—</span>
+                @endif
+              </td>
             </tr>
           @empty
-            <tr><td colspan="11" class="muted" style="text-align:center;padding:30px">{{ __('لا توجد بيانات مطابقة للفلاتر.') }}</td></tr>
+            <tr><td colspan="12" class="muted" style="text-align:center;padding:30px">{{ __('لا توجد بيانات مطابقة للفلاتر.') }}</td></tr>
           @endforelse
         </tbody>
       </table>

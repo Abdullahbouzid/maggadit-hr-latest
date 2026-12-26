@@ -9,7 +9,7 @@
 
   <div class="card-title" style="font-size:13px;margin-bottom:10px">{{ __('البيانات الأساسية') }}</div>
   <div class="form-grid three">
-    <div class="field"><label>{{ __('الرقم الوظيفي') }}</label><input class="input mono" name="employee_number" value="{{ old('employee_number', $employee?->employee_number) }}" required></div>
+    <div class="field"><label>{{ __('الرقم الوظيفي') }}</label><input class="input mono" name="employee_number" value="{{ old('employee_number', $employee?->employee_number ?? $suggestedNumber ?? '') }}" placeholder="EMP-0001" required></div>
     <div class="field"><label>{{ __('الاسم بالعربية') }}</label><input class="input" name="full_name_ar" value="{{ old('full_name_ar', $employee?->full_name_ar) }}" required></div>
     <div class="field"><label>{{ __('الاسم بالإنجليزية') }}</label><input class="input" name="full_name_en" value="{{ old('full_name_en', $employee?->full_name_en) }}"></div>
     <div class="field"><label>{{ __('الهاتف') }}</label><input class="input mono" name="phone" value="{{ old('phone', $employee?->phone) }}"></div>
@@ -102,7 +102,7 @@
         @php($isChecked = in_array($location->id, $selectedLocationIds, true))
         @php($isPrimary = $primaryLocation == $location->id)
         <label class="loc-tab @if ($isChecked) is-checked @endif @if ($isPrimary) is-primary @endif" data-loc-tab
-               title="{{ $location->name_ar }} · {{ $location->code }} · {{ $location->city ?? '—' }} · {{ $location->geofence_type === 'polygon' ? __('نطاق مرسوم') : $location->geofence_radius_m.' '.__('م') }}">
+               title="{{ $location->name_ar }} · {{ $location->code }} · {{ $location->city ?? '—' }} · {{ $location->geofence_radius_m.' '.__('م') }}">
           <input class="loc-pick-check" type="checkbox" name="work_locations[]" value="{{ $location->id }}" @checked($isChecked)>
           <span class="loc-tab-mark" aria-hidden="true">
             <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-check"></use></svg>
@@ -136,6 +136,70 @@
   </div>
 
   <div class="field mt-8"><label>{{ __('ملاحظات') }}</label><textarea class="input" name="notes" rows="3">{{ old('notes', $employee?->notes) }}</textarea></div>
+
+  <div class="divider mt-16"></div>
+  <div class="card-title" style="font-size:13px;margin-bottom:4px">{{ __('حساب الدخول للتطبيق') }}</div>
+
+  @if (! $employee)
+    <div class="small muted" style="margin-bottom:10px">{{ __('يُنشأ الحساب مع الموظف في خطوة واحدة: يسجّل الدخول في التطبيق بالرقم الوظيفي وكلمة المرور.') }}</div>
+    <div class="switch-line">
+      <label class="switch">
+        <input type="checkbox" name="create_account" value="1" id="create_account" @checked(old('create_account', true))>
+        <span class="track"></span>
+      </label>
+      <div>
+        <b>{{ __('إنشاء حساب دخول الآن') }}</b>
+        <div class="small muted">{{ __('ألغِ التحديد إذا كان الموظف لن يستخدم التطبيق بعد.') }}</div>
+      </div>
+    </div>
+
+    <div class="form-grid three mt-10" id="account-fields">
+      <div class="field">
+        <label>{{ __('بريد الدخول') }}</label>
+        <input class="input mono" type="email" name="account_email" id="account_email" value="{{ old('account_email', old('email')) }}" placeholder="name@maggadit.ly">
+        <div class="field-error" data-error-for="account_email">{{ $errors->first('account_email') }}</div>
+      </div>
+      <div class="field">
+        <label>{{ __('كلمة المرور') }}</label>
+        <div class="row" style="gap:6px;flex-wrap:nowrap">
+          <input class="input mono" type="text" name="account_password" id="account_password" value="{{ old('account_password', $suggestedPassword) }}" minlength="8" style="flex:1;min-width:0">
+          <button type="button" class="btn btn-ghost btn-sm" data-gen-password style="flex:none">{{ __('توليد') }}</button>
+        </div>
+        <div class="field-error" data-error-for="account_password">{{ $errors->first('account_password') }}</div>
+        <div class="small muted" style="margin-top:4px">{{ __('٨ أحرف على الأقل. سلّمها للموظف بطريقة آمنة واطلب تغييرها لاحقاً.') }}</div>
+      </div>
+      <div class="field">
+        <label>{{ __('دور الحساب') }}</label>
+        <select class="select" name="account_role">
+          @foreach (($roles ?? collect()) as $role)
+            <option value="{{ $role['name'] }}" @selected(old('account_role', 'employee') === $role['name'])>{{ $role['label'] }}</option>
+          @endforeach
+        </select>
+        <div class="small muted" style="margin-top:4px">{{ __('الافتراضي: موظف — يرى بياناته فقط.') }}</div>
+      </div>
+    </div>
+  @elseif ($account)
+    <div class="account-strip">
+      <div>
+        <div class="p-name">{{ $account->email }}</div>
+        <div class="small muted">
+          {{ $account->roles->pluck('name')->implode(', ') ?: __('بدون دور') }}
+          · {{ $account->is_active ? __('نشط') : __('موقوف') }}
+          @if ($account->last_login_at) · {{ __('آخر دخول') }} {{ $account->last_login_at->diffForHumans() }} @endif
+        </div>
+      </div>
+      <span class="badge {{ $account->is_active ? 'b-success' : 'b-neutral' }}">{{ $account->is_active ? __('الحساب يعمل') : __('الحساب موقوف') }}</span>
+    </div>
+    <div class="form-grid three mt-10">
+      <div class="field">
+        <label>{{ __('إعادة تعيين كلمة المرور') }}</label>
+        <input class="input mono" type="text" name="reset_password" value="" minlength="8" placeholder="{{ __('اتركه فارغاً للإبقاء عليها') }}">
+        <div class="small muted" style="margin-top:4px">{{ __('عند التعيين تُلغى جلسات التطبيق الحالية لهذا الموظف.') }}</div>
+      </div>
+    </div>
+  @else
+    <div class="form-alert" style="margin-top:8px">{{ __('لا يوجد حساب دخول لهذا الموظف. يمكن إنشاؤه من صفحة «المستخدمون» أو بحذف الموظف وإعادة إضافته مع الحساب.') }}</div>
+  @endif
 
   <div class="row mt-16">
     <button class="btn btn-primary" type="submit">{{ $employee ? __('حفظ التعديلات') : __('إضافة الموظف') }}</button>
@@ -259,6 +323,47 @@
       });
     })();
   </script>
+
+  <script>
+    (function () {
+      var toggle = document.getElementById('create_account');
+      var panel = document.getElementById('account-fields');
+      var email = document.getElementById('account_email');
+      var employeeEmail = document.querySelector('input[name="email"]');
+      var password = document.getElementById('account_password');
+
+      function refresh() {
+        if (!toggle || !panel) return;
+        panel.style.display = toggle.checked ? '' : 'none';
+      }
+
+      if (toggle) {
+        toggle.addEventListener('change', refresh);
+        refresh();
+      }
+
+      if (employeeEmail && email) {
+        employeeEmail.addEventListener('blur', function () {
+          if (!email.value && employeeEmail.value) email.value = employeeEmail.value;
+        });
+      }
+
+      var generate = document.querySelector('[data-gen-password]');
+      if (generate && password) {
+        generate.addEventListener('click', function () {
+          var alphabet = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+          var value = '';
+          for (var i = 0; i < 10; i++) {
+            value += alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+          }
+          password.value = value;
+          password.focus();
+          password.select();
+        });
+      }
+    })();
+  </script>
+
   <script>
     (function () {
       var panel = document.querySelector('[data-loc-pick]');

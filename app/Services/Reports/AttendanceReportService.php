@@ -48,7 +48,7 @@ class AttendanceReportService
     public function query(array $filters): Builder
     {
         return AttendanceRecord::query()
-            ->with(['employee.department', 'employee.jobPosition', 'employee.workSchedule', 'workLocation', 'permissions.type'])
+            ->with(['employee.department', 'employee.jobPosition', 'employee.workSchedule', 'workLocation', 'permissions.type', 'adjustments'])
             ->whereBetween('work_date', [$filters['from'], $filters['to']])
             ->when($filters['employee'], fn (Builder $q, int $id) => $q->where('employee_id', $id))
             ->when($filters['q'], fn (Builder $q, string $term) => $q->whereHas('employee', fn (Builder $e) => $e->search($term)))

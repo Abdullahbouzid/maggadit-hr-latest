@@ -42,6 +42,17 @@
           <div><div class="stat-label">{{ __('تاريخ التوظيف') }}</div><div class="mono">{{ $employee->hire_date?->format('Y-m-d') ?? '—' }}</div></div>
           <div><div class="stat-label">{{ __('الهاتف') }}</div><div class="mono">{{ $employee->phone ?? '—' }}</div></div>
           <div><div class="stat-label">{{ __('البريد الإلكتروني') }}</div><div class="mono">{{ $employee->email ?? '—' }}</div></div>
+          <div><div class="stat-label">{{ __('حساب الدخول') }}</div>
+            <div>
+              @if ($employee->user)
+                <span class="badge {{ $employee->user->is_active ? 'b-success' : 'b-warning' }}">{{ $employee->user->is_active ? __('مفعّل') : __('موقوف') }}</span>
+                <span class="mono small">{{ $employee->user->email }}</span>
+              @else
+                <span class="badge b-neutral">{{ __('لا يوجد حساب') }}</span>
+              @endif
+            </div>
+          </div>
+          <div><div class="stat-label">{{ __('آخر دخول للتطبيق') }}</div><div class="mono">{{ $employee->user?->last_login_at?->format('Y-m-d H:i') ?? '—' }}</div></div>
         </div>
       </div>
     </div>

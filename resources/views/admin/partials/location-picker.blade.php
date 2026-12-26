@@ -1,7 +1,8 @@
 @php
   $pickerId = 'picker-'.uniqid();
-  $initialPolygon = old('geofence_polygon', $location?->hasPolygon() ? json_encode($location->polygonPoints()) : null);
-  $initialType = old('geofence_type', $location?->hasPolygon() ? 'polygon' : 'circle') === 'polygon' ? 'polygon' : 'circle';
+  $initialLat = old('latitude', $location?->latitude ?? 32.8872);
+  $initialLng = old('longitude', $location?->longitude ?? 13.1913);
+  $initialRadius = old('geofence_radius_m', $location?->geofence_radius_m ?? config('hr.attendance.default_geofence_radius_m', 100));
   $tileProviders = config('hr.map.tiles');
 @endphp
 
@@ -12,8 +13,8 @@
 <div class="card mt-16" id="{{ $pickerId }}-card">
   <div class="card-head">
     <div>
-      <div class="card-title">{{ __('تحديد النطاق الجغرافي') }}</div>
-      <div class="card-sub">{{ __('اختر «مركزي» بمسافة حول نقطة المركز، أو «مضلع» يطابق حدود الموقع. النطاق المختار هو ما يُطبَّق على البصمة.') }}</div>
+      <div class="card-title">{{ __('النطاق الجغرافي') }}</div>
+      <div class="card-sub">{{ __('اسحب العلامة إلى مركز الموقع، ثم اضبط نطاق السماح. الدائرة هي ما يُطبَّق على كل بصمة.') }}</div>
     </div>
     <div class="right">
       <button type="button" class="btn btn-ghost btn-sm" id="{{ $pickerId }}-locate">
@@ -22,29 +23,31 @@
     </div>
   </div>
   <div class="card-body tight">
-    <div class="seg mb-16" role="tablist" aria-label="{{ __('نوع النطاق الجغرافي') }}">
-      <button type="button" class="seg-item" role="tab" data-geofence-mode="circle">
-        <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-target"></use></svg>
-        <span>{{ __('مركزي: نقطة المركز + المسافة') }}</span>
-      </button>
-      <button type="button" class="seg-item" role="tab" data-geofence-mode="polygon">
-        <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-route"></use></svg>
-        <span>{{ __('مضلع: حدود الموقع') }}</span>
-      </button>
+    <div class="picker-shell">
+      <div id="{{ $pickerId }}" style="height:400px;border-radius:12px;z-index:0;overflow:hidden"></div>
+      <div class="picker-panel">
+        <div class="picker-row">
+          <span class="small muted">{{ __('نطاق السماح') }}</span>
+          <strong class="mono" id="{{ $pickerId }}-radius-label">{{ (int) $initialRadius }} {{ __('م') }}</strong>
+        </div>
+        <input type="range" min="5" max="1000" step="5" value="{{ (int) $initialRadius }}" id="{{ $pickerId }}-range" class="picker-range">
+        <div class="picker-row small muted">
+          <span>{{ __('المساحة') }}</span>
+          <span class="mono" id="{{ $pickerId }}-area">—</span>
+        </div>
+        <div class="picker-row small muted">
+          <span>{{ __('المركز') }}</span>
+          <span class="mono" id="{{ $pickerId }}-coords">—</span>
+        </div>
+      </div>
     </div>
-
-    <input type="hidden" name="geofence_type" id="{{ $pickerId }}-type" value="{{ $initialType }}">
-    <input type="hidden" name="geofence_polygon" id="{{ $pickerId }}-polygon" value="{{ $initialPolygon }}">
-
-    <div id="{{ $pickerId }}" style="height:400px;border-radius:12px;z-index:0;overflow:hidden"></div>
-
-    <div class="row wrap mt-8" id="{{ $pickerId }}-polygon-tools" style="gap:8px;display:none">
-      <button type="button" class="btn btn-ghost btn-sm" data-polygon="undo">{{ __('تراجع عن آخر رأس') }}</button>
-      <button type="button" class="btn btn-ghost btn-sm" data-polygon="clear">{{ __('مسح الرسم') }}</button>
-      <span class="small muted" id="{{ $pickerId }}-polygon-info">{{ __('انقر على الخريطة لإضافة رؤوس المضلع (٣ رؤوس على الأقل).') }}</span>
+    <div class="row wrap mt-10" style="gap:8px">
+      <button type="button" class="btn btn-ghost btn-sm" data-radius-preset="50">50 {{ __('م') }}</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-radius-preset="100">100 {{ __('م') }}</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-radius-preset="200">200 {{ __('م') }}</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-radius-preset="500">500 {{ __('م') }}</button>
+      <span class="small muted" data-picker-note></span>
     </div>
-
-    <div class="small muted mt-8" id="{{ $pickerId }}-circle-info"></div>
   </div>
 </div>
 
@@ -53,276 +56,120 @@
     (function () {
       var el = document.getElementById(@json($pickerId));
       if (!el) return;
-      if (!window.L || !el.clientHeight) {
-        el.innerHTML = '<div style="display:grid;place-items:center;height:100%;padding:18px;text-align:center;font-size:12px;color:#6b6874">' +
-          @json(__('تعذّر تحميل مكتبة الخريطة. يمكنك إدخال الإحداثيات والنطاق يدوياً في الحقول أعلاه.')) + '</div>';
-        return;
-      }
 
       var latInput = document.querySelector('input[name="latitude"]');
       var lngInput = document.querySelector('input[name="longitude"]');
       var radiusInput = document.querySelector('input[name="geofence_radius_m"]');
-      var typeInput = document.getElementById(@json($pickerId.'-type'));
-      var polygonInput = document.getElementById(@json($pickerId.'-polygon'));
-      var tools = document.getElementById(@json($pickerId.'-polygon-tools'));
-      var info = document.getElementById(@json($pickerId.'-polygon-info'));
-      var circleInfo = document.getElementById(@json($pickerId.'-circle-info'));
+      var range = document.getElementById(@json($pickerId.'-range'));
+      var radiusLabel = document.getElementById(@json($pickerId.'-radius-label'));
+      var areaEl = document.getElementById(@json($pickerId.'-area'));
+      var coordsEl = document.getElementById(@json($pickerId.'-coords'));
       var locateBtn = document.getElementById(@json($pickerId.'-locate'));
-      var radiusField = radiusInput ? radiusInput.closest('.field') : null;
+      var note = document.querySelector('[data-picker-note]');
       var providers = @json($tileProviders);
 
-      var lat = parseFloat(latInput && latInput.value) || 32.8872;
-      var lng = parseFloat(lngInput && lngInput.value) || 13.1913;
-      var radius = parseInt(radiusInput && radiusInput.value, 10) || 100;
+      if (!window.L || !el.clientHeight) {
+        el.innerHTML = '<div style="display:grid;place-items:center;height:100%;padding:18px;text-align:center;font-size:12px;color:#6b6874">' +
+          @json(__('تعذّر تحميل مكتبة الخريطة. يمكنك إدخال الإحداثيات والنطاق يدوياً في الحقول أعلاه.')) + '</div>';
+        syncPanel();
+        return;
+      }
 
-      var map = L.map(el, { scrollWheelZoom: true, zoomControl: true });
-      map.setView([lat, lng], 16);
+      var lat = parseFloat(latInput && latInput.value) || {{ (float) $initialLat }};
+      var lng = parseFloat(lngInput && lngInput.value) || {{ (float) $initialLng }};
+      var radius = parseInt(radiusInput && radiusInput.value, 10) || {{ (int) $initialRadius }};
 
+      var map = L.map(el, { scrollWheelZoom: true, zoomControl: true }).setView([lat, lng], 16);
       window.MaggaditMap.attachTiles(map, { el: el, providers: providers });
 
       var marker = L.marker([lat, lng], { draggable: true }).addTo(map);
       var circle = L.circle([lat, lng], {
         radius: radius,
-        color: '#7C5CA8',
+        color: '#6A4E8D',
         weight: 2,
-        fillColor: '#7C5CA8',
+        fillColor: '#6A4E8D',
         fillOpacity: 0.14
       }).addTo(map);
 
-      var polygonLayer = null;
-      var vertexLayer = L.layerGroup().addTo(map);
-      var points = [];
-
-      try {
-        points = JSON.parse(polygonInput && polygonInput.value ? polygonInput.value : '[]') || [];
-      } catch (e) { points = []; }
-
-      function isPolygonMode() {
-        return typeInput && typeInput.value === 'polygon';
+      function areaLabel() {
+        var sqm = Math.PI * radius * radius;
+        return sqm >= 100000
+          ? (sqm / 1000000).toFixed(2) + ' ' + @json(__('كم²'))
+          : Math.round(sqm).toLocaleString('en-US') + ' ' + @json(__('م²'));
       }
 
-      function centroid(list) {
-        var sumLat = 0, sumLng = 0;
-        list.forEach(function (p) { sumLat += p[0]; sumLng += p[1]; });
-        return [sumLat / list.length, sumLng / list.length];
+      function syncPanel() {
+        if (radiusInput) radiusInput.value = radius;
+        if (range) range.value = radius;
+        if (radiusLabel) radiusLabel.textContent = radius + ' ' + @json(__('م'));
+        if (areaEl) areaEl.textContent = areaLabel();
+        if (coordsEl) coordsEl.textContent = lat.toFixed(6) + ', ' + lng.toFixed(6);
       }
 
-      function maxRadius(list, center) {
-        var max = 0;
-        list.forEach(function (p) {
-          var d = map.distance(L.latLng(center[0], center[1]), L.latLng(p[0], p[1]));
-          if (d > max) max = d;
-        });
-        return Math.max(10, Math.ceil(max));
+      function place(nextLat, nextLng, zoom) {
+        lat = nextLat;
+        lng = nextLng;
+        marker.setLatLng([lat, lng]);
+        circle.setLatLng([lat, lng]);
+        if (latInput) latInput.value = lat.toFixed(7);
+        if (lngInput) lngInput.value = lng.toFixed(7);
+        syncPanel();
+        if (zoom) map.setView([lat, lng], zoom);
       }
 
-      function areaOf(list) {
-        var meanLat = list.reduce(function (acc, p) { return acc + p[0]; }, 0) / list.length;
-        var mLat = 110540, mLng = 111320 * Math.cos(meanLat * Math.PI / 180);
-        var area = 0;
-        for (var i = 0; i < list.length; i++) {
-          var a = list[i], b = list[(i + 1) % list.length];
-          area += (a[1] * mLng) * (b[0] * mLat) - (b[1] * mLng) * (a[0] * mLat);
-        }
-        return Math.abs(area) / 2;
+      function setRadius(nextRadius) {
+        radius = Math.max(5, Math.min(5000, Math.round(nextRadius)));
+        circle.setRadius(radius);
+        syncPanel();
       }
 
-      function renderCircleInfo() {
-        if (!circleInfo) return;
-        if (isPolygonMode()) { circleInfo.textContent = ''; return; }
-        var value = Math.round(circle.getRadius());
-        var slack = parseInt(@json((int) config('hr.attendance.geofence_slack_m', 25)), 10);
-        circleInfo.textContent = @json(__('السماح حتى')) + ' ' + value + ' ' + @json(__('متر من المركز'))
-          + ' · ' + @json(__('يُضاف هامش دقة GPS حتى')) + ' ' + slack + ' ' + @json(__('متر'));
-      }
-
-      function renderPolygon() {
-        if (polygonLayer) { map.removeLayer(polygonLayer); polygonLayer = null; }
-        vertexLayer.clearLayers();
-
-        if (points.length === 0) {
-          if (info) info.textContent = @json(__('انقر على الخريطة لإضافة رؤوس المضلع (٣ رؤوس على الأقل).'));
-          if (polygonInput) polygonInput.value = '';
-          return;
-        }
-
-        points.forEach(function (p) {
-          L.circleMarker([p[0], p[1]], {
-            radius: 5, color: '#7C5CA8', weight: 2, fillColor: '#fff', fillOpacity: 1
-          }).addTo(vertexLayer);
-        });
-
-        var latlngs = points.map(function (p) { return [p[0], p[1]]; });
-        if (points.length >= 3) {
-          polygonLayer = L.polygon(latlngs, {
-            color: '#7C5CA8', weight: 2, fillColor: '#7C5CA8', fillOpacity: 0.16
-          }).addTo(map);
-        } else {
-          polygonLayer = L.polyline(latlngs, { color: '#7C5CA8', weight: 2, dashArray: '6 6' }).addTo(map);
-        }
-
-        var center = centroid(points);
-        if (latInput) latInput.value = center[0].toFixed(7);
-        if (lngInput) lngInput.value = center[1].toFixed(7);
-        if (radiusInput) radiusInput.value = maxRadius(points, center);
-        if (polygonInput) polygonInput.value = JSON.stringify(points.map(function (p) {
-          return [parseFloat(p[0].toFixed(7)), parseFloat(p[1].toFixed(7))];
-        }));
-
-        if (info) {
-          var text = @json(__('عدد الرؤوس')) + ': ' + points.length;
-          if (points.length >= 3) {
-            text += ' · ' + @json(__('المساحة')) + ': ' + Math.round(areaOf(points)).toLocaleString('en-US') + ' م²';
-          } else {
-            text += ' · ' + @json(__('أضف رأساً آخر على الأقل.'));
-          }
-          info.textContent = text;
-        }
-      }
-
-      function applyMode() {
-        var polygon = isPolygonMode();
-
-        if (tools) tools.style.display = polygon ? 'flex' : 'none';
-        if (radiusField) radiusField.style.display = polygon ? 'none' : '';
-        marker.setOpacity(polygon ? 0 : 1);
-
-        if (polygon) {
-          if (map.hasLayer(circle)) map.removeLayer(circle);
-          map.getContainer().style.cursor = 'crosshair';
-          if (points.length >= 3) {
-            var center = centroid(points);
-            map.fitBounds(points, { padding: [30, 30] });
-            if (latInput) latInput.value = center[0].toFixed(7);
-            if (lngInput) lngInput.value = center[1].toFixed(7);
-          }
-          renderPolygon();
-        } else {
-          map.getContainer().style.cursor = '';
-          vertexLayer.clearLayers();
-          if (polygonLayer) { map.removeLayer(polygonLayer); polygonLayer = null; }
-          if (polygonInput) polygonInput.value = '';
-          if (!map.hasLayer(circle)) circle.addTo(map);
-          circle.setLatLng(marker.getLatLng());
-          circle.setRadius(parseInt(radiusInput && radiusInput.value, 10) || 100);
-          map.panTo(marker.getLatLng());
-        }
-
-        renderCircleInfo();
-
-        document.querySelectorAll('[data-geofence-mode]').forEach(function (btn) {
-          var isActive = btn.dataset.geofenceMode === (typeInput ? typeInput.value : 'circle');
-          btn.classList.toggle('is-active', isActive);
-          btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
-        });
-      }
-
-      function syncInputs() {
-        var position = marker.getLatLng();
-        if (latInput) latInput.value = position.lat.toFixed(7);
-        if (lngInput) lngInput.value = position.lng.toFixed(7);
-      }
-
-      function moveTo(position) {
-        marker.setLatLng(position);
-        circle.setLatLng(position);
-        syncInputs();
-        renderCircleInfo();
-      }
-
-      map.on('click', function (event) {
-        if (isPolygonMode()) {
-          points.push([event.latlng.lat, event.latlng.lng]);
-          renderPolygon();
-          return;
-        }
-        moveTo(event.latlng);
+      marker.on('drag end', function (event) {
+        var point = event.target.getLatLng();
+        place(point.lat, point.lng);
+        if (note) note.textContent = @json(__('تم تحديث المركز — احفظ الموقع لتثبيت التغيير.'));
       });
 
-      marker.on('drag', function () {
-        if (isPolygonMode()) return;
-        circle.setLatLng(marker.getLatLng());
-        syncInputs();
-      });
+      map.on('click', function (event) { place(event.latlng.lat, event.latlng.lng); });
+
+      if (range) {
+        range.addEventListener('input', function () { setRadius(parseInt(range.value, 10) || radius); });
+      }
 
       if (radiusInput) {
-        radiusInput.addEventListener('input', function () {
-          var value = Math.max(1, parseInt(radiusInput.value, 10) || 1);
-          if (!isPolygonMode()) { circle.setRadius(value); renderCircleInfo(); }
+        radiusInput.addEventListener('change', function () {
+          var value = parseInt(radiusInput.value, 10);
+          if (!isNaN(value)) setRadius(value);
         });
       }
 
-      if (latInput) latInput.addEventListener('change', function () {
-        var la = parseFloat(latInput.value);
-        if (!isNaN(la) && !isPolygonMode()) {
-          marker.setLatLng([la, marker.getLatLng().lng]);
-          circle.setLatLng(marker.getLatLng());
-          map.panTo(marker.getLatLng());
-        }
-      });
-      if (lngInput) lngInput.addEventListener('change', function () {
-        var ln = parseFloat(lngInput.value);
-        if (!isNaN(ln) && !isPolygonMode()) {
-          marker.setLatLng([marker.getLatLng().lat, ln]);
-          circle.setLatLng(marker.getLatLng());
-          map.panTo(marker.getLatLng());
-        }
-      });
-
-      document.querySelectorAll('[data-geofence-mode]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          if (!typeInput) return;
-          typeInput.value = btn.dataset.geofenceMode;
-          applyMode();
-          setTimeout(function () { map.invalidateSize(); }, 60);
-        });
-      });
-
-      document.querySelectorAll('[data-polygon]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          if (btn.dataset.polygon === 'undo') {
-            points.pop();
-          } else {
-            points = [];
-          }
-          renderPolygon();
+      document.querySelectorAll('[data-radius-preset]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          setRadius(parseInt(button.dataset.radiusPreset, 10));
+          map.fitBounds(circle.getBounds(), { padding: [30, 30] });
         });
       });
 
       if (locateBtn) {
         locateBtn.addEventListener('click', function () {
-          if (!navigator.geolocation) return;
+          if (!navigator.geolocation) {
+            if (note) note.textContent = @json(__('المتصفح لا يدعم تحديد الموقع.'));
+            return;
+          }
+
           locateBtn.disabled = true;
           navigator.geolocation.getCurrentPosition(function (position) {
-            var point = [position.coords.latitude, position.coords.longitude];
-            if (isPolygonMode()) {
-              points.push(point);
-              renderPolygon();
-              map.setView(point, 18);
-            } else {
-              moveTo(L.latLng(point[0], point[1]));
-              map.setView(point, 18);
-            }
+            place(position.coords.latitude, position.coords.longitude, 17);
+            if (note) note.textContent = @json(str_replace('__ACC__', '__ACC__', __('تم استخدام موقعك الحالي بدقة ±:accuracy م'))).replace(':accuracy', Math.round(position.coords.accuracy));
             locateBtn.disabled = false;
           }, function () {
+            if (note) note.textContent = @json(__('تعذّر الوصول إلى موقعك. اسمح بالوصول ثم أعد المحاولة.'));
             locateBtn.disabled = false;
-            alert(@json(__('تعذر الحصول على موقعك. تحقق من صلاحية الموقع في المتصفح.')));
-          }, { enableHighAccuracy: true, timeout: 10000 });
+          }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
         });
       }
 
-      applyMode();
-
-      if (isPolygonMode() && points.length >= 3) {
-        map.fitBounds(points, { padding: [40, 40], maxZoom: 19 });
-      }
-
-      setTimeout(function () {
-        map.invalidateSize();
-        if (isPolygonMode() && points.length >= 3) {
-          map.fitBounds(points, { padding: [40, 40], maxZoom: 19 });
-        }
-      }, 120);
+      map.fitBounds(circle.getBounds(), { padding: [30, 30] });
+      syncPanel();
     })();
   </script>
 @endpush

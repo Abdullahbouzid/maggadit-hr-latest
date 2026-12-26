@@ -17,8 +17,10 @@ Custom Blade admin (Arabic RTL, design-faithful) + REST API for a Flutter employ
 - `LeaveRequestService`: working-day counting honours schedule working days, weekends and `OfficialHoliday` records (per leave-type flags), blocks overlapping requests, deducts on approval and restores on cancellation.
 - `HolidayService` caches active holidays per request.
 - `AttendanceService::markTodaysAbsences()` writes an `Absent` row once the punch-in window closes (`hr.attendance.absence_after_minutes`, default 60) and is scheduled every 5 minutes in `routes/console.php` (`hr:mark-absences`). A later genuine punch replaces the auto row (see `isAutoAbsence()`), so do not treat every `Absent` row as final.
+- `hr:mark-absences --final` closes the whole day for every active employee and runs daily at 23:50; it covers scheduler gaps and late shifts. Both paths notify the direct manager and the site manager (type `absence`) when a real absence is recorded.
+- `AttendanceRecord::justificationReason()` is the reason shown in the attendance/absence report (HTML, print, PDF, CSV, XLSX): last `attendance_adjustments.reason`, else `notes` (the auto-absence note explains why the row exists).
 - Rejected punches are de-duplicated per employee/type/day: only the first `attendance_events` row is kept and later attempts increment `meta.attempts` (`logEvent()`), so the review screen lists one row per incident.
-- Geofence supports circles and polygons; polygons are shrunk by `hr.attendance.default_polygon_inset_m` (`Geo::insetPolygon()`, `WorkLocation::allowedPolygonPoints()`) so GPS drift at the border does not let an employee punch from outside.
+- Geofence is **circle only**: `latitude`, `longitude`, `geofence_radius_m`. `Geo::distanceMeters()` (Haversine) is the single check, run on the server; the mobile app repeats it only to enable the button. A site can therefore be a 100 m head office or a 2–20 m centre (accuracy slack in `hr.attendance.*` keeps tiny circles usable). No polygon columns, validation, UI or app code remain.
 
 ## Custom admin notes
 - Layout: `resources/views/admin/layout.blade.php` (sidebar/topbar, RTL, `@section('page')` highlights nav). Views are `@extends('admin.layout')` and set `title`/`crumb`/`page`.
@@ -51,6 +53,11 @@ Blade gotcha: `@php ... @endphp` must span multiple lines; a single-line block c
 - New resources use inline `form()`/`table()` in the resource class (no separate Schemas/Tables classes) for the Leave/Holiday modules; older HR resources use `Schemas/` + `Tables/` subfolders.
 - Resource actions that mutate balances/status call the services via `app(...)` inside `->action()`.
 
+## Employee login provisioning
+- `EmployeeAccountService` creates the Sanctum login next to the employee file: the create form has a "Create the login now" switch (on by default), email, generated password and role (`employee` default). Duplicate emails are rejected before the employee row is written.
+- Suspending/resigning/terminating an employee flips `users.is_active` and revokes tokens (`syncStatus`); the edit form can reset the password, which also revokes app sessions.
+- Employee numbers are suggested automatically (`EMP-0001`) on the create page.
+
 ## API (v1)
 - `POST /api/v1/auth/login` (employee_number + password) returns Sanctum token; all other routes behind `auth:sanctum`.
 - Attendance: `GET attendance/today`, `POST attendance/check-in|check-out` (422 with `reason` = `outside_geofence` / `already_checked_in` / `mock_location`).
@@ -59,7 +66,8 @@ Blade gotcha: `@php ... @endphp` must span multiple lines; a single-line block c
 ## Tests
 - Geofence mode switch uses `.seg` / `.seg-item` (segmented control, `is-active`), not the underline `.tab` style. Location picker UI: `.loc-tabs` / `.loc-tab` pill tabs (white = unassigned, light purple = assigned, solid brand = primary; the star inside a pill sets primary). Shared by the employee form and the bulk-edit modal.
 - Bulk edit: `POST /admin/employees/bulk` (`employees.bulk`) — checkboxes in the table post through a standalone `#bulk-form` (HTML `form=` attribute, no nested forms); only non-empty fields are applied, locations go through `EmployeeLocationAssigner::sync()` with append/replace mode.
-- `php artisan test` — 166 tests (attendance geofence/late/duplicate, leave balance charge/approve/reject/overlap, API login & check-in, admin panel pages render). Uses SQLite in-memory (`RefreshDatabase`).
+- Login stamps `users.last_login_at` on both the admin form and `POST api/v1/auth/login`; the API also refuses deactivated login accounts. Employee profile shows the linked account (status, email, last sign-in).
+- `php artisan test` — 189 tests (attendance geofence/late/duplicate, leave balance charge/approve/reject/overlap, API login & check-in, admin panel pages render). Uses SQLite in-memory (`RefreshDatabase`).
 - Carbon 3 gotcha: `diffInMinutes` is signed — use `$allowed->diffInMinutes($at)` for positive lateness.
 
 ## Seeders
@@ -73,11 +81,12 @@ Blade gotcha: `@php ... @endphp` must span multiple lines; a single-line block c
 - Deep link: `?tab=0..4` selects the initial bottom-nav tab.
 - Preview auto-login (build-time only): `--dart-define=PREVIEW_EMPLOYEE=MGD-0001 --dart-define=PREVIEW_PASSWORD=password`.
 - Build + publish: `flutter build web --release --base-href=/app/` then copy `build/web` → `public/app` (served by Laravel at `/app/`, so no CORS).
-- Tests: `flutter test` (models, formatters, haversine geofence math, policies screen). If tests fail with framework-internal type errors, run `flutter pub get` first (stale `.dart_tool`).
+- Tests: `flutter test` (models, formatters, haversine geofence math, attendance state distance/inside checks, policies screen). `AttendanceState.distanceMeters` is the centre distance; the fence shortfall lives in `outsideByMeters`. If tests fail with framework-internal type errors, run `flutter pub get` first (stale `.dart_tool`).
 - Seeded demo logins: employees `MGD-0001..` with password `password` (admin web login uses `admin@maggadit.ly` / `password`).
 
 ## Design fidelity notes
 - Source of truth: `design/admin/*.html` + `design/assets/{tokens,app}.css` (RTL mockups). Served admin CSS is a copy at `public/ui/assets/`.
+- Dashboard absence KPI counts only employees whose schedule says today is a working day (`WorkScheduleResolver`), and shows «يوم راحة — لا دوام مجدول» instead of a rate on weekly rest days / official holidays.
 - Dashboard mirrors the mockup: 5 KPI cards with day-over-day trends, weekly SVG bar chart, SVG donut (attendance distribution), locations map with geofence rings, pending-approval list with inline approve/reject.
 - Shared partials: `admin.partials.charts` (weekly + donut), `admin.partials.locations-map` (map, optional `showManageLink` / `mapHeight`), `admin.partials.pagination`.
 - Admin nav mirrors the mockup groups: الرئيسية / الموظفون (+التنقلات) / الحضور والانصراف / الإجازات / العمليات (+الإشعارات) / النظام (+سجل التدقيق).

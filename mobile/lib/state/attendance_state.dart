@@ -48,7 +48,7 @@ class AttendanceState extends ChangeNotifier {
   double get accuracySlack {
     final location = workLocation;
     final device = _deviceLocation;
-    if (location == null || device == null || location.isPolygon) return 0;
+    if (location == null || device == null) return 0;
     if (device.accuracy <= 0) return 0;
     return device.accuracy < location.accuracySlackM
         ? device.accuracy
@@ -101,25 +101,23 @@ class AttendanceState extends ChangeNotifier {
   bool get isCheckedIn => _today?.isCheckedIn ?? false;
   bool get hasCheckedOutToday => _today?.record?.checkOut != null;
 
+  /// Straight-line distance to the site centre, shown next to the geofence.
   double get distanceMeters {
     final location = workLocation;
     final device = _deviceLocation;
     if (location == null || device == null) return 0;
-    return _gapTo(location, device.latitude, device.longitude);
+    return distanceInMeters(
+      fromLat: device.latitude,
+      fromLng: device.longitude,
+      toLat: location.latitude,
+      toLng: location.longitude,
+    );
   }
 
   bool get insideGeofence {
     final location = workLocation;
     final device = _deviceLocation;
     if (location == null || device == null) return false;
-
-    if (location.isPolygon) {
-      return pointInPolygon(
-        lat: device.latitude,
-        lng: device.longitude,
-        polygon: location.acceptedPolygon,
-      );
-    }
 
     return distanceInMeters(
           fromLat: device.latitude,
@@ -134,14 +132,6 @@ class AttendanceState extends ChangeNotifier {
   bool isInsideLocation(WorkLocationInfo location) {
     final device = _deviceLocation;
     if (device == null) return false;
-
-    if (location.isPolygon) {
-      return pointInPolygon(
-        lat: device.latitude,
-        lng: device.longitude,
-        polygon: location.acceptedPolygon,
-      );
-    }
 
     final slack = device.accuracy <= 0
         ? 0.0
@@ -170,13 +160,25 @@ class AttendanceState extends ChangeNotifier {
     ).round();
   }
 
+  /// Direction (degrees clockwise from north) from the site centre to the
+  /// employee, used to place the dot on the geofence map.
+  double get bearingFromLocation {
+    final location = workLocation;
+    final device = _deviceLocation;
+    if (location == null || device == null) return 0;
+    return bearingDegrees(
+      fromLat: location.latitude,
+      fromLng: location.longitude,
+      toLat: device.latitude,
+      toLng: device.longitude,
+    );
+  }
+
   /// How far the employee is beyond the allowed area (0 when inside).
   int get outsideByMeters {
     final location = workLocation;
     final device = _deviceLocation;
     if (location == null || device == null) return 0;
-
-    if (location.isPolygon) return distanceMeters.round();
 
     final distance = distanceInMeters(
       fromLat: device.latitude,
@@ -192,21 +194,12 @@ class AttendanceState extends ChangeNotifier {
   double get distanceRatio {
     final location = workLocation;
     if (location == null) return 0;
-    if (location.isPolygon) return insideGeofence ? 0.5 : 1;
     if (location.radiusM == 0) return 0;
     return distanceMeters / location.radiusM;
   }
 
   /// Distance to the geofence boundary: 0 while inside, metres outside.
   static double _gapTo(WorkLocationInfo location, double lat, double lng) {
-    if (location.isPolygon) {
-      return distanceToPolygonMeters(
-        lat: lat,
-        lng: lng,
-        polygon: location.acceptedPolygon,
-      );
-    }
-
     final distance = distanceInMeters(
       fromLat: lat,
       fromLng: lng,
@@ -263,10 +256,8 @@ class AttendanceState extends ChangeNotifier {
 
     if (blockedOutsideGeofence) {
       throw ApiException(
-        location.isPolygon
-            ? 'أنت خارج النطاق المرسوم لموقع العمل. اقترب من حدود الموقع لتفعيل التسجيل.'
-            : 'أنت خارج نطاق جميع مواقع العمل المسندة لك. اقترب من الموقع لمسافة '
-                  '${location.radiusM} متر أو أقل.',
+        'أنت خارج نطاق جميع مواقع العمل المسندة لك. اقترب من الموقع لمسافة '
+        '${location.radiusM} متر أو أقل.',
       );
     }
 

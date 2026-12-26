@@ -68,6 +68,26 @@ class AttendanceRecord extends Model
         ];
     }
 
+    /**
+     * Why this row looks the way it does: the last admin adjustment (late
+     * justification, manual entry, approved rejected punch) or the note the
+     * automatic absence job wrote. Shown in the attendance/absence report.
+     */
+    public function justificationReason(): string
+    {
+        if ($this->relationLoaded('adjustments')) {
+            $reason = $this->adjustments
+                ->sortByDesc(fn ($adjustment) => $adjustment->created_at?->getTimestamp() ?? 0)
+                ->first()?->reason;
+
+            if (is_string($reason) && trim($reason) !== '') {
+                return trim($reason);
+            }
+        }
+
+        return trim((string) ($this->notes ?? ''));
+    }
+
     public function employee(): BelongsTo
     {
         return $this->belongsTo(Employee::class);

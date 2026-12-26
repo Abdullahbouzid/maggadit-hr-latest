@@ -60,7 +60,13 @@
         <div>
           <div class="stat-label">{{ __('الغائبون') }}</div>
           <div class="stat-value">{{ $stats['absent'] }}</div>
-          <div class="stat-trend" style="color:var(--ink-400)">{{ $attendanceRate }}{{ __('% نسبة الحضور') }}</div>
+          <div class="stat-trend" style="color:var(--ink-400)">
+            @if ($stats['is_rest_day'])
+              {{ __('يوم راحة — لا دوام مجدول') }}
+            @else
+              {{ $attendanceRate }}{{ __('% نسبة الحضور') }} · {{ $stats['scheduled'] }} {{ __('مجدول اليوم') }}
+            @endif
+          </div>
         </div>
       </div>
     </div>

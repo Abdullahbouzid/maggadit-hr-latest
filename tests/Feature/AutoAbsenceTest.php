@@ -79,6 +79,54 @@ class AutoAbsenceTest extends TestCase
         $this->assertSame(1, AttendanceRecord::query()->count());
     }
 
+    public function test_final_sweep_closes_the_day_without_waiting_for_the_threshold(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-03-02 08:05:00'));
+
+        $this->artisan('hr:mark-absences', ['--final' => true])
+            ->expectsOutputToContain('1')
+            ->assertSuccessful();
+
+        $this->assertSame(1, AttendanceRecord::query()->count());
+        $this->assertSame(AttendanceStatus::Absent, AttendanceRecord::query()->firstOrFail()->status);
+    }
+
+    public function test_the_direct_manager_is_notified_about_the_absence(): void
+    {
+        $managerUser = User::factory()->create(['is_active' => true]);
+
+        $manager = Employee::query()->create([
+            'user_id' => $managerUser->id,
+            'employee_number' => 'EMP-0101',
+            'full_name_ar' => 'المدير المباشر',
+            'hire_date' => '2025-01-01',
+            'work_location_id' => $this->employee->work_location_id,
+        ]);
+
+        $this->employee->forceFill(['manager_id' => $manager->id])->save();
+
+        $this->artisan('hr:mark-absences', ['--final' => true])->assertSuccessful();
+
+        $notification = $managerUser->notifications()->first();
+
+        $this->assertNotNull($notification);
+        $this->assertSame('absence', $notification->data['type']);
+        $this->assertStringContainsString('موظف الغياب', $notification->data['body']);
+    }
+
+    public function test_final_sweep_leaves_employees_who_checked_in_alone(): void
+    {
+        $service = app(AttendanceService::class);
+
+        Carbon::setTestNow(Carbon::parse('2026-03-02 07:55:00'));
+        $service->checkIn($this->employee, new GeoPoint(32.8872, 13.1913, 8.0));
+
+        $this->artisan('hr:mark-absences', ['--final' => true])->assertSuccessful();
+
+        $this->assertSame(1, AttendanceRecord::query()->count());
+        $this->assertNotNull(AttendanceRecord::query()->firstOrFail()->check_in_at);
+    }
+
     public function test_late_punch_replaces_the_automatic_absence(): void
     {
         $service = app(AttendanceService::class);

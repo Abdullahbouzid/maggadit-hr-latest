@@ -72,6 +72,26 @@ class EmployeeApiTest extends TestCase
             ->assertJsonStructure(['token', 'employee' => ['id', 'name', 'work_location']]);
     }
 
+    public function test_login_stamps_last_login_at(): void
+    {
+        $this->postJson('/api/v1/auth/login', [
+            'employee_number' => 'EMP-0001',
+            'password' => 'secret123',
+        ])->assertOk();
+
+        $this->assertNotNull($this->employee->user->fresh()->last_login_at);
+    }
+
+    public function test_inactive_login_account_is_rejected(): void
+    {
+        $this->employee->user->forceFill(['is_active' => false])->save();
+
+        $this->postJson('/api/v1/auth/login', [
+            'employee_number' => 'EMP-0001',
+            'password' => 'secret123',
+        ])->assertStatus(403);
+    }
+
     public function test_login_fails_with_wrong_password(): void
     {
         $this->postJson('/api/v1/auth/login', [

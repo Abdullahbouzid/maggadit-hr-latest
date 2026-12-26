@@ -9,6 +9,7 @@ use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Models\OfficialHoliday;
 use App\Models\WorkLocation;
+use App\Services\Schedule\WorkScheduleResolver;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
@@ -33,13 +34,37 @@ class DashboardController extends Controller
 
         $totalEmployees = Employee::query()->active()->count();
 
-        $absentToday = max(0, $totalEmployees - $presentToday - $onLeaveToday);
+        $resolver = app(WorkScheduleResolver::class);
+        $workingBySchedule = [];
+        $scheduledToday = Employee::query()
+            ->active()
+            ->with(['workSchedule', 'scheduleAssignments.schedule.days'])
+            ->get()
+            ->filter(function (Employee $employee) use ($resolver, $today, &$workingBySchedule): bool {
+                $rule = $resolver->for($employee, $today);
+                $key = $rule->schedule?->id ?? 0;
+
+                return $workingBySchedule[$key] ??= $rule->isWorkingDay;
+            })
+            ->count();
+
+        $onHoliday = OfficialHoliday::query()
+            ->active()
+            ->whereDate('start_date', '<=', $today)
+            ->whereDate('end_date', '>=', $today)
+            ->exists();
+
+        $isRestDay = $scheduledToday === 0 || $onHoliday;
+
+        $absentToday = $isRestDay ? 0 : max(0, $scheduledToday - $presentToday - $onLeaveToday);
 
         $stats = [
             'present' => $presentToday,
             'late' => $lateToday,
             'absent' => $absentToday,
             'on_leave' => $onLeaveToday,
+            'scheduled' => $scheduledToday,
+            'is_rest_day' => $isRestDay,
             'total' => $totalEmployees,
             'worked_hours' => round(AttendanceRecord::query()->whereDate('work_date', $today)->sum('worked_minutes') / 60, 1),
             'overtime_hours' => round(AttendanceRecord::query()->whereDate('work_date', $today)->sum('overtime_minutes') / 60, 1),
@@ -90,7 +115,7 @@ class DashboardController extends Controller
             'worked' => round($stats['worked_hours'] - $workedYesterday, 1),
         ];
 
-        $attendanceRate = $totalEmployees > 0 ? (int) round($presentToday / $totalEmployees * 100) : 0;
+        $attendanceRate = $scheduledToday > 0 ? (int) round($presentToday / $scheduledToday * 100) : 0;
 
         $presentOnly = max(0, $presentToday - $lateToday);
 

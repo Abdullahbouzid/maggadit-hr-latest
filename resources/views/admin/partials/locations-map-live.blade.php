@@ -6,9 +6,6 @@
       'lat' => (float) $l->latitude,
       'lng' => (float) $l->longitude,
       'radius' => (int) $l->geofence_radius_m,
-      'polygon' => $l->hasPolygon() ? $l->polygonPoints() : null,
-      'allowedPolygon' => $l->hasPolygon() ? $l->allowedPolygonPoints() : null,
-      'inset' => $l->hasPolygon() ? (int) round($l->insetMeters()) : 0,
       'area' => (int) round($l->geofenceAreaSqm()),
       'employees' => (int) ($l->employees_count ?? 0),
       'url' => $l->exists ? route('admin.locations.show', $l) : null,
@@ -57,37 +54,17 @@
         var bounds = [];
         points.forEach(function (point) {
           var marker = L.marker([point.lat, point.lng]).addTo(map);
-          var shape = point.polygon ? 'مضلع · ' + point.area.toLocaleString('en-US') + ' م²' : point.radius + ' م';
-          var label = '<b>' + point.name + '</b><br>' + shape + ' · ' + point.employees + ' موظف';
+          var label = '<b>' + point.name + '</b><br>' + point.radius + ' م · ' + point.employees + ' موظف';
           marker.bindPopup(point.url ? '<a href="' + point.url + '">' + label + '</a>' : label);
 
-          if (point.polygon) {
-            L.polygon(point.polygon, {
-              color: '#6B1FBF',
-              weight: 1.5,
-              fillColor: '#6B1FBF',
-              fillOpacity: 0.14
-            }).addTo(map);
-            if (point.allowedPolygon) {
-              L.polygon(point.allowedPolygon, {
-                color: '#17A06D',
-                weight: 1.5,
-                dashArray: '5 4',
-                fillColor: '#17A06D',
-                fillOpacity: 0.16
-              }).addTo(map).bindPopup('منطقة القبول داخل الهامش ' + point.inset + ' م');
-            }
-            point.polygon.forEach(function (vertex) { bounds.push(vertex); });
-          } else {
-            L.circle([point.lat, point.lng], {
-              radius: point.radius,
-              color: '#6B1FBF',
-              weight: 1.5,
-              fillColor: '#6B1FBF',
-              fillOpacity: 0.12
-            }).addTo(map);
-            bounds.push([point.lat, point.lng]);
-          }
+          L.circle([point.lat, point.lng], {
+            radius: point.radius,
+            color: '#6B1FBF',
+            weight: 1.5,
+            fillColor: '#6B1FBF',
+            fillOpacity: 0.12
+          }).addTo(map).bindPopup('<b>' + point.name + '</b><br>' + point.radius + ' م');
+          bounds.push([point.lat, point.lng]);
         });
 
         if (bounds.length === 1) {

@@ -92,9 +92,7 @@ class ProfileScreen extends StatelessWidget {
                         label: 'نطاق الموقع',
                         value: workLocation == null
                             ? '—'
-                            : workLocation.isPolygon
-                            ? 'مضلع'
-                            : '${workLocation.radiusM} متر',
+                            : '${workLocation.radiusM} م',
                       ),
                     ],
                   ),

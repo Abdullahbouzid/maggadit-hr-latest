@@ -49,6 +49,77 @@ class AdminPanelTest extends TestCase
             ->assertSee('لوحة التحكم');
     }
 
+    public function test_dashboard_counts_absences_only_for_scheduled_employees(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('super_admin');
+
+        $this->makeScheduledEmployee([1, 2, 3, 4, 5]);
+
+        $this->actingAs($admin)
+            ->get('/admin')
+            ->assertOk()
+            ->assertSee('1')
+            ->assertDontSee('يوم راحة — لا دوام مجدول');
+    }
+
+    public function test_dashboard_treats_weekly_rest_day_as_no_absence(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-03-07 09:00:00'));
+
+        $admin = User::factory()->create();
+        $admin->assignRole('super_admin');
+
+        $this->makeScheduledEmployee([1, 2, 3, 4, 5]);
+
+        $this->actingAs($admin)
+            ->get('/admin')
+            ->assertOk()
+            ->assertSee('يوم راحة');
+    }
+
+    private function makeScheduledEmployee(array $weekdays): Employee
+    {
+        $schedule = WorkSchedule::query()->create([
+            'code' => 'STD',
+            'name' => 'دوام قياسي',
+            'daily_hours' => 8,
+            'work_days' => $weekdays,
+            'start_time' => '08:00',
+            'end_time' => '16:00',
+            'is_active' => true,
+        ]);
+
+        foreach (range(0, 6) as $weekday) {
+            $schedule->days()->create([
+                'weekday' => $weekday,
+                'is_working_day' => in_array($weekday, $weekdays, true),
+                'start_time' => '08:00',
+                'end_time' => '16:00',
+            ]);
+        }
+
+        $location = WorkLocation::query()->create([
+            'code' => 'HQ',
+            'name_ar' => 'المقر',
+            'latitude' => 32.8872,
+            'longitude' => 13.1913,
+            'geofence_radius_m' => 100,
+            'is_active' => true,
+        ]);
+
+        return Employee::query()->create([
+            'employee_number' => 'EMP-9001',
+            'full_name_ar' => 'موظف مجدول',
+            'hire_date' => '2025-01-01',
+            'work_location_id' => $location->id,
+            'work_schedule_id' => $schedule->id,
+            'daily_hours' => 8,
+            'start_time' => '08:00',
+            'end_time' => '16:00',
+        ]);
+    }
+
     public function test_all_admin_pages_render(): void
     {
         $admin = User::factory()->create();

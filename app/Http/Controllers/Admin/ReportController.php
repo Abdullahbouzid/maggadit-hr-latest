@@ -75,7 +75,7 @@ class ReportController extends Controller
         return response()->streamDownload(function () use ($records): void {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['الرقم الوظيفي', 'الموظف', 'القسم', 'الموقع', 'التاريخ', 'الحضور', 'الانصراف', 'ساعات العمل', 'تأخير (د)', 'مبرَّر (د)', 'انصراف مبكر (د)', 'أذونات (د)', 'مبرَّر بإذن (د)', 'إضافي (د)', 'الحالة', 'الأذونات', 'التسجيل', 'ملاحظات']);
+            fputcsv($out, ['الرقم الوظيفي', 'الموظف', 'القسم', 'الموقع', 'التاريخ', 'الحضور', 'الانصراف', 'ساعات العمل', 'تأخير (د)', 'مبرَّر (د)', 'انصراف مبكر (د)', 'أذونات (د)', 'مبرَّر بإذن (د)', 'إضافي (د)', 'الحالة', 'الأذونات', 'التسجيل', 'المبرر']);
 
             foreach ($records as $r) {
                 fputcsv($out, [
@@ -96,7 +96,7 @@ class ReportController extends Controller
                     $r->status->getLabel(),
                     $r->permissions->map(fn ($p) => ($p->type?->name_ar ?? '').' '.$p->windowLabel())->implode(' | '),
                     $r->is_manual ? 'يدوي' : 'آلي',
-                    $r->notes,
+                    $r->justificationReason(),
                 ]);
             }
 

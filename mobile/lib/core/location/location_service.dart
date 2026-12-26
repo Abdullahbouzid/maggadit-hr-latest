@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:geolocator/geolocator.dart';
 
 class DeviceLocation {
@@ -25,9 +28,21 @@ class LocationException implements Exception {
 }
 
 class LocationService {
+  LocationService({DeviceLocation? fixedLocation})
+    : _fixedLocation = fixedLocation;
+
+  /// Pins the reading for tests and for the web demo build.
+  final DeviceLocation? _fixedLocation;
+
   /// Web demo builds pass `--dart-define=PREVIEW_GEOFIX=lat,lng` so reviewers can
   /// see the in-range flow without granting browser geolocation. Empty by default.
   static const _previewFix = String.fromEnvironment('PREVIEW_GEOFIX');
+
+  /// How long the phone keeps collecting readings before settling for the best one.
+  static const _settleWindow = Duration(seconds: 12);
+
+  /// A reading at or below this precision ends the sampling early.
+  static const _goodEnoughM = 8.0;
 
   /// Real GPS readings only. The server re-validates the coordinates, so the
   /// phone never fabricates or offsets a position.
@@ -70,6 +85,8 @@ class LocationService {
   }
 
   DeviceLocation? _previewLocation() {
+    if (_fixedLocation != null) return _fixedLocation;
+
     final parts = _previewFix.split(',');
     if (parts.length != 2) return null;
 
@@ -80,27 +97,13 @@ class LocationService {
     return DeviceLocation(latitude: lat, longitude: lng, accuracy: 12);
   }
 
-  /// Takes up to three readings and keeps the most precise one. A reading worse
-  /// than [maxAccuracyM] is rejected instead of being sent as a vague position.
+  /// Collects a short burst of readings and keeps the most precise one.
+  ///
+  /// A single fix can be tens of metres off right after the GPS wakes up; two
+  /// or three samples usually settle to a much better accuracy, which matters
+  /// for the small centre circles (50–200 m).
   Future<Position> _bestReading(double maxAccuracyM) async {
-    Position? best;
-
-    for (var attempt = 0; attempt < 3; attempt++) {
-      final position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.best,
-          timeLimit: Duration(seconds: 25),
-        ),
-      );
-
-      if (best == null || position.accuracy < best.accuracy) {
-        best = position;
-      }
-
-      if (best.accuracy > 0 && best.accuracy <= maxAccuracyM) {
-        return best;
-      }
-    }
+    final best = await _collectBest(maxAccuracyM);
 
     if (best == null) {
       throw LocationException(
@@ -117,5 +120,58 @@ class LocationService {
     }
 
     return best;
+  }
+
+  Future<Position?> _collectBest(double maxAccuracyM) async {
+    final target = math.min(math.max(maxAccuracyM, 4), _goodEnoughM);
+    final completer = Completer<Position?>();
+    Position? best;
+    StreamSubscription<Position>? subscription;
+    Timer? timer;
+
+    void settle() {
+      if (completer.isCompleted) return;
+      timer?.cancel();
+      subscription?.cancel();
+      completer.complete(best);
+    }
+
+    timer = Timer(_settleWindow, settle);
+
+    try {
+      subscription = Geolocator.getPositionStream(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.bestForNavigation,
+          distanceFilter: 0,
+        ),
+      ).listen(
+        (position) {
+          if (position.accuracy <= 0) return;
+          if (best == null || position.accuracy < best!.accuracy) {
+            best = position;
+          }
+          if (position.accuracy <= target) settle();
+        },
+        onError: (_) => settle(),
+        cancelOnError: true,
+      );
+    } catch (_) {
+      settle();
+    }
+
+    final streamed = await completer.future;
+    if (streamed != null) return streamed;
+
+    // Platforms that never emit a stream event still answer a one-shot request.
+    try {
+      return await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.bestForNavigation,
+          timeLimit: Duration(seconds: 25),
+        ),
+      );
+    } catch (_) {
+      return null;
+    }
   }
 }

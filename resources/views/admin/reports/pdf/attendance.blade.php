@@ -59,6 +59,7 @@
         <th>إضافي</th>
         <th>الحالة</th>
         <th>التسجيل</th>
+        <th>المبرر</th>
       </tr>
     </thead>
     <tbody>
@@ -78,9 +79,10 @@
           <td>{{ (int) $record->overtime_minutes }}</td>
           <td><span class="badge {{ $record->late_minutes > 0 ? 'late' : ($record->status->value === 'absent' ? 'absent' : 'ok') }}">{{ $record->status->getLabel() }}</span></td>
           <td>{{ $record->is_manual ? 'يدوي' : 'آلي' }}</td>
+          <td class="name">{{ \Illuminate\Support\Str::limit($record->justificationReason(), 60) ?: '—' }}</td>
         </tr>
       @empty
-        <tr><td colspan="13">لا توجد سجلات مطابقة للفلاتر المحددة.</td></tr>
+        <tr><td colspan="15">لا توجد سجلات مطابقة للفلاتر المحددة.</td></tr>
       @endforelse
     </tbody>
   </table>

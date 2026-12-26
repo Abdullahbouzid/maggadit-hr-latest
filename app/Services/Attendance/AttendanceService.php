@@ -14,6 +14,7 @@ use App\Models\OfficialHoliday;
 use App\Models\User;
 use App\Models\WorkLocation;
 use App\Services\Audit\AuditLogger;
+use App\Services\Notifications\NotificationService;
 use App\Services\Schedule\WorkScheduleResolver;
 use App\Support\Geo;
 use Carbon\CarbonInterface;
@@ -22,7 +23,10 @@ use Illuminate\Support\Facades\DB;
 
 class AttendanceService
 {
-    public function __construct(private readonly WorkScheduleResolver $schedules) {}
+    public function __construct(
+        private readonly WorkScheduleResolver $schedules,
+        private readonly NotificationService $notifications,
+    ) {}
 
     public function checkIn(Employee $employee, GeoPoint $point, ?int $preferredLocationId = null): AttendanceRecord
     {
@@ -240,7 +244,7 @@ class AttendanceService
 
         $created = 0;
 
-        Employee::query()->active()->with('workSchedule.days')->chunkById(200, function ($employees) use ($day, &$created): void {
+        Employee::query()->active()->with(['workSchedule.days', 'manager.user', 'workLocation.manager.user'])->chunkById(200, function ($employees) use ($day, &$created): void {
             foreach ($employees as $employee) {
                 $rule = $this->schedules->for($employee, $day);
 
@@ -271,8 +275,12 @@ class AttendanceService
                     'scheduled_start_at' => $rule->start,
                     'scheduled_end_at' => $rule->end,
                     'status' => $onLeave ? AttendanceStatus::Leave : AttendanceStatus::Absent,
-                    'notes' => $onLeave ? 'إجازة معتمدة (تسجيل تلقائي)' : 'غياب (تسجيل تلقائي)',
+                    'notes' => $onLeave ? __('إجازة معتمدة (تسجيل تلقائي)') : __('غياب (تسجيل تلقائي)'),
                 ]);
+
+                if (! $onLeave) {
+                    $this->notifyAbsence($employee, $day);
+                }
 
                 $created++;
             }
@@ -302,7 +310,7 @@ class AttendanceService
 
         $created = 0;
 
-        Employee::query()->active()->with('workSchedule.days')->chunkById(200, function ($employees) use ($now, $today, $threshold, &$created): void {
+        Employee::query()->active()->with(['workSchedule.days', 'manager.user', 'workLocation.manager.user'])->chunkById(200, function ($employees) use ($now, $today, $threshold, &$created): void {
             foreach ($employees as $employee) {
                 $rule = $this->schedules->for($employee, $now);
 
@@ -337,6 +345,10 @@ class AttendanceService
                         ? __('إجازة معتمدة (تسجيل تلقائي)')
                         : __('غياب تلقائي: لم تُسجل بصمة حضور خلال :minutes دقيقة من بداية الدوام.', ['minutes' => $threshold]),
                 ]);
+
+                if (! $onLeave) {
+                    $this->notifyAbsence($employee, $now);
+                }
 
                 $created++;
             }
@@ -600,13 +612,6 @@ class AttendanceService
 
             $this->logEvent($employee, null, $type, $point, $distance, 'rejected', 'outside_geofence', null, $preferred);
 
-            if ($preferred->hasPolygon()) {
-                throw AttendanceException::outsidePolygon(
-                    (int) round($preferred->distanceToGeofence($point->latitude, $point->longitude)),
-                    $preferred->name_ar,
-                );
-            }
-
             throw AttendanceException::outsideGeofence(
                 (int) round($distance),
                 (int) $preferred->geofence_radius_m,
@@ -640,13 +645,8 @@ class AttendanceService
         /** @var WorkLocation $location */
         $location = $nearest['location'];
         $distance = (float) $nearest['distance'];
-        $gap = (float) $nearest['gap'];
 
         $this->logEvent($employee, null, $type, $point, $distance, 'rejected', 'outside_geofence', null, $location);
-
-        if ($location->hasPolygon()) {
-            throw AttendanceException::outsidePolygon((int) round($gap), $location->name_ar);
-        }
 
         throw AttendanceException::outsideGeofence(
             (int) round($distance),
@@ -804,5 +804,36 @@ class AttendanceService
             'result' => $result,
             'rejection_reason' => $reason,
         ]);
+    }
+
+    /**
+     * Tell the direct manager (and the site manager) that an employee was
+     * flagged absent, so the dashboard alert is not the only signal.
+     */
+    private function notifyAbsence(Employee $employee, CarbonInterface $day): void
+    {
+        $date = Carbon::parse($day->toDateString())->toDateString();
+
+        $recipients = collect([
+            $employee->manager?->user,
+            $employee->workLocation?->manager?->user,
+        ])->filter()->unique('id');
+
+        foreach ($recipients as $recipient) {
+            if ($recipient->id === $employee->user_id) {
+                continue;
+            }
+
+            $this->notifications->send(
+                $recipient,
+                __('غياب موظف'),
+                __('تم رصد غياب :name بتاريخ :date دون تسجيل بصمة حضور.', [
+                    'name' => $employee->full_name_ar,
+                    'date' => $date,
+                ]),
+                'absence',
+                ['employee_id' => $employee->id, 'date' => $date],
+            );
+        }
     }
 }

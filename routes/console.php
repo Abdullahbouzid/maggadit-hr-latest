@@ -10,3 +10,7 @@ Artisan::command('inspire', function () {
 
 // Absences are flagged once the punch-in window closes, so dashboards and reports stay accurate.
 Schedule::command('hr:mark-absences')->everyFiveMinutes()->withoutOverlapping();
+
+// End-of-day sweep: every active employee gets a record for the day even if the
+// five-minute pass was missed (deploys, restarts, late night shifts).
+Schedule::command('hr:mark-absences --final')->dailyAt('23:50')->withoutOverlapping();

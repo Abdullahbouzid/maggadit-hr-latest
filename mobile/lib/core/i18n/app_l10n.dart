@@ -145,7 +145,6 @@ class AppL10n {
     'المسافة عن الموقع': 'Distance to site',
     'المسافة إلى الحد': 'Distance to boundary',
     'نوع النطاق': 'Geofence type',
-    'نطاق مضلع': 'Polygon geofence',
     'نطاق السماح': 'Allowed radius',
     'رسم دقيق': 'Exact outline',
     'دقة GPS / الحد': 'GPS accuracy / limit',
@@ -286,7 +285,6 @@ class AppL10n {
       (m) => 'Annual ${m[1]} days · used ${m[2]}',
     ),
     (RegExp(r'^رصيدك من (.+)$'), (m) => 'Your ${m[1]} balance'),
-    (RegExp(r'^(.+) · مضلع$'), (m) => '${m[1]} · polygon'),
     (RegExp(r'^(.+) · (\d+)م$'), (m) => '${m[1]} · ${m[2]} m'),
     (
       RegExp(r'^(.+) قيد الانتظار · (.+) معتمدة$'),

@@ -412,6 +412,8 @@ html[dir="ltr"] .switch input:checked + .track::after { transform: translateX(17
    ========================================================= */
 .chart-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--ink-500); }
 .chart-legend i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; margin-inline-end: 6px; }
+.chart-caption { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12px; color: var(--ink-500); }
+.chart-caption i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
 .axis-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-300); font-family: var(--font-en); }
 
 /* =========================================================
@@ -747,3 +749,20 @@ textarea.input.is-invalid { border-color: var(--danger-500); box-shadow: 0 0 0 3
   pointer-events: none;
 }
 .map-no-tiles__note strong { font-size: 12px; color: var(--warning-700, #a2650f); }
+
+/* Circle-only geofence picker */
+.picker-shell { position: relative; }
+.picker-panel {
+  position: absolute; inset-inline-end: 14px; bottom: 14px; width: 232px; z-index: 500;
+  background: rgba(255,255,255,.96); backdrop-filter: blur(8px);
+  border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+  box-shadow: 0 12px 30px rgba(33,26,44,.16);
+}
+.picker-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.picker-row strong { font-size: 13px; }
+.picker-range { width: 100%; margin: 8px 0 6px; accent-color: var(--brand-500); }
+.mt-10 { margin-top: 10px; }
+
+/* Employee account block */
+.switch-line { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2, #FAF8FD); }
+.account-strip { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2, #FAF8FD); }

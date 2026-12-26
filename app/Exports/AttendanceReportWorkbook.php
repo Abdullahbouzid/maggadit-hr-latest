@@ -64,7 +64,7 @@ class AttendanceReportWorkbook
             'الحالة',
             'الأذونات',
             'التسجيل',
-            'ملاحظات',
+            'المبرر',
         ], $header));
 
         foreach ($records as $record) {
@@ -122,7 +122,7 @@ class AttendanceReportWorkbook
             $record->status->getLabel(),
             $record->permissions->map(fn ($p) => ($p->type?->name_ar ?? '').' '.$p->windowLabel())->implode(' | '),
             $record->is_manual ? 'يدوي' : 'آلي',
-            $record->notes,
+            $record->justificationReason(),
         ];
     }
 
@@ -146,7 +146,7 @@ class AttendanceReportWorkbook
             'الحالة',
             'الأذونات',
             'التسجيل',
-            'ملاحظات',
+            'المبرر',
         ];
     }
 

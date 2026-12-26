@@ -33,14 +33,9 @@
               <td class="small">{{ $location->address ?? '—' }}</td>
               <td class="small mono">{{ number_format((float) $location->latitude, 5) }}, {{ number_format((float) $location->longitude, 5) }}</td>
               <td class="num">
-                @if ($location->hasPolygon())
-                  <span class="badge b-info no-dot">{{ __('مضلع') }}</span>
-                  <div class="sub mono">{{ number_format($location->geofenceAreaSqm()) }} {{ __('م²') }}</div>
-                @else
-                  {{ $location->geofence_radius_m }} {{ __('م') }}
-                  @if ($location->accuracySlackMeters() > 0)
-                    <div class="sub mono">+{{ (int) round($location->accuracySlackMeters()) }} {{ __('م هامش دقة') }}</div>
-                  @endif
+                {{ $location->geofence_radius_m }} {{ __('م') }}
+                @if ($location->accuracySlackMeters() > 0)
+                  <div class="sub mono">+{{ (int) round($location->accuracySlackMeters()) }} {{ __('م هامش دقة') }}</div>
                 @endif
               </td>
               <td class="small">{{ $location->manager?->full_name_ar ?? '—' }}</td>

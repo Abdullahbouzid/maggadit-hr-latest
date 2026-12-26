@@ -20,8 +20,6 @@ return [
         'max_accuracy_m' => env('ATTENDANCE_MAX_ACCURACY_M', 500),
         'allow_mock_location' => env('ATTENDANCE_ALLOW_MOCK_LOCATION', false),
         'default_geofence_radius_m' => env('ATTENDANCE_DEFAULT_RADIUS_M', 100),
-        // Polygons are shrunk by this margin so GPS drift at the border is not accepted.
-        'default_polygon_inset_m' => (int) env('ATTENDANCE_POLYGON_INSET_M', 15),
         // Small centre circles (2–4 m) stay usable because the device GPS accuracy
         // is added on top of the radius, capped by this value.
         'use_accuracy_slack' => env('ATTENDANCE_USE_ACCURACY_SLACK', true),

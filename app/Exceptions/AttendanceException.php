@@ -27,19 +27,6 @@ class AttendanceException extends RuntimeException
         );
     }
 
-    public static function outsidePolygon(int $distance, ?string $locationName = null): self
-    {
-        $message = $locationName !== null
-            ? "أنت خارج النطاق المرسوم لـ«{$locationName}». تبعد {$distance} متر عن حدود النطاق المسموح."
-            : "أنت خارج نطاق موقع العمل المرسوم. تبعد {$distance} متر عن حدود النطاق المسموح.";
-
-        return new self(
-            'outside_geofence',
-            $message,
-            ['distance_m' => $distance, 'geofence' => 'polygon', 'location' => $locationName],
-        );
-    }
-
     public static function alreadyCheckedIn(): self
     {
         return new self('already_checked_in', __('لديك حضور مسجل دون انصراف. يجب تسجيل الانصراف أولاً.'));

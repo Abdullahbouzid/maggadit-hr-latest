@@ -28,11 +28,13 @@ class AuthController extends Controller
             ], 401);
         }
 
-        if (! $employee->isActive()) {
+        if (! $employee->isActive() || ! $user->is_active) {
             return response()->json([
                 'message' => 'حساب الموظف غير نشط. راجع إدارة الموارد البشرية.',
             ], 403);
         }
+
+        $user->forceFill(['last_login_at' => now()])->save();
 
         $token = $user->createToken($data['device_name'] ?? 'mobile-app')->plainTextToken;
 

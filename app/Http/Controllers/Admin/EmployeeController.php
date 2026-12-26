@@ -11,11 +11,14 @@ use App\Models\JobPosition;
 use App\Models\WorkLocation;
 use App\Services\Attendance\AttendanceService;
 use App\Services\Audit\AuditLogger;
+use App\Services\Employees\EmployeeAccountService;
 use App\Services\Employees\EmployeeLocationAssigner;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Spatie\Permission\Models\Role;
 
 class EmployeeController extends Controller
 {
@@ -145,31 +148,49 @@ class EmployeeController extends Controller
             'statuses' => EmployeeStatus::cases(),
             'assignedLocationIds' => [],
             'primaryLocationId' => null,
+            'roles' => $this->assignableRoles(),
+            'suggestedPassword' => EmployeeAccountService::suggestPassword(),
+            'suggestedNumber' => $this->suggestedEmployeeNumber(),
         ]);
     }
 
-    public function store(Request $request, EmployeeLocationAssigner $locations): RedirectResponse
-    {
+    public function store(
+        Request $request,
+        EmployeeLocationAssigner $locations,
+        EmployeeAccountService $accounts,
+    ): RedirectResponse {
         abort_unless($request->user()->can('employees.create'), 403);
 
-        $employee = DB::transaction(function () use ($request, $locations): Employee {
-            $employee = Employee::query()->create($this->validated($request));
+        $data = $this->validated($request);
+        $account = $this->accountData($request, $data);
+
+        $employee = DB::transaction(function () use ($request, $locations, $accounts, $data, $account): Employee {
+            $employee = Employee::query()->create($data);
 
             $this->assignLocations($request, $employee, $locations);
+
+            if ($account !== null) {
+                $accounts->createFor($employee, $account['email'], $account['password'], $account['role']);
+            }
 
             return $employee;
         });
 
         AuditLogger::log('employee.created', __('إضافة موظف: ').$employee->full_name_ar, $employee);
 
+        $message = $account !== null
+            ? __('تمت إضافة الموظف :name وإنشاء حساب الدخول للتطبيق.', ['name' => $employee->full_name_ar])
+            : __('تمت إضافة الموظف ').$employee->full_name_ar.'.';
+
         return redirect()
             ->route('admin.employees.show', $employee)
-            ->with('status', __('تمت إضافة الموظف ').$employee->full_name_ar.'.');
+            ->with('status', $message)
+            ->with('account_email', $account['email'] ?? null);
     }
 
     public function show(Employee $employee, AttendanceService $attendance): View
     {
-        $employee->load(['department', 'jobPosition', 'workLocation', 'workSchedule', 'manager', 'locations']);
+        $employee->load(['department', 'jobPosition', 'workLocation', 'workSchedule', 'manager', 'locations', 'user']);
 
         $checkInLocations = $attendance->locationsFor($employee);
 
@@ -220,17 +241,33 @@ class EmployeeController extends Controller
             'statuses' => EmployeeStatus::cases(),
             'assignedLocationIds' => $this->assignedLocationIds($employee),
             'primaryLocationId' => $employee->work_location_id,
+            'roles' => $this->assignableRoles(),
+            'account' => $employee->user?->load('roles'),
         ]);
     }
 
-    public function update(Request $request, Employee $employee, EmployeeLocationAssigner $locations): RedirectResponse
-    {
+    public function update(
+        Request $request,
+        Employee $employee,
+        EmployeeLocationAssigner $locations,
+        EmployeeAccountService $accounts,
+    ): RedirectResponse {
         abort_unless($request->user()->can('employees.update'), 403);
 
-        DB::transaction(function () use ($request, $employee, $locations): void {
+        $data = $request->validate([
+            'reset_password' => ['nullable', 'string', 'min:8', 'max:72'],
+        ]);
+
+        DB::transaction(function () use ($request, $employee, $locations, $accounts, $data): void {
             $employee->update($this->validated($request, $employee));
 
             $this->assignLocations($request, $employee, $locations);
+
+            $accounts->syncStatus($employee);
+
+            if ($employee->user !== null && ! empty($data['reset_password'])) {
+                $accounts->resetPassword($employee->user, $data['reset_password']);
+            }
         });
 
         AuditLogger::log('employee.updated', __('تعديل بيانات الموظف: ').$employee->full_name_ar, $employee);
@@ -291,6 +328,72 @@ class EmployeeController extends Controller
         $data['job_position_id'] ??= JobPosition::query()->orderBy('title_ar')->value('id');
 
         return $data;
+    }
+
+    /**
+     * Account fields are only validated when HR ticks "إنشاء حساب دخول",
+     * so an employee can still be created without app access.
+     *
+     * @param  array<string, mixed>  $employeeData
+     * @return array{email: string, password: string, role: string|null}|null
+     */
+    private function accountData(Request $request, array &$employeeData): ?array
+    {
+        if (! $request->boolean('create_account')) {
+            return null;
+        }
+
+        $data = $request->validate([
+            'account_email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'account_password' => ['required', 'string', 'min:8', 'max:72'],
+            'account_role' => ['nullable', 'string', 'exists:roles,name'],
+        ], [
+            'account_email.required' => __('أدخل البريد الإلكتروني لحساب الدخول.'),
+            'account_email.unique' => __('هذا البريد مستخدم لحساب آخر.'),
+            'account_password.required' => __('أدخل كلمة مرور لحساب الدخول.'),
+            'account_password.min' => __('كلمة المرور يجب أن تكون ٨ أحرف على الأقل.'),
+        ]);
+
+        if (empty($employeeData['email'])) {
+            $employeeData['email'] = $data['account_email'];
+        }
+
+        return [
+            'email' => $data['account_email'],
+            'password' => $data['account_password'],
+            'role' => $data['account_role'] ?? 'employee',
+        ];
+    }
+
+    /**
+     * Next free employee number so HR does not have to look it up.
+     */
+    private function suggestedEmployeeNumber(): string
+    {
+        $last = Employee::query()->withTrashed()->orderByDesc('id')->value('employee_number');
+
+        if (is_string($last) && preg_match('/(\d+)$/', $last, $matches) === 1) {
+            return 'EMP-'.str_pad((string) (((int) $matches[1]) + 1), 4, '0', STR_PAD_LEFT);
+        }
+
+        return 'EMP-0001';
+    }
+
+    /**
+     * @return \Illuminate\Support\Collection<int, array{name: string, label: string}>
+     */
+    private function assignableRoles()
+    {
+        $labels = \App\Support\PermissionCatalog::roleLabels();
+
+        return Role::query()
+            ->where('name', '!=', 'super_admin')
+            ->orderBy('name')
+            ->get()
+            ->map(fn (Role $role): array => [
+                'name' => $role->name,
+                'label' => $labels[$role->name] ?? $role->name,
+            ]);
     }
 
     /**

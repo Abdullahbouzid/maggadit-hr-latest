@@ -37,7 +37,9 @@
             @endphp
             <rect x="{{ $x }}" y="{{ 200 - $presentHeight }}" width="22" height="{{ $presentHeight }}" rx="4"
                   fill="{{ $day['present'] > 0 ? '#8A6BAE' : '#EFEDF3' }}"/>
-            <rect x="{{ $x + 26 }}" y="{{ 200 - $lateHeight }}" width="22" height="{{ $lateHeight }}" rx="4" fill="#D98A0B"/>
+            @if ($day['late'] > 0)
+              <rect x="{{ $x + 26 }}" y="{{ 200 - $lateHeight }}" width="22" height="{{ $lateHeight }}" rx="4" fill="#D98A0B"/>
+            @endif
           @endforeach
         </g>
         <g font-family="Tajawal" font-size="11.5" fill="#6E6A78" text-anchor="middle">
@@ -45,13 +47,11 @@
             <text x="{{ 84 + ($index * 98) }}" y="222">{{ $day['label'] }}</text>
           @endforeach
         </g>
-        <g>
-          <rect x="60" y="238" width="8" height="8" rx="2" fill="#8A6BAE"/>
-          <text x="74" y="246" font-family="Tajawal" font-size="10" fill="#8C8896">
-            {{ __('المعدل اليومي') }} {{ (int) round(collect($weekly)->avg('present')) }} {{ __('موظف') }}
-          </text>
-        </g>
       </svg>
+      <div class="chart-caption">
+        <i style="background:var(--brand-500)"></i>
+        {{ __('المعدل اليومي') }} {{ (int) round(collect($weekly)->avg('present')) }} {{ __('موظف') }}
+      </div>
     </div>
   </div>
 

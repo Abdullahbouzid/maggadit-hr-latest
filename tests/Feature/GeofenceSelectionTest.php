@@ -34,7 +34,6 @@ class GeofenceSelectionTest extends TestCase
             'latitude' => 32.8872,
             'longitude' => 13.1913,
             'geofence_radius_m' => 3,
-            'geofence_type' => 'circle',
             'is_active' => true,
         ]);
 
@@ -44,7 +43,6 @@ class GeofenceSelectionTest extends TestCase
             'latitude' => 32.9000,
             'longitude' => 13.2000,
             'geofence_radius_m' => 150,
-            'geofence_type' => 'circle',
             'is_active' => true,
         ]);
 
@@ -140,64 +138,12 @@ class GeofenceSelectionTest extends TestCase
         }
     }
 
-    public function test_small_polygon_keeps_its_centre_usable_despite_the_safety_inset(): void
+    public function test_circle_centre_and_edge_behave_as_expected(): void
     {
-        // ~30 m across, smaller than the default 15 m polygon inset.
-        $office = WorkLocation::query()->create([
-            'code' => 'HQP',
-            'name_ar' => 'مقر صغير',
-            'latitude' => 32.88720,
-            'longitude' => 13.19130,
-            'geofence_radius_m' => 15,
-            'geofence_type' => 'polygon',
-            'geofence_inset_m' => 15,
-            'geofence_polygon' => [
-                [32.88735, 13.19115],
-                [32.88735, 13.19145],
-                [32.88705, 13.19145],
-                [32.88705, 13.19115],
-            ],
-            'is_active' => true,
-        ]);
-
-        $this->employee->forceFill(['work_location_id' => $office->id])->save();
-
-        $this->assertGreaterThanOrEqual(3, count($office->allowedPolygonPoints()));
-        $this->assertTrue($office->containsPoint(32.88720, 13.19130));
-
-        $record = app(AttendanceService::class)
-            ->checkIn($this->employee, $this->point(32.88720, 13.19130, 10.0));
-
-        $this->assertSame($office->id, $record->work_location_id);
-    }
-
-    public function test_large_polygon_is_still_shrunk_by_the_safety_inset(): void
-    {
-        $yard = WorkLocation::query()->create([
-            'code' => 'YRD',
-            'name_ar' => 'ساحة كبيرة',
-            'latitude' => 32.88720,
-            'longitude' => 13.19130,
-            'geofence_radius_m' => 120,
-            'geofence_type' => 'polygon',
-            'geofence_inset_m' => 15,
-            'geofence_polygon' => [
-                [32.88820, 13.19030],
-                [32.88820, 13.19230],
-                [32.88620, 13.19230],
-                [32.88620, 13.19030],
-            ],
-            'is_active' => true,
-        ]);
-
-        $allowed = $yard->allowedPolygonPoints();
-
-        $this->assertLessThan(
-            \App\Support\Geo::polygonAreaSqm($yard->polygonPoints()),
-            \App\Support\Geo::polygonAreaSqm($allowed),
-        );
-        $this->assertTrue($yard->containsPoint(32.88720, 13.19130));
-        $this->assertFalse($yard->containsPoint(32.88810, 13.19130));
+        $this->assertTrue($this->branch->containsPoint(32.9000, 13.2000));
+        $this->assertFalse($this->branch->containsPoint(32.9100, 13.2000));
+        $this->assertGreaterThan(0, $this->branch->distanceToGeofence(32.9100, 13.2000));
+        $this->assertEqualsWithDelta(0.0, $this->branch->distanceToGeofence(32.9000, 13.2000), 0.001);
     }
 
     private function point(float $lat, float $lng, float $accuracy = 10.0): GeoPoint

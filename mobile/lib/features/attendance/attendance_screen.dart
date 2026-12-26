@@ -9,7 +9,7 @@ import '../../core/utils/format.dart';
 import '../../core/widgets/m_badge.dart';
 import '../../core/widgets/m_card.dart';
 import '../../core/widgets/m_header.dart';
-import '../../core/widgets/m_radar_map.dart';
+import '../../core/widgets/geofence_map.dart';
 import '../../models/hr_models.dart';
 import '../../state/attendance_state.dart';
 
@@ -124,20 +124,20 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                           ],
                         ),
                         const SizedBox(height: 10),
-                        MRadarMap(
+                        GeofenceMap(
+                          radiusM: radius,
+                          distanceM: hasFix ? distance : 0,
+                          bearingDeg: state.bearingFromLocation,
+                          accuracyM: state.deviceLocation?.accuracy ?? 0,
                           inside: inside,
-                          distanceRatio: state.distanceRatio,
-                          polygon: location?.polygon ?? const [],
-                          allowedPolygon: location?.allowedPolygon ?? const [],
+                          hasFix: hasFix,
                         ),
                         const SizedBox(height: 12),
                         Row(
                           children: [
                             Expanded(
                               child: _Metric(
-                                label: location?.isPolygon == true
-                                    ? 'المسافة إلى الحد'
-                                    : 'المسافة عن الموقع',
+                                label: 'المسافة عن المركز',
                                 value: hasFix ? '$distance م' : '—',
                                 tone: !hasFix
                                     ? null
@@ -148,13 +148,9 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                             ),
                             Expanded(
                               child: _Metric(
-                                label: location?.isPolygon == true
-                                    ? 'نوع النطاق'
-                                    : 'نطاق السماح',
-                                value: location?.isPolygon == true
-                                    ? 'مضلع'
-                                    : '$radius م'
-                                          '${state.accuracySlack > 0 ? ' +${state.accuracySlack.round()}' : ''}',
+                                label: 'نطاق السماح',
+                                value: '$radius م'
+                                    '${state.accuracySlack > 0 ? ' +${state.accuracySlack.round()}' : ''}',
                               ),
                             ),
                             Expanded(
@@ -535,9 +531,7 @@ class _LocationOption extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      location.isPolygon
-                          ? 'مضلع · $distanceM م عن المركز'
-                          : 'نطاق ${location.radiusM} م · $distanceM م عن المركز',
+                      'نطاق ${location.radiusM} م · $distanceM م عن المركز',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
