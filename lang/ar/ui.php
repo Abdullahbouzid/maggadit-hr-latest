@@ -51,6 +51,11 @@ return [
             'rejected' => 'مرفوض',
             'cancelled' => 'ملغي',
         ],
+        'missedCheckoutStatus' => [
+            'pending' => 'قيد الانتظار',
+            'approved' => 'معتمد',
+            'rejected' => 'مرفوض',
+        ],
         'permissionStatus' => [
             'pending' => 'قيد الانتظار',
             'approved' => 'معتمد',

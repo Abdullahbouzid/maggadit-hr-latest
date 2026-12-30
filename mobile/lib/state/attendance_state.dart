@@ -98,6 +98,14 @@ class AttendanceState extends ChangeNotifier {
   List<WorkLocationInfo> get allowedLocations =>
       _today?.allowedLocations ?? const [];
 
+  /// Previous working day with a check-in but no check-out punch.
+  MissedCheckoutInfo? get pendingMissedCheckout =>
+      _today?.pendingMissedCheckout;
+
+  /// True while the employee still has to report the forgotten exit time.
+  bool get needsMissedCheckoutClaim =>
+      pendingMissedCheckout?.needsClaim ?? false;
+
   bool get isCheckedIn => _today?.isCheckedIn ?? false;
   bool get hasCheckedOutToday => _today?.record?.checkOut != null;
 
@@ -241,6 +249,32 @@ class AttendanceState extends ChangeNotifier {
     }
   }
 
+  Future<String> submitMissedCheckout({
+    required String checkOutTime,
+    required String reason,
+  }) async {
+    final pending = pendingMissedCheckout;
+    if (pending == null) {
+      throw ApiException('لا يوجد سجل حضور بدون انصراف مسجّل.');
+    }
+
+    _busy = true;
+    notifyListeners();
+    try {
+      await _repo.submitMissedCheckout(
+        recordId: pending.recordId,
+        checkOutTime: checkOutTime,
+        reason: reason,
+      );
+      _today = await _repo.attendanceToday();
+      _history = await _repo.attendanceHistory();
+      return 'تم إرسال طلب تسجيل الانصراف للمراجعة.';
+    } finally {
+      _busy = false;
+      notifyListeners();
+    }
+  }
+
   Future<String> checkIn() => _punch(checkOut: false);
 
   Future<String> checkOut() => _punch(checkOut: true);
@@ -292,14 +326,26 @@ class AttendanceState extends ChangeNotifier {
               workLocationId: location.id,
             );
 
-      _today = AttendanceToday(
-        record: record,
-        isCheckedIn: record.checkIn != null && record.checkOut == null,
-        workLocation: location,
-        workLocations: _today?.workLocations ?? [location],
-        serverTime: DateTime.now(),
-        requiresGeofenceCheckout: _today?.requiresGeofenceCheckout ?? true,
-      );
+      AttendanceToday? refreshed;
+      try {
+        refreshed = await _repo.attendanceToday();
+      } on ApiException {
+        refreshed = null;
+      }
+
+      _today =
+          refreshed ??
+          AttendanceToday(
+            record: record,
+            isCheckedIn: record.checkIn != null && record.checkOut == null,
+            workLocation: location,
+            workLocations: _today?.workLocations ?? [location],
+            serverTime: DateTime.now(),
+            requiresGeofenceCheckout:
+                _today?.requiresGeofenceCheckout ?? true,
+            todayPermissions: _today?.todayPermissions ?? const [],
+            pendingMissedCheckout: _today?.pendingMissedCheckout,
+          );
       _history = [record, ..._history.where((item) => item.id != record.id)];
       return checkOut ? 'تم تسجيل الانصراف بنجاح.' : 'تم تسجيل الحضور بنجاح.';
     } finally {

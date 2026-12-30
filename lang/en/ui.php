@@ -51,6 +51,11 @@ return [
             'rejected' => 'Rejected',
             'cancelled' => 'Cancelled',
         ],
+        'missedCheckoutStatus' => [
+            'pending' => 'Pending',
+            'approved' => 'Approved',
+            'rejected' => 'Rejected',
+        ],
         'permissionStatus' => [
             'pending' => 'Pending',
             'approved' => 'Approved',

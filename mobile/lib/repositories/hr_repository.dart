@@ -123,6 +123,21 @@ class HrRepository {
     return AttendanceRecord.fromJson(body['data'] as Map<String, dynamic>);
   }
 
+  /// Reports the exit time of a previous day whose check-out was forgotten.
+  Future<void> submitMissedCheckout({
+    required int recordId,
+    required String checkOutTime,
+    required String reason,
+  }) =>
+      _api.post(
+        '/attendance/missed-checkout',
+        body: {
+          'record_id': recordId,
+          'check_out_time': checkOutTime,
+          'reason': reason,
+        },
+      );
+
   Future<List<LeaveBalance>> balances() async {
     final body = await _api.get('/leaves/balances');
     return (body['data'] as List<dynamic>)

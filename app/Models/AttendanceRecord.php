@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class AttendanceRecord extends Model
@@ -111,6 +112,11 @@ class AttendanceRecord extends Model
     public function adjustments(): HasMany
     {
         return $this->hasMany(AttendanceAdjustment::class);
+    }
+
+    public function missedCheckoutRequest(): HasOne
+    {
+        return $this->hasOne(MissedCheckoutRequest::class, 'attendance_record_id');
     }
 
     public function scopeForDate(Builder $query, string $date): Builder

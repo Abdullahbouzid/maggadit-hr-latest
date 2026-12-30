@@ -41,6 +41,14 @@ class AttendanceService
         $open = $this->openRecord($employee);
 
         if ($open !== null) {
+            // A punch left open on a previous day is a forgotten check-out, not a
+            // duplicate punch: the employee is told to report the time they left.
+            if ($open->work_date->toDateString() < $today) {
+                $this->logEvent($employee, null, 'check_in', $point, $distance, 'rejected', 'missing_previous_checkout', $open, $location);
+
+                throw AttendanceException::missingPreviousCheckout($open);
+            }
+
             $this->logEvent($employee, null, 'check_in', $point, $distance, 'rejected', 'already_checked_in', $open, $location);
 
             throw AttendanceException::alreadyCheckedIn();
@@ -156,6 +164,60 @@ class AttendanceService
             $record->save();
 
             $this->logEvent($employee, $record, 'check_out', $point, $distance, 'accepted', null, $record, $location);
+
+            return $record->refresh();
+        });
+    }
+
+    /**
+     * Complete an open record with the check-out time confirmed by an approver
+     * (a forgotten check-out reported by the employee). The geofence is not
+     * re-checked: the approval reason is the audit trail.
+     */
+    public function applyApprovedCheckout(AttendanceRecord $record, CarbonInterface $checkOutAt, string $reason, User $actor): AttendanceRecord
+    {
+        return DB::transaction(function () use ($record, $checkOutAt, $reason, $actor): AttendanceRecord {
+            $record = AttendanceRecord::query()->lockForUpdate()->findOrFail($record->id);
+
+            if ($record->check_in_at === null) {
+                throw new \InvalidArgumentException(__('لا يوجد تسجيل حضور لهذا اليوم.'));
+            }
+
+            if ($record->check_out_at !== null) {
+                throw new \InvalidArgumentException(__('تم تسجيل الانصراف لهذا اليوم مسبقاً.'));
+            }
+
+            if ($checkOutAt->lessThanOrEqualTo($record->check_in_at)) {
+                throw new \InvalidArgumentException(__('وقت الانصراف يجب أن يكون بعد وقت الحضور.'));
+            }
+
+            $employee = $record->employee;
+            $before = $record->only(['check_out_at', 'worked_minutes', 'late_minutes', 'early_leave_minutes', 'overtime_minutes', 'status', 'notes']);
+            $note = __('اعتماد انصراف منسي: :reason', ['reason' => $reason]);
+
+            $record->forceFill([
+                'check_out_at' => $checkOutAt,
+                'is_manual' => true,
+                'notes' => trim(((string) $record->notes !== '' ? $record->notes."\n" : '').$note),
+            ]);
+
+            $this->recalculate($employee, $record);
+            $record->save();
+
+            $record->adjustments()->create([
+                'employee_id' => $record->employee_id,
+                'adjusted_by' => $actor->id,
+                'before' => $before,
+                'after' => $record->only(['check_out_at', 'worked_minutes', 'late_minutes', 'early_leave_minutes', 'overtime_minutes', 'status', 'notes']),
+                'reason' => $note,
+            ]);
+
+            AuditLogger::log(
+                'attendance.missed_checkout.approved',
+                __('اعتماد انصراف منسي للموظف ').($employee?->full_name_ar ?? ''),
+                $record,
+                ['check_out_at' => $checkOutAt->toIso8601String(), 'reason' => $reason],
+            );
 
             return $record->refresh();
         });

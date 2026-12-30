@@ -100,6 +100,18 @@ The web build is already served at `/app/` from `public/app` and uses the same o
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Missed check-out workflow
+
+When a punch is left open on a previous day, the next check-in returns
+`pending_missed_checkout` and the employee app asks for the exit time and a
+reason. Reports are stored in `missed_checkout_requests` and wait for a user
+with the `attendance.approve-checkout` permission (super admin, HR, branch
+manager, supervisor by default) on **/admin/attendance/missed-checkouts**.
+Approving the time completes the attendance record, recalculates worked hours,
+lateness and overtime, adds an adjustment and notifies the employee. The API
+endpoint is `POST /api/v1/attendance/missed-checkout` with
+`record_id`, `check_out_time` (HH:MM) and `reason`.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

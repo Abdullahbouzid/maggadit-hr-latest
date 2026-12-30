@@ -50,6 +50,7 @@ class PermissionCatalog
                 'attendance.update' => __('تعديل سجلات الحضور'),
                 'attendance.approve' => __('اعتماد الحضور اليدوي'),
                 'attendance.review' => __('مراجعة المحاولات المرفوضة'),
+                'attendance.approve-checkout' => __('اعتماد الانصرافات غير المسجلة'),
                 'attendance.delete' => __('حذف سجلات الحضور'),
             ],
             __('الإجازات') => [
@@ -144,13 +145,13 @@ class PermissionCatalog
                 'employees.view', 'employees.update', 'employees.transfer',
                 'departments.view', 'job-positions.view', 'work-locations.view',
                 'work-schedules.view', 'work-shifts.view',
-                'attendance.view', 'attendance.create', 'attendance.approve', 'attendance.review',
+                'attendance.view', 'attendance.create', 'attendance.approve', 'attendance.review', 'attendance.approve-checkout',
                 'leave-requests.view', 'leave-requests.approve', 'leave-balances.view',
                 'attendance-permissions.view', 'attendance-permissions.create', 'attendance-permissions.approve',
                 'holidays.view', 'announcements.view', 'reports.view', 'reports.export',
             ],
             'supervisor' => [
-                'employees.view', 'attendance.view', 'attendance.review',
+                'employees.view', 'attendance.view', 'attendance.review', 'attendance.approve-checkout',
                 'leave-requests.view', 'leave-requests.approve', 'leave-balances.view',
                 'attendance-permissions.view', 'attendance-permissions.approve',
                 'holidays.view', 'announcements.view', 'reports.view',

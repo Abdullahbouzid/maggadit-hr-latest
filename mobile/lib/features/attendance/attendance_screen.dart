@@ -12,6 +12,7 @@ import '../../core/widgets/m_header.dart';
 import '../../core/widgets/geofence_map.dart';
 import '../../models/hr_models.dart';
 import '../../state/attendance_state.dart';
+import 'missed_checkout_card.dart';
 
 class AttendanceScreen extends StatefulWidget {
   const AttendanceScreen({super.key});
@@ -40,6 +41,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(message), backgroundColor: AppColors.success600),
       );
+      if (!checkOut) await _promptMissedCheckoutIfNeeded();
     } on ApiException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -49,7 +51,28 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
         ),
       );
       await state.load();
+      if (!checkOut && e.reason == 'missing_previous_checkout') {
+        await _promptMissedCheckoutIfNeeded();
+      }
     }
+  }
+
+  /// A previous day was left without a check-out: ask for the exit time right
+  /// after the new check-in so the record can be settled.
+  Future<void> _promptMissedCheckoutIfNeeded() async {
+    final state = context.read<AttendanceState>();
+    final pending = state.pendingMissedCheckout;
+    if (pending == null || !pending.needsClaim) return;
+    if (!mounted) return;
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    if (!mounted) return;
+    await _openMissedCheckoutSheet();
+  }
+
+  Future<void> _openMissedCheckoutSheet() async {
+    final info = context.read<AttendanceState>().pendingMissedCheckout;
+    if (info == null) return;
+    await showMissedCheckoutSheet(context, info: info);
   }
 
   @override
@@ -96,6 +119,13 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                     ),
                   )
                 else ...[
+                  if (state.pendingMissedCheckout != null) ...[
+                    MissedCheckoutCard(
+                      info: state.pendingMissedCheckout!,
+                      onClaim: _openMissedCheckoutSheet,
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   MCard(
                     padding: const EdgeInsets.all(12),
                     child: Column(

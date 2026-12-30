@@ -7,6 +7,7 @@ use App\Http\Requests\Api\CheckInRequest;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
 use App\Services\Attendance\AttendanceService;
+use App\Services\Attendance\MissedCheckoutService;
 use App\Services\Notifications\NotificationService;
 use App\Services\Schedule\WorkScheduleResolver;
 use Illuminate\Http\JsonResponse;
@@ -19,6 +20,7 @@ class AttendanceController extends Controller
         private readonly AttendanceService $attendance,
         private readonly WorkScheduleResolver $schedules,
         private readonly NotificationService $notifications,
+        private readonly MissedCheckoutService $missedCheckouts,
     ) {}
 
     public function today(Request $request): JsonResponse
@@ -74,6 +76,7 @@ class AttendanceController extends Controller
                     ])->values(),
                 'server_time' => $now->toIso8601String(),
                 'requires_geofence_checkout' => (bool) config('hr.attendance.require_geofence_checkout', true),
+                'pending_missed_checkout' => $this->missedCheckoutPayload($employee),
             ],
         ]);
     }
@@ -89,11 +92,14 @@ class AttendanceController extends Controller
                 $request->integer('work_location_id') ?: null,
             );
         } catch (AttendanceException $e) {
-            return response()->json([
+            return response()->json(array_filter([
                 'message' => $e->getMessage(),
                 'reason' => $e->reason,
                 'context' => $e->context,
-            ], 422);
+                'pending_missed_checkout' => $e->reason === 'missing_previous_checkout'
+                    ? $this->missedCheckoutPayload($employee)
+                    : null,
+            ], static fn ($value) => $value !== null), 422);
         }
 
         $this->notifyCheckIn($employee, $record);
@@ -128,6 +134,46 @@ class AttendanceController extends Controller
             'message' => __('تم تسجيل الانصراف بنجاح.'),
             'data' => $this->recordPayload($record),
         ]);
+    }
+
+    public function missedCheckout(Request $request): JsonResponse
+    {
+        $employee = $this->employee($request);
+
+        $data = $request->validate([
+            'record_id' => ['nullable', 'integer'],
+            'check_out_time' => ['required', 'date_format:H:i'],
+            'reason' => ['required', 'string', 'min:5', 'max:500'],
+        ], [
+            'check_out_time.required' => __('حدّد وقت الانصراف.'),
+            'check_out_time.date_format' => __('صيغة وقت الانصراف يجب أن تكون HH:MM.'),
+            'reason.required' => __('اذكر سبب عدم تسجيل الانصراف.'),
+            'reason.min' => __('اكتب سبباً واضحاً (5 أحرف على الأقل).'),
+        ]);
+
+        try {
+            $claim = $this->missedCheckouts->submit(
+                $employee,
+                isset($data['record_id']) ? (int) $data['record_id'] : null,
+                $data['check_out_time'],
+                $data['reason'],
+            );
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json([
+            'message' => __('تم إرسال طلب تسجيل الانصراف للمراجعة.'),
+            'data' => [
+                'id' => $claim->id,
+                'record_id' => $claim->attendance_record_id,
+                'work_date' => $claim->work_date->toDateString(),
+                'claimed_check_out_at' => $claim->claimed_check_out_at?->toIso8601String(),
+                'reason' => $claim->reason,
+                'status' => $claim->status->value,
+                'status_label' => $claim->status->getLabel(),
+            ],
+        ], 201);
     }
 
     public function index(Request $request): JsonResponse
@@ -199,6 +245,33 @@ class AttendanceController extends Controller
         abort_if($employee === null, 404, 'لا يوجد ملف موظف مرتبط بهذا الحساب.');
 
         return $employee;
+    }
+
+    private function missedCheckoutPayload(Employee $employee): ?array
+    {
+        $record = $this->missedCheckouts->pendingRecord($employee);
+
+        if ($record === null) {
+            return null;
+        }
+
+        $claim = $record->missedCheckoutRequest;
+
+        return [
+            'record_id' => $record->id,
+            'work_date' => $record->work_date->toDateString(),
+            'check_in_at' => $record->check_in_at?->toIso8601String(),
+            'scheduled_end_at' => $record->scheduled_end_at?->toIso8601String(),
+            'request' => $claim ? [
+                'id' => $claim->id,
+                'status' => $claim->status->value,
+                'status_label' => $claim->status->getLabel(),
+                'claimed_check_out_at' => $claim->claimed_check_out_at?->toIso8601String(),
+                'reason' => $claim->reason,
+                'decision_note' => $claim->decision_note,
+                'decided_at' => $claim->decided_at?->toIso8601String(),
+            ] : null,
+        ];
     }
 
     private function recordPayload(AttendanceRecord $record): array

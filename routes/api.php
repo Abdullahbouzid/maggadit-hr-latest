@@ -24,6 +24,7 @@ Route::prefix('v1')->group(function (): void {
         Route::get('attendance', [AttendanceController::class, 'index']);
         Route::post('attendance/check-in', [AttendanceController::class, 'checkIn'])->middleware('throttle:20,1');
         Route::post('attendance/check-out', [AttendanceController::class, 'checkOut'])->middleware('throttle:20,1');
+        Route::post('attendance/missed-checkout', [AttendanceController::class, 'missedCheckout'])->middleware('throttle:20,1');
 
         Route::get('leaves/balances', [LeaveController::class, 'balances']);
         Route::get('leaves/types', [LeaveController::class, 'types']);

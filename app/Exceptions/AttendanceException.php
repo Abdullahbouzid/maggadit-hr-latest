@@ -32,6 +32,15 @@ class AttendanceException extends RuntimeException
         return new self('already_checked_in', __('لديك حضور مسجل دون انصراف. يجب تسجيل الانصراف أولاً.'));
     }
 
+    public static function missingPreviousCheckout(\App\Models\AttendanceRecord $record): self
+    {
+        return new self(
+            'missing_previous_checkout',
+            __('لديك سجل حضور بتاريخ :date دون تسجيل انصراف. سجّل وقت انصرافك أولاً.', ['date' => $record->work_date?->toDateString()]),
+            ['record_id' => $record->id, 'work_date' => $record->work_date?->toDateString()],
+        );
+    }
+
     public static function notCheckedIn(): self
     {
         return new self('not_checked_in', __('لا يوجد حضور مسجل اليوم لتسجيل الانصراف.'));

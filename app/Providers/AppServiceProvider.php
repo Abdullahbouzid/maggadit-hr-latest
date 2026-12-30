@@ -33,6 +33,7 @@ class AppServiceProvider extends ServiceProvider
                 'navPendingLeaves' => LeaveRequest::query()->pending()->count(),
                 'navRejectedCount' => AttendanceEvent::query()->whereDate('created_at', today())->where('result', 'rejected')->count(),
                 'navPendingPermissions' => \App\Models\AttendancePermission::query()->pending()->count(),
+                'navPendingMissed' => \App\Models\MissedCheckoutRequest::query()->pending()->count(),
             ]);
         });
     }

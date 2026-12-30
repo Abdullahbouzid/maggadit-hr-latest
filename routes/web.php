@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\JobPositionController;
 use App\Http\Controllers\Admin\LeaveBalanceController;
 use App\Http\Controllers\Admin\LeaveRequestController;
 use App\Http\Controllers\Admin\LeaveTypeController;
+use App\Http\Controllers\Admin\MissedCheckoutController;
 use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\RoleController;
@@ -117,6 +118,9 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
 
     Route::get('/attendance', [AttendanceController::class, 'index'])->name('attendance.index');
     Route::get('/attendance/review', [AttendanceController::class, 'review'])->name('attendance.review');
+    Route::get('/attendance/missed-checkouts', [MissedCheckoutController::class, 'index'])->name('attendance.missed.index');
+    Route::post('/attendance/missed-checkouts/{missedCheckout}/approve', [MissedCheckoutController::class, 'approve'])->name('attendance.missed.approve');
+    Route::post('/attendance/missed-checkouts/{missedCheckout}/reject', [MissedCheckoutController::class, 'reject'])->name('attendance.missed.reject');
     Route::get('/attendance/manual', [AttendanceController::class, 'create'])->name('attendance.create');
     Route::post('/attendance/manual', [AttendanceController::class, 'store'])->name('attendance.store');
     Route::post('/attendance/mark-absences', [AttendanceController::class, 'markAbsences'])->name('attendance.mark-absences');

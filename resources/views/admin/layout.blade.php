@@ -93,6 +93,12 @@
         @if (($navRejectedCount ?? 0) > 0)<span class="nav-badge amber">{{ $navRejectedCount }}</span>@endif
       </a>
       @endcan
+      @can('attendance.approve-checkout')
+      <a class="nav-item {{ request()->routeIs('admin.attendance.missed.*') ? 'active' : '' }}" href="{{ route('admin.attendance.missed.index') }}">
+        <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-clock"></use></svg><span>{{ __('انصرافات غير مسجلة') }}</span>
+        @if (($navPendingMissed ?? 0) > 0)<span class="nav-badge amber">{{ $navPendingMissed }}</span>@endif
+      </a>
+      @endcan
       @can('attendance-permissions.view')
       <a class="nav-item {{ request()->routeIs('admin.permissions.*') ? 'active' : '' }}" href="{{ route('admin.permissions.index') }}">
         <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-badge-check"></use></svg><span>{{ __('الأذونات') }}</span>

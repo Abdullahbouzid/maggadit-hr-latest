@@ -205,6 +205,7 @@ class AttendanceToday {
     this.serverTime,
     this.requiresGeofenceCheckout = true,
     this.todayPermissions = const [],
+    this.pendingMissedCheckout,
   });
 
   final AttendanceRecord? record;
@@ -218,6 +219,9 @@ class AttendanceToday {
 
   /// Approved permits that apply to today.
   final List<TodayPermission> todayPermissions;
+
+  /// A previous working day left without a check-out (forgotten punch).
+  final MissedCheckoutInfo? pendingMissedCheckout;
 
   List<WorkLocationInfo> get allowedLocations => workLocations.isNotEmpty
       ? workLocations
@@ -250,8 +254,91 @@ class AttendanceToday {
                 .map(TodayPermission.fromJson)
                 .toList(growable: false)
           : const [],
+      pendingMissedCheckout: json['pending_missed_checkout'] is Map<String, dynamic>
+          ? MissedCheckoutInfo.fromJson(
+              json['pending_missed_checkout'] as Map<String, dynamic>,
+            )
+          : null,
     );
   }
+}
+
+class MissedCheckoutClaimInfo {
+  const MissedCheckoutClaimInfo({
+    required this.status,
+    this.id,
+    this.statusLabel,
+    this.claimedCheckOutAt,
+    this.reason,
+    this.decisionNote,
+    this.decidedAt,
+  });
+
+  final int? id;
+  final String status;
+  final String? statusLabel;
+  final DateTime? claimedCheckOutAt;
+  final String? reason;
+  final String? decisionNote;
+  final DateTime? decidedAt;
+
+  bool get isPending => status == 'pending';
+  bool get isRejected => status == 'rejected';
+
+  factory MissedCheckoutClaimInfo.fromJson(Map<String, dynamic> json) =>
+      MissedCheckoutClaimInfo(
+        id: json['id'] == null ? null : _toInt(json['id']),
+        status: json['status'] as String? ?? 'pending',
+        statusLabel: json['status_label'] as String?,
+        claimedCheckOutAt: _parseDate(json['claimed_check_out_at']),
+        reason: json['reason'] as String?,
+        decisionNote: json['decision_note'] as String?,
+        decidedAt: _parseDate(json['decided_at']),
+      );
+}
+
+/// A previous-day attendance record left open (no check-out punch).
+class MissedCheckoutInfo {
+  const MissedCheckoutInfo({
+    required this.recordId,
+    required this.workDate,
+    this.checkInAt,
+    this.scheduledEndAt,
+    this.request,
+  });
+
+  final int recordId;
+  final DateTime workDate;
+  final DateTime? checkInAt;
+  final DateTime? scheduledEndAt;
+  final MissedCheckoutClaimInfo? request;
+
+  /// True while the employee still has to report (or resubmit) the exit time.
+  bool get needsClaim => request == null || request!.isRejected;
+
+  /// Suggested check-out time: the scheduled end, otherwise check-in + 8 hours.
+  DateTime get suggestedCheckOut {
+    final end = scheduledEndAt;
+    if (end != null) return end;
+    final checkIn = checkInAt;
+    if (checkIn != null) return checkIn.add(const Duration(hours: 8));
+    return DateTime(workDate.year, workDate.month, workDate.day, 16, 0);
+  }
+
+  factory MissedCheckoutInfo.fromJson(Map<String, dynamic> json) =>
+      MissedCheckoutInfo(
+        recordId: _toInt(json['record_id']),
+        workDate:
+            _parseDate(json['work_date']) ??
+            DateTime.parse('${json['work_date']}'),
+        checkInAt: _parseDate(json['check_in_at']),
+        scheduledEndAt: _parseDate(json['scheduled_end_at']),
+        request: json['request'] is Map<String, dynamic>
+            ? MissedCheckoutClaimInfo.fromJson(
+                json['request'] as Map<String, dynamic>,
+              )
+            : null,
+      );
 }
 
 class TodayPermission {
