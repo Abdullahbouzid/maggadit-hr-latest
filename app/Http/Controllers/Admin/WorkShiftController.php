@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\BulkDeletes;
+
 use App\Models\WorkSchedule;
 use App\Models\WorkShift;
 use App\Services\Audit\AuditLogger;
@@ -11,6 +13,8 @@ use Illuminate\View\View;
 
 class WorkShiftController extends Controller
 {
+    use BulkDeletes;
+
     public function create(Request $request): View
     {
         return view('admin.shifts.create', [
@@ -47,6 +51,26 @@ class WorkShiftController extends Controller
         AuditLogger::log('work-shift.updated', __('تعديل نوع دوام: ').$shift->name, $shift);
 
         return redirect()->route('admin.schedules.show', $shift->work_schedule_id)->with('status', __('تم تحديث نوع الدوام.'));
+    }
+
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        abort_unless($request->user()->can('work-shifts.delete'), 403);
+        $deleted = 0;
+        $skipped = 0;
+
+        foreach ($this->bulkIds($request) as $id) {
+            $shift = WorkShift::query()->find($id);
+            if ($shift === null || $shift->assignments()->exists()) {
+                $skipped++;
+                continue;
+            }
+            $shift->delete();
+            AuditLogger::log('work-shift.deleted', __('حذف نوع دوام: ').$shift->name);
+            $deleted++;
+        }
+
+        return redirect()->route('admin.schedules.index')->with('status', $this->bulkSummary($deleted, $skipped));
     }
 
     public function destroy(Request $request, WorkShift $shift): RedirectResponse

@@ -87,12 +87,29 @@
         <div class="card-title">{{ __('الأقسام') }}</div>
         <div class="right"><a class="btn btn-ghost btn-sm" href="{{ route('admin.departments.create') }}">{{ __('إضافة قسم') }}</a></div>
       </div>
-      <div class="table-wrap">
+      @can('departments.delete')
+      @include('admin.partials.bulk-delete', [
+        'formId' => 'bulk-departments',
+        'action' => route('admin.departments.bulk-destroy'),
+        'selectedLabel' => __('قسم محدد'),
+        'confirm' => __('حذف الأقسام المحددة؟ سيتم تخطي الأقسام المرتبطة بموظفين أو أقسام فرعية.'),
+      ])
+    @endcan
+    @can('job-positions.delete')
+      @include('admin.partials.bulk-delete', [
+        'formId' => 'bulk-dept-positions',
+        'action' => route('admin.job-positions.bulk-destroy'),
+        'selectedLabel' => __('مسمى محدد'),
+        'confirm' => __('حذف المسميات الوظيفية المحددة؟'),
+      ])
+    @endcan
+    <div class="table-wrap">
         <table class="tbl">
-          <thead><tr><th>{{ __('القسم') }}</th><th>{{ __('المدير') }}</th><th>{{ __('الموظفون') }}</th><th>{{ __('الحالة') }}</th><th></th></tr></thead>
+          <thead><tr>@can('departments.delete')@include('admin.partials.bulk-select-all', ['formId' => 'bulk-departments'])@endcan<th>{{ __('القسم') }}</th><th>{{ __('المدير') }}</th><th>{{ __('الموظفون') }}</th><th>{{ __('الحالة') }}</th><th></th></tr></thead>
           <tbody>
             @forelse ($departments as $department)
               <tr>
+                @can('departments.delete')@include('admin.partials.bulk-checkbox', ['formId' => 'bulk-departments', 'id' => $department->id, 'label' => $department->name_ar])@endcan
                 <td>
                   <b>{{ $department->name_ar }}</b>
                   <div class="sub mono">{{ $department->code }}@if ($department->parent) · {{ $department->parent->name_ar }}@endif</div>
@@ -116,7 +133,7 @@
                 </td>
               </tr>
             @empty
-              <tr><td colspan="5" class="muted" style="text-align:center;padding:26px">{{ __('لا توجد أقسام.') }}</td></tr>
+              <tr><td colspan="6" class="muted" style="text-align:center;padding:26px">{{ __('لا توجد أقسام.') }}</td></tr>
             @endforelse
           </tbody>
         </table>
@@ -133,10 +150,11 @@
       </div>
       <div class="table-wrap">
         <table class="tbl">
-          <thead><tr><th>{{ __('المسمى') }}</th><th>{{ __('القسم') }}</th><th>{{ __('الموظفون') }}</th><th></th></tr></thead>
+          <thead><tr>@can('job-positions.delete')@include('admin.partials.bulk-select-all', ['formId' => 'bulk-dept-positions'])@endcan<th>{{ __('المسمى') }}</th><th>{{ __('القسم') }}</th><th>{{ __('الموظفون') }}</th><th></th></tr></thead>
           <tbody>
             @forelse ($positions as $position)
               <tr>
+                @can('job-positions.delete')@include('admin.partials.bulk-checkbox', ['formId' => 'bulk-dept-positions', 'id' => $position->id, 'label' => $position->title_ar])@endcan
                 <td>
                   <b>{{ $position->title_ar }}</b>
                   <div class="sub mono">{{ $position->code }}</div>
@@ -157,7 +175,7 @@
                 </td>
               </tr>
             @empty
-              <tr><td colspan="4" class="muted" style="text-align:center;padding:26px">{{ __('لا توجد مسميات.') }}</td></tr>
+              <tr><td colspan="5" class="muted" style="text-align:center;padding:26px">{{ __('لا توجد مسميات.') }}</td></tr>
             @endforelse
           </tbody>
         </table>

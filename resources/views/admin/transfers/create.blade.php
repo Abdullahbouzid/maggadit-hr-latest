@@ -8,7 +8,7 @@
     <div class="page-actions"><a class="btn btn-ghost" href="{{ route('admin.transfers.index') }}">{{ __('رجوع') }}</a></div>
   </div>
   <div class="card" style="max-width:900px"><div class="card-body">
-    <form method="POST" action="{{ route('admin.transfers.store') }}">
+    <form method="POST" action="{{ route('admin.transfers.store') }}" data-confirm="{{ __('تنفيذ نقل الموظف إلى الموقع الجديد؟') }}">
       @csrf
       <div class="form-grid two">
         <div class="field">

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\BulkDeletes;
+
 use App\Enums\EmployeeStatus;
 use App\Models\AttendanceRecord;
 use App\Models\Department;
@@ -22,6 +24,8 @@ use Spatie\Permission\Models\Role;
 
 class EmployeeController extends Controller
 {
+    use BulkDeletes;
+
     public function index(Request $request): View
     {
         $query = Employee::query()->with(['department', 'jobPosition', 'workLocation']);
@@ -275,6 +279,33 @@ class EmployeeController extends Controller
         return redirect()
             ->route('admin.employees.show', $employee)
             ->with('status', __('تم تحديث بيانات الموظف ').$employee->full_name_ar.'.');
+    }
+
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        abort_unless($request->user()->can('employees.delete'), 403);
+        $deleted = 0;
+        $skipped = 0;
+
+        foreach ($this->bulkIds($request) as $id) {
+            $employee = Employee::query()->find($id);
+            if ($employee === null || $employee->subordinates()->exists() || Department::query()->where('manager_id', $employee->id)->exists()) {
+                $skipped++;
+                continue;
+            }
+            DB::transaction(function () use ($employee): void {
+                $user = $employee->user;
+                if ($user) {
+                    $user->tokens()->delete();
+                    $user->forceFill(['is_active' => false])->save();
+                }
+                $employee->delete();
+            });
+            AuditLogger::log('employee.deleted', __('حذف موظف: ').$employee->full_name_ar, $employee);
+            $deleted++;
+        }
+
+        return redirect()->route('admin.employees.index')->with('status', $this->bulkSummary($deleted, $skipped));
     }
 
     public function destroy(Request $request, Employee $employee): RedirectResponse

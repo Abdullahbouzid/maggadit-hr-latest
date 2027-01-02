@@ -37,6 +37,12 @@
     border:1px solid var(--line); background:#fff; font-family:var(--font-en); font-size:12px; color:var(--ink-400); }
   .lang-pill b { color:var(--brand-600); font-weight:700; }
   .lang-pill .i { width:15px; height:15px; color:var(--ink-400); }
+  .modal-backdrop[hidden] { display:none; }
+  .confirm-modal .modal-head { align-items:center; }
+  .confirm-modal .modal-head .stat-icon { width:38px; height:38px; border-radius:12px; display:grid; place-items:center; background:var(--danger-100,#FDEDEE); color:#C13742; flex:none; }
+  .confirm-modal .modal-head .card-title { margin:0; }
+  .bulk-bar .bulk-count { display:flex; align-items:center; gap:8px; font-weight:700; font-size:13px; color:var(--brand-700); }
+  th .js-bulk-all, td .js-bulk-check { width:16px; height:16px; accent-color:var(--brand-500); cursor:pointer; }
 </style>
 @stack('head')
 </head>
@@ -245,6 +251,22 @@
     </main>
   </div>
 </div>
+<div class="modal-backdrop" id="confirm-modal" hidden aria-hidden="true">
+  <div class="modal confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirm-modal-title" aria-describedby="confirm-modal-message">
+    <div class="modal-head">
+      <div class="stat-icon"><svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-alert"></use></svg></div>
+      <div class="card-title" id="confirm-modal-title">{{ __('تأكيد الإجراء') }}</div>
+    </div>
+    <div class="modal-body">
+      <p id="confirm-modal-message" class="small" style="line-height:1.9;margin:0;color:var(--ink-600)"></p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost" id="confirm-modal-cancel">{{ __('إلغاء') }}</button>
+      <button type="button" class="btn btn-danger" id="confirm-modal-ok">{{ __('تأكيد') }}</button>
+    </div>
+  </div>
+</div>
+
 <script>
   (function () {
     var root = document.documentElement;
@@ -256,11 +278,114 @@
       document.cookie = 'theme=' + theme + ';path=/;max-age=31536000;samesite=lax';
     });
   })();
-  document.querySelectorAll('form[data-confirm]').forEach(function (el) {
-    el.addEventListener('submit', function (e) {
-      if (! confirm(el.dataset.confirm)) e.preventDefault();
+  // Styled confirmation popup for deletes and any sensitive action.
+  (function () {
+    var modal = document.getElementById('confirm-modal');
+    if (!modal) return;
+    var titleEl = document.getElementById('confirm-modal-title');
+    var msgEl = document.getElementById('confirm-modal-message');
+    var okBtn = document.getElementById('confirm-modal-ok');
+    var cancelBtn = document.getElementById('confirm-modal-cancel');
+    var resolver = null;
+    var defaults = {
+      title: @json(__('تأكيد الإجراء')),
+      ok: @json(__('تأكيد')),
+      cancel: @json(__('إلغاء'))
+    };
+
+    function close(result) {
+      modal.hidden = true;
+      modal.setAttribute('aria-hidden', 'true');
+      var fn = resolver;
+      resolver = null;
+      if (fn) fn(result);
+    }
+
+    function open(message, opts) {
+      opts = opts || {};
+      titleEl.textContent = opts.title || defaults.title;
+      msgEl.textContent = message;
+      okBtn.textContent = opts.ok || defaults.ok;
+      cancelBtn.textContent = defaults.cancel;
+      modal.hidden = false;
+      modal.setAttribute('aria-hidden', 'false');
+      try { okBtn.focus(); } catch (e) {}
+      return new Promise(function (resolve) { resolver = resolve; });
+    }
+
+    window.maggaditConfirm = open;
+    okBtn.addEventListener('click', function () { close(true); });
+    cancelBtn.addEventListener('click', function () { close(false); });
+    modal.addEventListener('click', function (e) { if (e.target === modal) close(false); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !modal.hidden) close(false);
     });
-  });
+
+    document.addEventListener('submit', function (e) {
+      var form = e.target;
+      if (!(form instanceof HTMLFormElement)) return;
+      if (form.dataset.confirmBypass === '1') { delete form.dataset.confirmBypass; return; }
+      var msg = form.dataset.confirm;
+      if (!msg || e.defaultPrevented) return;
+      e.preventDefault();
+      open(msg, { title: form.dataset.confirmTitle, ok: form.dataset.confirmLabel }).then(function (ok) {
+        if (!ok) return;
+        form.dataset.confirmBypass = '1';
+        if (form.requestSubmit) form.requestSubmit(); else form.submit();
+      });
+    });
+
+    document.addEventListener('click', function (e) {
+      var link = e.target.closest ? e.target.closest('a[data-confirm]') : null;
+      if (!link) return;
+      e.preventDefault();
+      open(link.dataset.confirm, { title: link.dataset.confirmTitle }).then(function (ok) {
+        if (ok) window.location.href = link.href;
+      });
+    });
+  })();
+
+  // Multi-select checkboxes + bulk delete toolbar (works across all admin tables).
+  (function () {
+    function checksFor(formId) {
+      return Array.prototype.slice.call(document.querySelectorAll('input.js-bulk-check[form="' + formId + '"]'));
+    }
+    function refresh(formId) {
+      var checks = checksFor(formId);
+      var selected = checks.filter(function (c) { return c.checked; }).length;
+      var all = document.querySelector('input.js-bulk-all[form="' + formId + '"]');
+      var bar = document.querySelector('.js-bulk-bar[data-bulk-form="' + formId + '"]');
+      if (bar) {
+        bar.hidden = selected === 0;
+        var count = bar.querySelector('[data-bulk-count]');
+        if (count) count.textContent = selected;
+      }
+      if (all) {
+        all.checked = checks.length > 0 && selected === checks.length;
+        all.indeterminate = selected > 0 && selected < checks.length;
+      }
+    }
+    document.addEventListener('change', function (e) {
+      var t = e.target;
+      if (!t || !t.classList) return;
+      if (t.classList.contains('js-bulk-all')) {
+        var formId = t.getAttribute('form');
+        checksFor(formId).forEach(function (c) { c.checked = t.checked; });
+        refresh(formId);
+      } else if (t.classList.contains('js-bulk-check')) {
+        refresh(t.getAttribute('form'));
+      }
+    });
+    document.addEventListener('click', function (e) {
+      var clear = e.target.closest ? e.target.closest('.js-bulk-clear') : null;
+      if (!clear) return;
+      var bar = clear.closest('.js-bulk-bar');
+      if (!bar) return;
+      var formId = bar.getAttribute('data-bulk-form');
+      checksFor(formId).forEach(function (c) { c.checked = false; });
+      refresh(formId);
+    });
+  })();
 
   // Block submit until every required field is filled; mark and name the missing ones.
   (function () {

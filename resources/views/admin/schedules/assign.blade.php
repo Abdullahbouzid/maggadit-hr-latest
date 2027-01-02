@@ -23,7 +23,7 @@
       <div class="right"><span class="badge b-neutral no-dot">{{ $employees->count() }} {{ __('موظف') }}</span></div>
     </div>
     <div class="card-body">
-      <form method="POST" action="{{ route('admin.schedules.assign.store') }}">
+      <form method="POST" action="{{ route('admin.schedules.assign.store') }}" data-confirm="{{ __('إسناد جدول الدوام للموظفين المحددين؟') }}">
         @csrf
         <div class="form-grid three">
           <div class="field">

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\BulkDeletes;
+
 use App\Models\Employee;
 use App\Models\User;
 use App\Services\Audit\AuditLogger;
@@ -15,6 +17,8 @@ use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
 {
+    use BulkDeletes;
+
     public function index(): View
     {
         return view('admin.users.index', [
@@ -119,6 +123,31 @@ class UserController extends Controller
         AuditLogger::log('user.updated', __('تعديل مستخدم: ').$user->name, $user);
 
         return redirect()->route('admin.users.show', $user)->with('status', __('تم تحديث المستخدم والأدوار.'));
+    }
+
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        abort_unless($request->user()->can('users.delete'), 403);
+        $deleted = 0;
+        $skipped = 0;
+
+        foreach ($this->bulkIds($request) as $id) {
+            $user = User::query()->find($id);
+            if ($user === null || $user->id === $request->user()->id || ($user->hasRole('super_admin') && User::query()->role('super_admin')->count() <= 1)) {
+                $skipped++;
+                continue;
+            }
+            DB::transaction(function () use ($user): void {
+                $user->tokens()->delete();
+                $user->employee?->update(['user_id' => null]);
+                $user->syncRoles([]);
+                $user->delete();
+            });
+            AuditLogger::log('user.deleted', __('حذف مستخدم: ').$user->name, null, ['user_id' => $user->id, 'email' => $user->email]);
+            $deleted++;
+        }
+
+        return redirect()->route('admin.users.index')->with('status', $this->bulkSummary($deleted, $skipped));
     }
 
     public function destroy(Request $request, User $user): RedirectResponse

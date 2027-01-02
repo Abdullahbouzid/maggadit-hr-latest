@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Requests\Api\LoginRequest;
+use App\Models\DeviceToken;
 use App\Models\Employee;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -35,6 +36,18 @@ class AuthController extends Controller
         }
 
         $user->forceFill(['last_login_at' => now()])->save();
+
+        if (! empty($data['fcm_token'])) {
+            DeviceToken::query()->updateOrCreate(
+                ['token' => $data['fcm_token']],
+                [
+                    'user_id' => $user->id,
+                    'platform' => $data['platform'] ?? 'android',
+                    'device_name' => $data['device_name'] ?? null,
+                    'last_seen_at' => now(),
+                ],
+            );
+        }
 
         $token = $user->createToken($data['device_name'] ?? 'mobile-app')->plainTextToken;
 

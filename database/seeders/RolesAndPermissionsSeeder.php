@@ -24,34 +24,25 @@ class RolesAndPermissionsSeeder extends Seeder
             Role::findOrCreate($role, 'web')->syncPermissions($permissions);
         }
 
-        $this->seedUsers();
+        $this->seedAdmin();
     }
 
-    private function seedUsers(): void
+    private function seedAdmin(): void
     {
-        $users = [
-            ['name' => 'مدير النظام', 'email' => 'admin@maggadit.ly', 'role' => 'super_admin'],
-            ['name' => 'سارة المهدي', 'email' => 'hr@maggadit.ly', 'role' => 'admin'],
-            ['name' => 'خالد الفيتوري', 'email' => 'hr.manager@maggadit.ly', 'role' => 'hr_manager'],
-            ['name' => 'عمر الزوي', 'email' => 'branch@maggadit.ly', 'role' => 'branch_manager'],
-            ['name' => 'نور الشريف', 'email' => 'supervisor@maggadit.ly', 'role' => 'supervisor'],
-            ['name' => 'أحمد بن علي', 'email' => 'employee@maggadit.ly', 'role' => 'employee'],
-        ];
+        $email = env('ADMIN_EMAIL', 'admin@maggadit.ly');
+        $name = env('ADMIN_NAME', 'مدير النظام');
 
-        foreach ($users as $data) {
-            $user = User::query()->firstOrCreate(
-                ['email' => $data['email']],
-                [
-                    'name' => $data['name'],
-                    'password' => Hash::make('password'),
-                    'is_active' => true,
-                    'locale' => 'ar',
-                ],
-            );
+        $admin = User::query()->firstOrCreate(
+            ['email' => $email],
+            [
+                'name' => $name,
+                'password' => Hash::make(env('ADMIN_PASSWORD', 'password')),
+                'is_active' => true,
+                'locale' => 'ar',
+            ],
+        );
 
-            if (! $user->hasRole($data['role'])) {
-                $user->assignRole($data['role']);
-            }
-        }
+        $admin->syncRoles(['super_admin']);
+        $admin->givePermissionTo(PermissionCatalog::all());
     }
 }

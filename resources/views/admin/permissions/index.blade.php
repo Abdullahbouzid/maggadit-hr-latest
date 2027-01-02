@@ -111,10 +111,19 @@
   </div>
 
   <div class="card">
+    @can('attendance-permissions.delete')
+      @include('admin.partials.bulk-delete', [
+        'formId' => 'bulk-permissions',
+        'action' => route('admin.permissions.bulk-destroy'),
+        'selectedLabel' => __('إذن محدد'),
+        'confirm' => __('حذف الأذونات المحددة؟ لا يمكن التراجع.'),
+      ])
+    @endcan
     <div class="table-wrap">
       <table class="tbl">
         <thead>
           <tr>
+            @can('attendance-permissions.delete')@include('admin.partials.bulk-select-all', ['formId' => 'bulk-permissions'])@endcan
             <th>{{ __('الموظف') }}</th>
             <th>{{ __('النوع') }}</th>
             <th>{{ __('التاريخ') }}</th>
@@ -128,6 +137,7 @@
         <tbody>
           @forelse ($permissions as $permission)
             <tr>
+              @can('attendance-permissions.delete')@include('admin.partials.bulk-checkbox', ['formId' => 'bulk-permissions', 'id' => $permission->id, 'label' => $permission->employee?->full_name_ar])@endcan
               <td>
                 <b><a href="{{ route('admin.permissions.show', $permission) }}">{{ $permission->employee?->full_name_ar }}</a></b>
                 <div class="sub">{{ $permission->employee?->employee_number }} · {{ $permission->employee?->department?->name_ar }}</div>
@@ -148,7 +158,7 @@
               </td>
             </tr>
           @empty
-            <tr><td colspan="8" class="muted" style="text-align:center;padding:30px">{{ __('لا توجد أذونات مطابقة.') }}</td></tr>
+            <tr><td colspan="9" class="muted" style="text-align:center;padding:30px">{{ __('لا توجد أذونات مطابقة.') }}</td></tr>
           @endforelse
         </tbody>
       </table>

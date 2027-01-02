@@ -21,7 +21,7 @@
     </div>
   @endif
 
-  <form method="POST" action="{{ route('admin.roles.update', $role) }}">
+  <form method="POST" action="{{ route('admin.roles.update', $role) }}" data-confirm="{{ __('تحديث صلاحيات هذا الدور؟') }}">
     @csrf
     @method('PUT')
 

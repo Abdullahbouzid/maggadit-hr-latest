@@ -17,7 +17,7 @@
 
   <div class="card" style="max-width:820px">
     <div class="card-body">
-      <form method="POST" action="{{ route('admin.attendance.store') }}">
+      <form method="POST" action="{{ route('admin.attendance.store') }}" data-confirm="{{ __('تسجيل سجل حضور يدوي؟') }}">
         @csrf
         <div class="form-grid two">
           <div class="field">

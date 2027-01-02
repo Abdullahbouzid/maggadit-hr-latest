@@ -47,10 +47,19 @@
   </div>
 
   <div class="card">
+    @can('leave-requests.delete')
+      @include('admin.partials.bulk-delete', [
+        'formId' => 'bulk-leave-requests',
+        'action' => route('admin.leave-requests.bulk-destroy'),
+        'selectedLabel' => __('طلب إجازة محدد'),
+        'confirm' => __('حذف طلبات الإجازات المحددة؟ سيتم إرجاع الرصيد للطلبات المعتمدة.'),
+      ])
+    @endcan
     <div class="table-wrap">
       <table class="tbl">
         <thead>
           <tr>
+            @can('leave-requests.delete')@include('admin.partials.bulk-select-all', ['formId' => 'bulk-leave-requests'])@endcan
             <th>{{ __('الموظف') }}</th>
             <th>{{ __('نوع الإجازة') }}</th>
             <th>{{ __('من') }}</th>
@@ -65,6 +74,7 @@
         <tbody>
           @forelse ($requests as $leave)
             <tr>
+              @can('leave-requests.delete')@include('admin.partials.bulk-checkbox', ['formId' => 'bulk-leave-requests', 'id' => $leave->id, 'label' => $leave->employee?->full_name_ar])@endcan
               <td>
                 <div class="person">
                   <span class="avatar">{{ mb_substr($leave->employee?->full_name_ar ?? __('م'), 0, 1) }}</span>
@@ -118,7 +128,7 @@
               </td>
             </tr>
           @empty
-            <tr><td colspan="9" class="muted" style="text-align:center;padding:30px">{{ __('لا توجد طلبات مطابقة.') }}</td></tr>
+            <tr><td colspan="10" class="muted" style="text-align:center;padding:30px">{{ __('لا توجد طلبات مطابقة.') }}</td></tr>
           @endforelse
         </tbody>
       </table>

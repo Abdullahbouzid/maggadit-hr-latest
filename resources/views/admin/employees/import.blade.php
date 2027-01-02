@@ -44,7 +44,7 @@
         </div>
       </div>
       <div class="card-body">
-        <form method="POST" action="{{ route('admin.employees.import.store') }}" enctype="multipart/form-data">
+        <form method="POST" action="{{ route('admin.employees.import.store') }}" enctype="multipart/form-data" data-confirm="{{ __('استيراد بيانات الموظفين من الملف؟') }}">
           @csrf
           <div class="field">
             <label>{{ __('الملف (xlsx / csv)') }}</label>

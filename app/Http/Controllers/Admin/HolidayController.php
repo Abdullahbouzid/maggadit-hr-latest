@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\BulkDeletes;
+
 use App\Models\OfficialHoliday;
 use App\Models\WorkLocation;
 use App\Services\Audit\AuditLogger;
@@ -11,6 +13,8 @@ use Illuminate\View\View;
 
 class HolidayController extends Controller
 {
+    use BulkDeletes;
+
     public function index(Request $request): View
     {
         return view('admin.holidays.index', [
@@ -84,6 +88,26 @@ class HolidayController extends Controller
         $holiday->workLocations()->sync(
             $holiday->applies_to_all_locations ? [] : $request->input('locations', [])
         );
+    }
+
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        abort_unless($request->user()->can('holidays.delete'), 403);
+        $deleted = 0;
+        $skipped = 0;
+
+        foreach ($this->bulkIds($request) as $id) {
+            $holiday = OfficialHoliday::query()->find($id);
+            if ($holiday === null) {
+                $skipped++;
+                continue;
+            }
+            $holiday->delete();
+            AuditLogger::log('holiday.deleted', __('حذف عطلة رسمية: ').$holiday->name_ar, $holiday);
+            $deleted++;
+        }
+
+        return redirect()->route('admin.holidays.index')->with('status', $this->bulkSummary($deleted, $skipped));
     }
 
     public function destroy(Request $request, OfficialHoliday $holiday): RedirectResponse

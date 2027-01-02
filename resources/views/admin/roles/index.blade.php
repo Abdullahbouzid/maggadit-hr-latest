@@ -11,6 +11,9 @@
       <p class="page-desc">{{ __('كل صلاحية تتحكم في زر أو واجهة محددة. الأسماء تظهر بالعربية والإنجليزية حسب لغة الواجهة.') }}</p>
     </div>
     <div class="page-actions">
+      @can('roles.create')
+        <a class="btn btn-primary" href="{{ route('admin.roles.create') }}">{{ __('دور جديد') }}</a>
+      @endcan
       <a class="btn btn-ghost" href="{{ route('admin.users.index') }}">{{ __('المستخدمون') }}</a>
     </div>
   </div>
@@ -31,12 +34,25 @@
               <span class="badge b-info">{{ $role->permissions->count() }} {{ __('صلاحية') }}</span>
             </div>
             <div class="small muted mt-8">{{ $role->users_count }} {{ __('مستخدم') }} · <span class="mono">{{ $role->name }}</span></div>
-            <div class="mt-8">
+            <div class="row wrap mt-8" style="gap:6px">
               @can('roles.update')
                 @if ($role->name === 'super_admin')
                   <span class="badge b-neutral">{{ __('محمي') }}</span>
                 @else
                   <a class="btn btn-ghost btn-sm" href="{{ route('admin.roles.edit', $role) }}">{{ __('تعديل الصلاحيات') }}</a>
+                @endif
+              @endcan
+              @can('roles.delete')
+                @if ($role->name !== 'super_admin')
+                  @if ($role->users_count > 0)
+                    <span class="badge b-neutral">{{ __('غير قابل للحذف — مستخدمون') }}</span>
+                  @else
+                    @include('admin.partials.delete-form', [
+                      'action' => route('admin.roles.destroy', $role),
+                      'confirm' => __('حذف هذا الدور؟ لا يمكن التراجع.'),
+                      'label' => __('حذف'),
+                    ])
+                  @endif
                 @endif
               @endcan
             </div>

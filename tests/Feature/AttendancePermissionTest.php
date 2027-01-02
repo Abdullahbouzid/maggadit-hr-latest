@@ -12,7 +12,6 @@ use App\Models\User;
 use App\Models\WorkLocation;
 use App\Services\Attendance\AttendancePermissionService;
 use App\Services\Attendance\AttendanceService;
-use Database\Seeders\AttendancePermissionTypeSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -35,7 +34,26 @@ class AttendancePermissionTest extends TestCase
         Carbon::setTestNow(Carbon::parse('2026-03-02 08:00:00'));
 
         $this->seed(RolesAndPermissionsSeeder::class);
-        $this->seed(AttendancePermissionTypeSeeder::class);
+
+        foreach ([
+            ['late-arrival', 'إذن تأخير صباحي', 'late_arrival', 180, 4],
+            ['early-leave', 'إذن خروج مبكر', 'early_leave', 180, 4],
+            ['mid-day', 'إذن خروج خلال الدوام', 'mid_day', 240, 6],
+        ] as [$code, $name, $category, $maxMinutes, $maxPerMonth]) {
+            AttendancePermissionType::query()->updateOrCreate(
+                ['code' => $code],
+                [
+                    'name_ar' => $name,
+                    'name_en' => $code,
+                    'category' => $category,
+                    'max_minutes_per_request' => $maxMinutes,
+                    'max_per_month' => $maxPerMonth,
+                    'is_active' => true,
+                    'requires_approval' => true,
+                    'counts_as_work' => true,
+                ],
+            );
+        }
 
         $location = WorkLocation::query()->create([
             'code' => 'HQ',

@@ -109,10 +109,19 @@
   </div>
 
   <div class="card">
+    @can('attendance.approve-checkout')
+      @include('admin.partials.bulk-delete', [
+        'formId' => 'bulk-missed-checkouts',
+        'action' => route('admin.attendance.missed.bulk-destroy'),
+        'selectedLabel' => __('طلب تصحيح محدد'),
+        'confirm' => __('حذف طلبات تصحيح الانصراف المحددة؟'),
+      ])
+    @endcan
     <div class="table-wrap">
       <table class="tbl">
         <thead>
           <tr>
+            @can('attendance.approve-checkout')@include('admin.partials.bulk-select-all', ['formId' => 'bulk-missed-checkouts'])@endcan
             <th>{{ __('الموظف') }}</th>
             <th>{{ __('موقع العمل') }}</th>
             <th>{{ __('تاريخ الدوام') }}</th>
@@ -136,6 +145,7 @@
               $approvedAt = $claim->status->value === 'approved' ? $claim->approved_check_out_at : null;
             @endphp
             <tr>
+              @can('attendance.approve-checkout')@include('admin.partials.bulk-checkbox', ['formId' => 'bulk-missed-checkouts', 'id' => $claim->id, 'label' => $claim->employee?->full_name_ar])@endcan
               <td>
                 <div class="person">
                   <span class="avatar">{{ mb_substr($claim->employee?->full_name_ar ?? __('م'), 0, 1) }}</span>
@@ -178,7 +188,7 @@
                   @if ($claim->status->value === 'pending')
                     <details class="approve-box">
                       <summary class="btn btn-success btn-sm">{{ __('اعتماد وقت الانصراف') }}</summary>
-                      <form method="POST" action="{{ route('admin.attendance.missed.approve', $claim) }}" class="approve-form">
+                      <form method="POST" action="{{ route('admin.attendance.missed.approve', $claim) }}" class="approve-form" data-confirm="{{ __('اعتماد وقت الانصراف المبلَّغ وتسوية سجل الحضور؟') }}">
                         @csrf
                         <label class="small">{{ __('وقت الانصراف المعتمد') }}</label>
                         <input class="input" type="time" name="check_out_time" value="{{ $claimedAt?->format('H:i') }}" required style="width:100%">
@@ -192,7 +202,7 @@
                     </details>
                     <details class="approve-box">
                       <summary class="btn btn-ghost btn-sm">{{ __('رفض') }}</summary>
-                      <form method="POST" action="{{ route('admin.attendance.missed.reject', $claim) }}" class="approve-form">
+                      <form method="POST" action="{{ route('admin.attendance.missed.reject', $claim) }}" class="approve-form" data-confirm="{{ __('رفض طلب تصحيح الانصراف؟') }}">
                         @csrf
                         <label class="small">{{ __('سبب الرفض (إلزامي)') }}</label>
                         <textarea class="input" name="decision_note" rows="3" required minlength="3" maxlength="500" placeholder="{{ __('مثال: الوقت المُبلَّغ غير مطابق لسجل الدخول.') }}"></textarea>
@@ -209,7 +219,7 @@
               </td>
             </tr>
           @empty
-            <tr><td colspan="9" class="muted" style="text-align:center;padding:30px">{{ __('لا توجد طلبات مطابقة.') }}</td></tr>
+            <tr><td colspan="10" class="muted" style="text-align:center;padding:30px">{{ __('لا توجد طلبات مطابقة.') }}</td></tr>
           @endforelse
         </tbody>
       </table>

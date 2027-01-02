@@ -45,10 +45,19 @@
   @endif
 
   <div class="card">
+    @can('attendance.delete')
+      @include('admin.partials.bulk-delete', [
+        'formId' => 'bulk-attendance-events',
+        'action' => route('admin.attendance.review.bulk-destroy'),
+        'selectedLabel' => __('محاولة محددة'),
+        'confirm' => __('حذف المحاولات المحددة؟ لا يمكن التراجع.'),
+      ])
+    @endcan
     <div class="table-wrap">
       <table class="tbl">
         <thead>
           <tr>
+            @can('attendance.delete')@include('admin.partials.bulk-select-all', ['formId' => 'bulk-attendance-events'])@endcan
             <th>{{ __('الموظف') }}</th>
             <th>{{ __('موقع العمل') }}</th>
             <th>{{ __('العملية') }}</th>
@@ -63,6 +72,7 @@
         <tbody>
           @forelse ($events as $event)
             <tr>
+              @can('attendance.delete')@include('admin.partials.bulk-checkbox', ['formId' => 'bulk-attendance-events', 'id' => $event->id, 'label' => $event->employee?->full_name_ar])@endcan
               <td>
                 <div class="person">
                   <span class="avatar {{ $result === 'approved' ? 'green' : 'red' }}">{{ mb_substr($event->employee?->full_name_ar ?? __('م'), 0, 1) }}</span>
@@ -97,7 +107,7 @@
                   @if ($result === 'rejected' && auth()->user()?->can('attendance.approve'))
                     <details class="approve-box">
                       <summary class="btn btn-success btn-sm">{{ __('اعتماد المحاولة') }}</summary>
-                      <form method="POST" action="{{ route('admin.attendance.review.approve', $event) }}" class="approve-form">
+                      <form method="POST" action="{{ route('admin.attendance.review.approve', $event) }}" class="approve-form" data-confirm="{{ __('اعتماد هذه المحاولة وتسجيلها في الحضور؟') }}">
                         @csrf
                         <label class="small">{{ __('سبب الموافقة (إلزامي)') }}</label>
                         <textarea class="input" name="reason" rows="3" required minlength="5" maxlength="500"
@@ -125,7 +135,7 @@
               </td>
             </tr>
           @empty
-            <tr><td colspan="9" class="muted" style="text-align:center;padding:30px">{{ $result === 'approved' ? __('لا توجد محاولات معتمدة.') : __('لا توجد محاولات مرفوضة.') }}</td></tr>
+            <tr><td colspan="10" class="muted" style="text-align:center;padding:30px">{{ $result === 'approved' ? __('لا توجد محاولات معتمدة.') : __('لا توجد محاولات مرفوضة.') }}</td></tr>
           @endforelse
         </tbody>
       </table>

@@ -17,7 +17,7 @@
       <a class="btn btn-ghost" href="{{ route('admin.permissions.index') }}">{{ __('رجوع') }}</a>
       @if ($permission->isPending() && auth()->user()->can('attendance-permissions.approve'))
         <a class="btn btn-outline" href="{{ route('admin.permissions.reject.form', $permission) }}">{{ __('رفض') }}</a>
-        <form method="POST" action="{{ route('admin.permissions.approve', $permission) }}">
+        <form method="POST" action="{{ route('admin.permissions.approve', $permission) }}" data-confirm="{{ __('اعتماد هذا الإذن؟') }}">
           @csrf
           <button class="btn btn-primary" type="submit">{{ __('اعتماد الإذن') }}</button>
         </form>

@@ -17,13 +17,13 @@ Requirements: PHP 8.3+, Composer, Node 20+ (for Vite assets), MySQL 8 / MariaDB 
 ```
 composer install
 cp .env.example .env          # then set DB_* and run: php artisan key:generate
-php artisan migrate --seed    # seeds roles, demo locations, employees, leave types
+php artisan migrate --seed    # seeds permissions, roles and one super-admin account only
 php artisan storage:link
 npm install && npm run build
 php artisan serve             # http://127.0.0.1:8000/admin  ·  API: /api/v1
 ```
 
-Seeded logins (password `password` for all): `admin@maggadit.ly` (Super Admin), employee numbers `MGD-0002`, `MGD-0005`, … for the mobile app.
+The only seeded login is `admin@maggadit.ly` / `password` (Super Admin with all permissions; change the password immediately). No demo locations, employees, leave types, schedules or holidays are seeded — create them from the admin panel. You can override the seed admin with `ADMIN_NAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env` before running the seeder.
 
 Flutter app:
 

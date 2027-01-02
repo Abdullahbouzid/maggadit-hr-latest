@@ -8,7 +8,7 @@
     <div class="page-actions"><a class="btn btn-ghost" href="{{ route('admin.permissions.show', $permission) }}">{{ __('رجوع') }}</a></div>
   </div>
   <div class="card" style="max-width:720px"><div class="card-body">
-    <form method="POST" action="{{ route('admin.permissions.reject', $permission) }}">
+    <form method="POST" action="{{ route('admin.permissions.reject', $permission) }}" data-confirm="{{ __('تأكيد رفض الإذن؟') }}">
       @csrf
       <div class="field"><label>{{ __('سبب الرفض') }}</label><textarea class="input" name="decision_note" rows="4" required>{{ old('decision_note') }}</textarea></div>
       <div class="row mt-16">

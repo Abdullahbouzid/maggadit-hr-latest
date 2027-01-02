@@ -59,7 +59,7 @@ class PushSender
                         'message' => [
                             'token' => $device->token,
                             'notification' => ['title' => $title, 'body' => $body],
-                            'data' => array_map('strval', $data),
+                            'data' => $this->stringData($data),
                             'android' => [
                                 'priority' => 'high',
                                 'notification' => [
@@ -111,6 +111,25 @@ class PushSender
         return $accepted;
     }
 
+    /**
+     * FCM data payload values must all be strings.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, string>
+     */
+    private function stringData(array $data): array
+    {
+        $payload = [];
+
+        foreach ($data as $key => $value) {
+            if (is_scalar($value) || $value === null) {
+                $payload[(string) $key] = (string) $value;
+            }
+        }
+
+        return $payload;
+    }
+
     private function endpoint(): string
     {
         return 'https://fcm.googleapis.com/v1/projects/'.$this->projectId().'/messages:send';
@@ -126,16 +145,30 @@ class PushSender
     /**
      * @return array<string, mixed>|null
      */
+    /**
+     * Local, non-public path for the service-account JSON saved from the
+     * admin panel. Ignored by git and never served by the web server.
+     */
+    public function credentialPath(): string
+    {
+        return storage_path('app/private/fcm-service-account.json');
+    }
+
     private function serviceAccount(): ?array
     {
         $raw = config('services.fcm.service_account');
+
+        if (blank($raw)) {
+            $stored = $this->credentialPath();
+            $raw = is_file($stored) ? $stored : null;
+        }
 
         if (blank($raw)) {
             return null;
         }
 
         if (is_array($raw)) {
-            return $raw;
+            return $this->validAccount($raw);
         }
 
         $raw = trim((string) $raw);
@@ -143,9 +176,26 @@ class PushSender
             ? $raw
             : (is_file($raw) ? (string) file_get_contents($raw) : '');
 
+        if ($json === '') {
+            return null;
+        }
+
         $decoded = json_decode($json, true);
 
-        return is_array($decoded) ? $decoded : null;
+        return is_array($decoded) ? $this->validAccount($decoded) : null;
+    }
+
+    /**
+     * @param  array<string, mixed>  $account
+     * @return array<string, mixed>|null
+     */
+    private function validAccount(array $account): ?array
+    {
+        if (empty($account['client_email']) || empty($account['private_key'])) {
+            return null;
+        }
+
+        return $account;
     }
 
     private function accessToken(): ?string

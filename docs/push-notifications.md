@@ -51,15 +51,28 @@ the app register for pushes; it cannot send them.
 
 Current project: `FCM_PROJECT_ID=ly-maggadit-maggadit-hr` (set in `.env`).
 
+Alternatively, paste the service-account JSON from the admin panel:
+**Admin → الإشعارات → إشعارات FCM الخارجية**. It is validated, stored at
+`storage/app/private/fcm-service-account.json` (outside `public/`, chmod 600)
+and used automatically when `FCM_SERVICE_ACCOUNT` is empty. The same card shows
+whether FCM is configured, how many devices are registered, and the latest
+registered devices. Only users with `settings.manage` can save the key.
+
 ## 4. Behaviour in the app
 
 - **First launch:** `maybeAskNotificationPermission()` (wired in `_RootGate`)
   shows an explanation dialog once per install (flag `push_permission_prompted_v1`)
   and then triggers the OS permission dialog via `PushService.requestPermission()`.
   Android 13+ `POST_NOTIFICATIONS` and iOS alert/badge/sound are requested.
-- After sign-in `PushService.start()` ensures permission, fetches the FCM token
-  and registers it with `POST /api/v1/device-tokens`. Refreshed tokens
-  re-register automatically.
+- After sign-in `AuthState` calls `PushService.syncToken()` then `start()`: the
+  FCM token is fetched and registered with `POST /api/v1/device-tokens` before
+  the OS permission prompt, so a denied/blocked permission or a local-notification
+  error never blocks registration. Refreshed tokens re-register automatically,
+  failed registrations are kept pending and retried on login and when the app
+  resumes (`WidgetsBindingObserver` in `app.dart`). The login API also accepts an
+  optional `fcm_token` + `platform` and upserts it in the same request.
+- Web builds (`/app/`) cannot receive FCM without a Firebase web app + VAPID
+  key; device tokens are registered by the Android/iOS app only.
 - Foreground messages are promoted to local heads-up notifications on the
   high-importance channel `maggadit_attendance` (`Importance.max`,
   visibility `public`, so they appear on the lock screen).

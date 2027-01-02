@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\BulkDeletes;
+
 use App\Models\EmployeeLeaveBalance;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
@@ -13,6 +15,8 @@ use Illuminate\View\View;
 
 class LeaveTypeController extends Controller
 {
+    use BulkDeletes;
+
     public function index(Request $request): View
     {
         return view('admin.leave-types.index', [
@@ -77,6 +81,26 @@ class LeaveTypeController extends Controller
         }
 
         return $data;
+    }
+
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        abort_unless($request->user()->can('leave-types.delete'), 403);
+        $deleted = 0;
+        $skipped = 0;
+
+        foreach ($this->bulkIds($request) as $id) {
+            $leaveType = LeaveType::query()->find($id);
+            if ($leaveType === null || $leaveType->balances()->exists() || $leaveType->requests()->exists()) {
+                $skipped++;
+                continue;
+            }
+            $leaveType->delete();
+            AuditLogger::log('leave-type.deleted', __('حذف نوع إجازة: ').$leaveType->name_ar, $leaveType);
+            $deleted++;
+        }
+
+        return redirect()->route('admin.leave-types.index')->with('status', $this->bulkSummary($deleted, $skipped));
     }
 
     public function destroy(Request $request, LeaveType $leaveType): RedirectResponse

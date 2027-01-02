@@ -20,14 +20,23 @@
   @include('admin.partials.locations-map-live', ['locations' => $locations, 'mapHeight' => 380, 'showManageLink' => false])
 
   <div class="card mb-16">
+    @can('work-locations.delete')
+      @include('admin.partials.bulk-delete', [
+        'formId' => 'bulk-locations',
+        'action' => route('admin.locations.bulk-destroy'),
+        'selectedLabel' => __('موقع محدد'),
+        'confirm' => __('حذف مواقع العمل المحددة؟ سيتم تخطي المواقع المرتبطة بموظفين.'),
+      ])
+    @endcan
     <div class="table-wrap">
       <table class="tbl">
         <thead>
-          <tr><th>{{ __('الموقع') }}</th><th>{{ __('المدينة') }}</th><th>{{ __('العنوان') }}</th><th>{{ __('الإحداثيات') }}</th><th>{{ __('النطاق') }}</th><th>{{ __('المدير') }}</th><th>{{ __('الموظفون') }}</th><th>{{ __('الحالة') }}</th><th>{{ __('إجراءات') }}</th></tr>
+          <tr>@can('work-locations.delete')@include('admin.partials.bulk-select-all', ['formId' => 'bulk-locations'])@endcan<th>{{ __('الموقع') }}</th><th>{{ __('المدينة') }}</th><th>{{ __('العنوان') }}</th><th>{{ __('الإحداثيات') }}</th><th>{{ __('النطاق') }}</th><th>{{ __('المدير') }}</th><th>{{ __('الموظفون') }}</th><th>{{ __('الحالة') }}</th><th>{{ __('إجراءات') }}</th></tr>
         </thead>
         <tbody>
           @forelse ($locations as $location)
             <tr>
+              @can('work-locations.delete')@include('admin.partials.bulk-checkbox', ['formId' => 'bulk-locations', 'id' => $location->id, 'label' => $location->name_ar])@endcan
               <td><b><a href="{{ route('admin.locations.show', $location) }}">{{ $location->name_ar }}</a></b><div class="sub mono">{{ $location->code }}</div></td>
               <td class="small">{{ $location->city ?? '—' }}</td>
               <td class="small">{{ $location->address ?? '—' }}</td>
@@ -53,7 +62,7 @@
               </div></td>
             </tr>
           @empty
-            <tr><td colspan="9" class="muted" style="text-align:center;padding:30px">{{ __('لا توجد مواقع عمل.') }}</td></tr>
+            <tr><td colspan="10" class="muted" style="text-align:center;padding:30px">{{ __('لا توجد مواقع عمل.') }}</td></tr>
           @endforelse
         </tbody>
       </table>

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\BulkDeletes;
+
 use App\Enums\PermissionStatus;
 use App\Models\AttendancePermission;
 use App\Models\AttendancePermissionType;
@@ -16,6 +18,8 @@ use Illuminate\View\View;
 
 class AttendancePermissionController extends Controller
 {
+    use BulkDeletes;
+
     public function __construct(
         private readonly AttendancePermissionService $permissions,
         private readonly NotificationService $notifications,
@@ -167,6 +171,28 @@ class AttendancePermissionController extends Controller
         );
 
         return redirect()->route('admin.permissions.show', $permission)->with('status', __('تم رفض الإذن.'));
+    }
+
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        abort_unless($request->user()->can('attendance-permissions.delete'), 403);
+        $deleted = 0;
+        $skipped = 0;
+
+        foreach ($this->bulkIds($request) as $id) {
+            $permission = AttendancePermission::query()->find($id);
+            if ($permission === null) {
+                $skipped++;
+                continue;
+            }
+            if ($permission->attachment_path !== null) {
+                Storage::disk('local')->delete($permission->attachment_path);
+            }
+            $permission->delete();
+            $deleted++;
+        }
+
+        return redirect()->route('admin.permissions.index')->with('status', $this->bulkSummary($deleted, $skipped));
     }
 
     public function destroy(Request $request, AttendancePermission $permission): RedirectResponse

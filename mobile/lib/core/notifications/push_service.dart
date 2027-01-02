@@ -66,6 +66,7 @@ class PushService {
   static bool get available => _available;
 
   String? _token;
+  String? _pendingToken;
   bool _started = false;
   StreamSubscription<String>? _tokenSub;
   StreamSubscription<RemoteMessage>? _messageSub;
@@ -211,6 +212,9 @@ class PushService {
 
   /// Call after sign-in (and after session restore): asks for permission,
   /// registers the FCM token and starts listening for messages.
+  ///
+  /// Every step is isolated so a failure in local notifications, permissions
+  /// or Firebase config never prevents the device token from reaching the API.
   Future<void> start() async {
     if (_started || kIsWeb) return;
     _started = true;
@@ -219,9 +223,25 @@ class PushService {
       if (Firebase.apps.isEmpty) {
         await Firebase.initializeApp();
       }
+      _available = true;
+    } catch (e) {
+      debugPrint('push.firebase.init_failed: $e');
+      _available = false;
+      _started = false;
+      return;
+    }
 
+    try {
       await _initLocal();
+    } catch (e) {
+      debugPrint('push.local.init_failed: $e');
+    }
 
+    // Obtain and persist the token first; notification permission is not a
+    // prerequisite for FCM registration.
+    await syncToken();
+
+    try {
       final messaging = FirebaseMessaging.instance;
       final settings = await messaging.requestPermission(
         alert: true,
@@ -234,8 +254,6 @@ class PushService {
         sound: true,
       );
 
-      // Android 13+ runtime permission: without it no notification can be
-      // posted — including lock-screen banners.
       if (defaultTargetPlatform == TargetPlatform.android) {
         await _local
             .resolvePlatformSpecificImplementation<
@@ -248,27 +266,57 @@ class PushService {
           settings.authorizationStatus == AuthorizationStatus.authorized ||
           settings.authorizationStatus == AuthorizationStatus.provisional;
       if (granted) {
-        (await SharedPreferences.getInstance())
-            .setBool(permissionGrantedKey, true);
+        (await SharedPreferences.getInstance()).setBool(
+          permissionGrantedKey,
+          true,
+        );
       }
+    } catch (e) {
+      debugPrint('push.permission.failed: $e');
+    }
 
-      final token = await messaging.getToken();
-      if (token != null) await _register(token);
+    try {
+      await _tokenSub?.cancel();
+      await _messageSub?.cancel();
+      await _openedSub?.cancel();
 
-      _tokenSub = messaging.onTokenRefresh.listen(_register);
+      _tokenSub = FirebaseMessaging.instance.onTokenRefresh.listen((token) {
+        _pendingToken = token;
+        unawaited(_register(token));
+      });
       _messageSub = FirebaseMessaging.onMessage.listen(_handleForeground);
       _openedSub = FirebaseMessaging.onMessageOpenedApp.listen(
         (message) => onMessage?.call(message),
       );
 
-      final initial = await messaging.getInitialMessage();
+      final initial = await FirebaseMessaging.instance.getInitialMessage();
       if (initial != null) onMessage?.call(initial);
-
-      _available = true;
     } catch (e) {
-      // No google-services.json / APNs config in this build: stay silent.
-      debugPrint('push.unavailable: $e');
-      _available = false;
+      debugPrint('push.listeners.failed: $e');
+    }
+  }
+
+  /// Fetches the current FCM token and registers it with the backend. Safe to
+  /// call repeatedly (on login, on resume, after permission is granted).
+  Future<void> syncToken() async {
+    if (kIsWeb) return;
+
+    try {
+      if (Firebase.apps.isEmpty) {
+        await Firebase.initializeApp();
+      }
+      _available = true;
+
+      final token = await FirebaseMessaging.instance.getToken();
+      final effective = (token != null && token.isNotEmpty)
+          ? token
+          : _pendingToken;
+
+      if (effective != null && effective.isNotEmpty) {
+        await _register(effective);
+      }
+    } catch (e) {
+      debugPrint('push.token.fetch_failed: $e');
     }
   }
 
@@ -297,7 +345,11 @@ class PushService {
             ? 'ios'
             : 'android',
       );
+      _pendingToken = null;
+      debugPrint('push.token.registered');
     } catch (e) {
+      // Keep it pending so the next login/resume retries the registration.
+      _pendingToken = token;
       debugPrint('push.token.register_failed: $e');
     }
   }
@@ -312,8 +364,9 @@ class PushService {
     _messageSub = null;
     _openedSub = null;
 
-    final token = _token;
+    final token = _token ?? _pendingToken;
     _token = null;
+    _pendingToken = null;
     _started = false;
 
     if (token != null) {

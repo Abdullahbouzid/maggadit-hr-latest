@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\BulkDeletes;
+
 use App\Models\Employee;
 use App\Models\WorkLocation;
 use App\Services\Audit\AuditLogger;
@@ -11,6 +13,8 @@ use Illuminate\View\View;
 
 class WorkLocationController extends Controller
 {
+    use BulkDeletes;
+
     public function index(Request $request): View
     {
         return view('admin.locations.index', [
@@ -85,6 +89,26 @@ class WorkLocationController extends Controller
         $data['geofence_radius_m'] = (int) $data['geofence_radius_m'];
 
         return $data;
+    }
+
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        abort_unless($request->user()->can('work-locations.delete'), 403);
+        $deleted = 0;
+        $skipped = 0;
+
+        foreach ($this->bulkIds($request) as $id) {
+            $location = WorkLocation::query()->find($id);
+            if ($location === null || Employee::query()->where('work_location_id', $location->id)->exists() || $location->employees()->exists()) {
+                $skipped++;
+                continue;
+            }
+            $location->delete();
+            AuditLogger::log('work-location.deleted', __('حذف موقع عمل: ').$location->name_ar, $location);
+            $deleted++;
+        }
+
+        return redirect()->route('admin.locations.index')->with('status', $this->bulkSummary($deleted, $skipped));
     }
 
     public function destroy(Request $request, WorkLocation $location): RedirectResponse

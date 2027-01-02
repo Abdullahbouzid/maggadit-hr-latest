@@ -168,13 +168,13 @@
             </div>
             <div class="row" style="gap:6px;align-items:center">
               <span class="badge b-warning">{{ rtrim(rtrim(number_format((float) $leave->days, 2, '.', ''), '0'), '.') }} {{ __('يوم') }}</span>
-              <form method="POST" action="{{ route('admin.leave-requests.approve', $leave) }}">
+              <form method="POST" action="{{ route('admin.leave-requests.approve', $leave) }}" data-confirm="{{ __('اعتماد طلب إجازة') }} {{ $leave->employee?->full_name_ar }}؟">
                 @csrf
                 <button class="btn btn-success btn-icon" type="submit" title="{{ __('اعتماد') }}">
                   <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-check"></use></svg>
                 </button>
               </form>
-              <form method="POST" action="{{ route('admin.leave-requests.reject', $leave) }}">
+              <form method="POST" action="{{ route('admin.leave-requests.reject', $leave) }}" data-confirm="{{ __('رفض طلب إجازة') }} {{ $leave->employee?->full_name_ar }}؟">
                 @csrf
                 <button class="btn btn-outline btn-icon" type="submit" title="{{ __('رفض') }}" style="color:var(--danger-600)">
                   <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-x"></use></svg>

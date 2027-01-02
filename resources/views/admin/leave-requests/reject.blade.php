@@ -11,7 +11,7 @@
     <div class="page-actions"><a class="btn btn-ghost" href="{{ route('admin.leave-requests.show', $leave) }}">{{ __('رجوع للطلب') }}</a></div>
   </div>
   <div class="card" style="max-width:800px"><div class="card-body">
-    <form method="POST" action="{{ route('admin.leave-requests.reject', $leave) }}">
+    <form method="POST" action="{{ route('admin.leave-requests.reject', $leave) }}" data-confirm="{{ __('تأكيد رفض طلب الإجازة؟') }}">
       @csrf
       <div class="field">
         <label>{{ __('سبب الرفض') }}</label>

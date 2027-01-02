@@ -79,10 +79,19 @@
   </div>
 
   <div class="card">
+    @can('attendance.delete')
+      @include('admin.partials.bulk-delete', [
+        'formId' => 'bulk-attendance',
+        'action' => route('admin.attendance.bulk-destroy'),
+        'selectedLabel' => __('سجل حضور محدد'),
+        'confirm' => __('حذف سجلات الحضور المحددة؟ لا يمكن التراجع.'),
+      ])
+    @endcan
     <div class="table-wrap">
       <table class="tbl">
         <thead>
           <tr>
+            @can('attendance.delete')@include('admin.partials.bulk-select-all', ['formId' => 'bulk-attendance'])@endcan
             <th>{{ __('الموظف') }}</th>
             <th>{{ __('الموقع') }}</th>
             <th>{{ __('التاريخ') }}</th>
@@ -100,6 +109,7 @@
         <tbody>
           @forelse ($records as $record)
             <tr>
+              @can('attendance.delete')@include('admin.partials.bulk-checkbox', ['formId' => 'bulk-attendance', 'id' => $record->id, 'label' => $record->employee?->full_name_ar])@endcan
               <td>
                 <div class="person">
                   <span class="avatar">{{ mb_substr($record->employee?->full_name_ar ?? __('م'), 0, 1) }}</span>
@@ -144,7 +154,7 @@
               </div></td>
             </tr>
           @empty
-            <tr><td colspan="12" class="muted" style="text-align:center;padding:30px">{{ __('لا توجد سجلات مطابقة للفلاتر.') }}</td></tr>
+            <tr><td colspan="13" class="muted" style="text-align:center;padding:30px">{{ __('لا توجد سجلات مطابقة للفلاتر.') }}</td></tr>
           @endforelse
         </tbody>
       </table>

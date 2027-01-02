@@ -49,7 +49,7 @@
         </div>
       </div>
       <div class="card-body">
-        <form method="POST" action="{{ route('admin.transfers.locations.sync', $selected) }}">
+        <form method="POST" action="{{ route('admin.transfers.locations.sync', $selected) }}" data-confirm="{{ __('تحديث مواقع العمل المسندة للموظف؟') }}">
           @csrf
           <div class="table-wrap">
             <table class="tbl">

@@ -95,12 +95,18 @@
     </div>
   </div>
 
-  <form method="POST" action="{{ route('admin.employees.bulk') }}" id="bulk-form">
+  <form method="POST" action="{{ route('admin.employees.bulk') }}" id="bulk-form" data-confirm="{{ __('تطبيق التعديل الجماعي على الموظفين المحددين؟') }}">
     @csrf
   </form>
+  @can('employees.delete')
+    <form method="POST" action="{{ route('admin.employees.bulk-destroy') }}" id="employee-bulk-delete-form" data-confirm="{{ __('حذف الموظفين المحددين؟ لا يمكن التراجع.') }}" data-confirm-title="{{ __('تأكيد الحذف الجماعي') }}" hidden>
+      @csrf
+      @method('DELETE')
+    </form>
+  @endcan
 
   <div class="card">
-    @can('employees.update')
+    @canany(['employees.update', 'employees.delete'])
       <div class="bulk-bar" id="bulk-bar" hidden>
         <div class="bulk-count">
           <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-user-check"></use></svg>
@@ -108,10 +114,15 @@
         </div>
         <div class="row" style="gap:8px">
           <button type="button" class="btn btn-ghost btn-sm" id="bulk-clear">{{ __('إلغاء التحديد') }}</button>
-          <button type="button" class="btn btn-primary btn-sm" id="bulk-open">
-            <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-edit"></use></svg>
-            {{ __('تعديل جماعي') }}
-          </button>
+          @can('employees.update')
+            <button type="button" class="btn btn-primary btn-sm" id="bulk-open">
+              <svg class="i"><use href="{{ asset('ui/assets/icons.svg') }}#i-edit"></use></svg>
+              {{ __('تعديل جماعي') }}
+            </button>
+          @endcan
+          @can('employees.delete')
+            <button type="button" class="btn btn-danger btn-sm" id="bulk-delete">{{ __('حذف المحدد') }}</button>
+          @endcan
         </div>
       </div>
     @endcan
@@ -119,7 +130,7 @@
       <table class="tbl">
         <thead>
           <tr>
-            @can('employees.update')
+            @canany(['employees.update', 'employees.delete'])
               <th style="width:38px"><input type="checkbox" id="bulk-all" form="bulk-form" aria-label="{{ __('تحديد الكل') }}"></th>
             @endcan
             <th>{{ __('الموظف') }}</th><th>{{ __('القسم') }}</th><th>{{ __('المسمى الوظيفي') }}</th><th>{{ __('الموقع') }}</th><th>{{ __('الدوام') }}</th><th>{{ __('الهاتف') }}</th><th>{{ __('الحالة') }}</th><th>{{ __('إجراءات') }}</th></tr>
@@ -127,7 +138,7 @@
         <tbody>
           @forelse ($employees as $employee)
             <tr>
-              @can('employees.update')
+              @canany(['employees.update', 'employees.delete'])
                 <td><input type="checkbox" class="bulk-check" name="employee_ids[]" value="{{ $employee->id }}" form="bulk-form" aria-label="{{ $employee->full_name_ar }}"></td>
               @endcan
               <td>
@@ -311,6 +322,24 @@
       }
 
       if (openBtn) openBtn.addEventListener('click', openModal);
+
+      var deleteBtn = document.getElementById('bulk-delete');
+      var deleteForm = document.getElementById('employee-bulk-delete-form');
+      if (deleteBtn && deleteForm) {
+        deleteBtn.addEventListener('click', function () {
+          var chosen = selected();
+          if (chosen.length === 0) return;
+          deleteForm.querySelectorAll('input[name="ids[]"]').forEach(function (node) { node.remove(); });
+          chosen.forEach(function (box) {
+            var input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'ids[]';
+            input.value = box.value;
+            deleteForm.appendChild(input);
+          });
+          if (deleteForm.requestSubmit) deleteForm.requestSubmit(); else deleteForm.submit();
+        });
+      }
 
       document.querySelectorAll('[data-bulk-close]').forEach(function (btn) {
         btn.addEventListener('click', closeModal);

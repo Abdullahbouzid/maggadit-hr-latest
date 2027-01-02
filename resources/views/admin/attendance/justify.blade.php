@@ -13,7 +13,7 @@
     </div>
   </div>
   <div class="card" style="max-width:800px"><div class="card-body">
-    <form method="POST" action="{{ route('admin.attendance.justify', $record) }}">
+    <form method="POST" action="{{ route('admin.attendance.justify', $record) }}" data-confirm="{{ __('حفظ تبرير التأخير وتحديث سجل الحضور؟') }}">
       @csrf
       <div class="form-grid two">
         <div class="field">

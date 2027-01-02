@@ -18,10 +18,19 @@
   </div>
 
   <div class="card mb-16">
+    @can('leave-types.delete')
+      @include('admin.partials.bulk-delete', [
+        'formId' => 'bulk-leave-types',
+        'action' => route('admin.leave-types.bulk-destroy'),
+        'selectedLabel' => __('نوع إجازة محدد'),
+        'confirm' => __('حذف أنواع الإجازات المحددة؟ سيتم تخطي الأنواع المرتبطة بأرصدة أو طلبات.'),
+      ])
+    @endcan
     <div class="table-wrap">
       <table class="tbl">
         <thead>
           <tr>
+            @can('leave-types.delete')@include('admin.partials.bulk-select-all', ['formId' => 'bulk-leave-types'])@endcan
             <th>{{ __('النوع') }}</th>
             <th>{{ __('الرمز') }}</th>
             <th>{{ __('الرصيد السنوي') }}</th>
@@ -39,6 +48,7 @@
         <tbody>
           @forelse ($types as $type)
             <tr>
+              @can('leave-types.delete')@include('admin.partials.bulk-checkbox', ['formId' => 'bulk-leave-types', 'id' => $type->id, 'label' => $type->name_ar])@endcan
               <td><b><a href="{{ route('admin.leave-types.show', $type) }}">{{ $type->name_ar }}</a></b><div class="sub">{{ $type->name_en }}</div></td>
               <td class="mono small">{{ $type->code }}</td>
               <td class="num">{{ rtrim(rtrim(number_format((float) $type->annual_days, 2), '0'), '.') }} {{ __('يوم') }}</td>
@@ -62,7 +72,7 @@
               </div></td>
             </tr>
           @empty
-            <tr><td colspan="11" class="muted" style="text-align:center;padding:30px">{{ __('لا توجد أنواع إجازات.') }}</td></tr>
+            <tr><td colspan="12" class="muted" style="text-align:center;padding:30px">{{ __('لا توجد أنواع إجازات.') }}</td></tr>
           @endforelse
         </tbody>
       </table>

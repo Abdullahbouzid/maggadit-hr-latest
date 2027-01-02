@@ -62,7 +62,16 @@ class AdminDeleteTest extends TestCase
 
     private function user(string $email = 'admin@maggadit.ly'): User
     {
-        return User::query()->where('email', $email)->firstOrFail();
+        $user = User::query()->firstOrCreate(
+            ['email' => $email],
+            ['name' => 'Test User', 'password' => bcrypt('password'), 'is_active' => true],
+        );
+
+        if ($email === 'supervisor@maggadit.ly' && ! $user->hasRole('supervisor')) {
+            $user->assignRole('supervisor');
+        }
+
+        return $user;
     }
 
     private function employeeWithoutLocation(): Employee

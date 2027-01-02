@@ -18,14 +18,23 @@
   </div>
 
   <div class="card mb-16">
+    @can('holidays.delete')
+      @include('admin.partials.bulk-delete', [
+        'formId' => 'bulk-holidays',
+        'action' => route('admin.holidays.bulk-destroy'),
+        'selectedLabel' => __('عطلة محددة'),
+        'confirm' => __('حذف العطلات الرسمية المحددة؟ لا يمكن التراجع.'),
+      ])
+    @endcan
     <div class="table-wrap">
       <table class="tbl">
         <thead>
-          <tr><th>{{ __('العطلة') }}</th><th>{{ __('النوع') }}</th><th>{{ __('من') }}</th><th>{{ __('إلى') }}</th><th>{{ __('كل المواقع') }}</th><th>{{ __('المواقع') }}</th><th>{{ __('سنوي') }}</th><th>{{ __('مفعّلة') }}</th><th>{{ __('إجراءات') }}</th></tr>
+          <tr>@can('holidays.delete')@include('admin.partials.bulk-select-all', ['formId' => 'bulk-holidays'])@endcan<th>{{ __('العطلة') }}</th><th>{{ __('النوع') }}</th><th>{{ __('من') }}</th><th>{{ __('إلى') }}</th><th>{{ __('كل المواقع') }}</th><th>{{ __('المواقع') }}</th><th>{{ __('سنوي') }}</th><th>{{ __('مفعّلة') }}</th><th>{{ __('إجراءات') }}</th></tr>
         </thead>
         <tbody>
           @forelse ($holidays as $holiday)
             <tr>
+              @can('holidays.delete')@include('admin.partials.bulk-checkbox', ['formId' => 'bulk-holidays', 'id' => $holiday->id, 'label' => $holiday->name_ar])@endcan
               <td><b>{{ $holiday->name_ar }}</b><div class="sub">{{ $holiday->name_en }}</div></td>
               <td>
                 <span class="badge {{ ['public' => 'b-info', 'religious' => 'b-success', 'national' => 'b-warning', 'company' => 'b-neutral'][$holiday->type] ?? 'b-neutral' }}">
@@ -50,7 +59,7 @@
               </div></td>
             </tr>
           @empty
-            <tr><td colspan="9" class="muted" style="text-align:center;padding:30px">{{ __('لا توجد عطلات مسجّلة.') }}</td></tr>
+            <tr><td colspan="10" class="muted" style="text-align:center;padding:30px">{{ __('لا توجد عطلات مسجّلة.') }}</td></tr>
           @endforelse
         </tbody>
       </table>

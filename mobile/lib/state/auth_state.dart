@@ -86,6 +86,7 @@ class AuthState extends ChangeNotifier {
       _status = AuthStatus.signedIn;
       notifyListeners();
       await _registerPushToken();
+      await _push?.syncToken();
       unawaited(_push?.start());
       return true;
     } on ApiException catch (e) {

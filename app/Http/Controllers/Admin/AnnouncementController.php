@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\BulkDeletes;
+
 use App\Http\Requests\LeaveAnnouncementRequest;
 use App\Models\Department;
 use App\Models\Employee;
@@ -16,6 +18,8 @@ use Illuminate\View\View;
 
 class AnnouncementController extends Controller
 {
+    use BulkDeletes;
+
     public function __construct(private readonly LeaveAnnouncementService $announcements) {}
 
     public function index(Request $request): View
@@ -136,6 +140,27 @@ class AnnouncementController extends Controller
         $deleted = $this->announcements->revert($announcement);
 
         return back()->with('status', __('تم إلغاء التطبيق وحذف :count سجل حضور مولّد.', ['count' => $deleted]));
+    }
+
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        abort_unless($request->user()->can('announcements.delete'), 403);
+        $deleted = 0;
+        $skipped = 0;
+
+        foreach ($this->bulkIds($request) as $id) {
+            $announcement = LeaveAnnouncement::query()->find($id);
+            if ($announcement === null) {
+                $skipped++;
+                continue;
+            }
+            $announcement->attendanceRecords()->delete();
+            $announcement->delete();
+            AuditLogger::log('leave-announcements.deleted', __('حذف إعلان إجازة: :title', ['title' => $announcement->title_ar]), null);
+            $deleted++;
+        }
+
+        return redirect()->route('admin.announcements.index')->with('status', $this->bulkSummary($deleted, $skipped));
     }
 
     public function destroy(Request $request, LeaveAnnouncement $announcement): RedirectResponse

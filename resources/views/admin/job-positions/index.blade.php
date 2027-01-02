@@ -31,12 +31,21 @@
     </div>
   </div>
   <div class="card">
+    @can('job-positions.delete')
+      @include('admin.partials.bulk-delete', [
+        'formId' => 'bulk-positions',
+        'action' => route('admin.job-positions.bulk-destroy'),
+        'selectedLabel' => __('مسمى محدد'),
+        'confirm' => __('حذف المسميات الوظيفية المحددة؟ لا يمكن التراجع.'),
+      ])
+    @endcan
     <div class="table-wrap">
       <table class="tbl">
-        <thead><tr><th>{{ __('المسمى') }}</th><th>{{ __('القسم') }}</th><th>{{ __('الموظفون') }}</th><th>{{ __('الحالة') }}</th><th>{{ __('إجراءات') }}</th></tr></thead>
+        <thead><tr>@can('job-positions.delete')@include('admin.partials.bulk-select-all', ['formId' => 'bulk-positions'])@endcan<th>{{ __('المسمى') }}</th><th>{{ __('القسم') }}</th><th>{{ __('الموظفون') }}</th><th>{{ __('الحالة') }}</th><th>{{ __('إجراءات') }}</th></tr></thead>
         <tbody>
           @forelse ($positions as $position)
             <tr>
+              @can('job-positions.delete')@include('admin.partials.bulk-checkbox', ['formId' => 'bulk-positions', 'id' => $position->id, 'label' => $position->title_ar])@endcan
               <td><b>{{ $position->title_ar }}</b><div class="sub mono">{{ $position->code }}@if ($position->title_en) · {{ $position->title_en }}@endif</div></td>
               <td class="small">{{ $position->department?->name_ar ?? '—' }}</td>
               <td class="num">{{ $position->employees_count }}</td>
@@ -47,7 +56,7 @@
               </div></td>
             </tr>
           @empty
-            <tr><td colspan="5" class="muted" style="text-align:center;padding:30px">{{ __('لا توجد مسميات.') }}</td></tr>
+            <tr><td colspan="6" class="muted" style="text-align:center;padding:30px">{{ __('لا توجد مسميات.') }}</td></tr>
           @endforelse
         </tbody>
       </table>

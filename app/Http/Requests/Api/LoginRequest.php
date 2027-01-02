@@ -17,6 +17,8 @@ class LoginRequest extends FormRequest
             'employee_number' => ['required', 'string', 'max:50'],
             'password' => ['required', 'string'],
             'device_name' => ['nullable', 'string', 'max:100'],
+            'fcm_token' => ['nullable', 'string', 'max:191'],
+            'platform' => ['nullable', 'in:android,ios,web'],
         ];
     }
 }

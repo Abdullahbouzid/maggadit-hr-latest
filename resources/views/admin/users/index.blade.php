@@ -34,12 +34,21 @@
 
   <div class="card">
     <div class="card-head"><div class="card-title">{{ __('المستخدمون') }}</div></div>
+    @can('users.delete')
+      @include('admin.partials.bulk-delete', [
+        'formId' => 'bulk-users',
+        'action' => route('admin.users.bulk-destroy'),
+        'selectedLabel' => __('مستخدم محدد'),
+        'confirm' => __('حذف المستخدمين المحددين؟ لا يمكن التراجع.'),
+      ])
+    @endcan
     <div class="table-wrap">
       <table class="tbl">
-        <thead><tr><th>{{ __('المستخدم') }}</th><th>{{ __('البريد الإلكتروني') }}</th><th>{{ __('الموظف المرتبط') }}</th><th>{{ __('الأدوار') }}</th><th>{{ __('آخر دخول') }}</th><th>{{ __('إجراءات') }}</th></tr></thead>
+        <thead><tr>@can('users.delete')@include('admin.partials.bulk-select-all', ['formId' => 'bulk-users'])@endcan<th>{{ __('المستخدم') }}</th><th>{{ __('البريد الإلكتروني') }}</th><th>{{ __('الموظف المرتبط') }}</th><th>{{ __('الأدوار') }}</th><th>{{ __('آخر دخول') }}</th><th>{{ __('إجراءات') }}</th></tr></thead>
         <tbody>
           @foreach ($users as $user)
             <tr>
+              @can('users.delete')@include('admin.partials.bulk-checkbox', ['formId' => 'bulk-users', 'id' => $user->id, 'label' => $user->name])@endcan
               <td>
                 <div class="person">
                   <span class="avatar">{{ mb_substr($user->name, 0, 1) }}</span>

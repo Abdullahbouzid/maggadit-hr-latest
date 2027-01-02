@@ -22,14 +22,23 @@
   </div>
 
   <div class="card">
+    @can('employees.transfer')
+      @include('admin.partials.bulk-delete', [
+        'formId' => 'bulk-transfers',
+        'action' => route('admin.transfers.bulk-destroy'),
+        'selectedLabel' => __('سجل نقل محدد'),
+        'confirm' => __('حذف سجلات النقل المحددة؟ سيتم تخطي أي سجل ليس آخر نقل للموظف.'),
+      ])
+    @endcan
     <div class="table-wrap">
       <table class="tbl">
         <thead>
-          <tr><th>{{ __('الموظف') }}</th><th>{{ __('من موقع') }}</th><th>{{ __('إلى موقع') }}</th><th>{{ __('تاريخ النقل') }}</th><th>{{ __('السبب') }}</th><th></th></tr>
+          <tr>@can('employees.transfer')@include('admin.partials.bulk-select-all', ['formId' => 'bulk-transfers'])@endcan<th>{{ __('الموظف') }}</th><th>{{ __('من موقع') }}</th><th>{{ __('إلى موقع') }}</th><th>{{ __('تاريخ النقل') }}</th><th>{{ __('السبب') }}</th><th></th></tr>
         </thead>
         <tbody>
           @forelse ($transfers as $transfer)
             <tr>
+              @can('employees.transfer')@include('admin.partials.bulk-checkbox', ['formId' => 'bulk-transfers', 'id' => $transfer->id, 'label' => $transfer->employee?->full_name_ar])@endcan
               <td>
                 <div class="person">
                   <span class="avatar">{{ mb_substr($transfer->employee?->full_name_ar ?? __('م'), 0, 1) }}</span>
@@ -54,7 +63,7 @@
               </div></td>
             </tr>
           @empty
-            <tr><td colspan="6" class="muted" style="text-align:center;padding:30px">{{ __('لا توجد تنقلات مسجّلة.') }}</td></tr>
+            <tr><td colspan="7" class="muted" style="text-align:center;padding:30px">{{ __('لا توجد تنقلات مسجّلة.') }}</td></tr>
           @endforelse
         </tbody>
       </table>

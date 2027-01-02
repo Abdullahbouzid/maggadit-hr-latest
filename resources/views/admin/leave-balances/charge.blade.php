@@ -18,7 +18,7 @@
     </div>
   @endif
 
-  <form method="POST" action="{{ route('admin.leave-balances.charge') }}" id="charge-form">
+  <form method="POST" action="{{ route('admin.leave-balances.charge') }}" id="charge-form" data-confirm="{{ __('تأكيد شحن أو خصم رصيد الإجازات؟ سيتم تسجيل العملية في سجل الحركات.') }}">
     @csrf
     <div class="card mb-16">
       <div class="card-head"><div class="card-title">{{ __('بيانات العملية') }}</div></div>

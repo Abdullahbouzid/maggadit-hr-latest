@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\BulkDeletes;
+
 use App\Models\AttendancePermissionType;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -10,6 +12,8 @@ use Illuminate\View\View;
 
 class AttendancePermissionTypeController extends Controller
 {
+    use BulkDeletes;
+
     public function index(Request $request): View
     {
         abort_unless($request->user()->can('permission-types.view'), 403);
@@ -59,6 +63,25 @@ class AttendancePermissionTypeController extends Controller
         $permissionType->update($this->validated($request, $permissionType));
 
         return redirect()->route('admin.permission-types.show', $permissionType)->with('status', __('تم تحديث نوع الإذن.'));
+    }
+
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        abort_unless($request->user()->can('permission-types.delete'), 403);
+        $deleted = 0;
+        $skipped = 0;
+
+        foreach ($this->bulkIds($request) as $id) {
+            $type = AttendancePermissionType::query()->find($id);
+            if ($type === null || $type->permissions()->exists()) {
+                $skipped++;
+                continue;
+            }
+            $type->delete();
+            $deleted++;
+        }
+
+        return redirect()->route('admin.permission-types.index')->with('status', $this->bulkSummary($deleted, $skipped));
     }
 
     public function destroy(Request $request, AttendancePermissionType $permissionType): RedirectResponse

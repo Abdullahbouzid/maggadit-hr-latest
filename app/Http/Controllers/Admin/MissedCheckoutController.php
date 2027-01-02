@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\BulkDeletes;
+
 use App\Enums\MissedCheckoutStatus;
 use App\Models\Department;
 use App\Models\MissedCheckoutRequest;
@@ -13,6 +15,8 @@ use Illuminate\View\View;
 
 class MissedCheckoutController extends Controller
 {
+    use BulkDeletes;
+
     public function index(Request $request): View
     {
         abort_unless($request->user()->can('attendance.approve-checkout'), 403);
@@ -48,6 +52,25 @@ class MissedCheckoutController extends Controller
             'locations' => WorkLocation::query()->orderBy('name_ar')->get(),
             'departments' => Department::query()->orderBy('name_ar')->get(),
         ]);
+    }
+
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        abort_unless($request->user()->can('attendance.approve-checkout'), 403);
+        $deleted = 0;
+        $skipped = 0;
+
+        foreach ($this->bulkIds($request) as $id) {
+            $claim = MissedCheckoutRequest::query()->find($id);
+            if ($claim === null) {
+                $skipped++;
+                continue;
+            }
+            $claim->delete();
+            $deleted++;
+        }
+
+        return redirect()->route('admin.attendance.missed.index')->with('status', $this->bulkSummary($deleted, $skipped));
     }
 
     public function approve(Request $request, MissedCheckoutRequest $missedCheckout, MissedCheckoutService $service): RedirectResponse

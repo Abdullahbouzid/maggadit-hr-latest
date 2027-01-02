@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\BulkDeletes;
+
 use App\Models\Department;
 use App\Models\Employee;
 use App\Models\JobPosition;
@@ -15,6 +17,8 @@ use Illuminate\View\View;
 
 class DepartmentController extends Controller
 {
+    use BulkDeletes;
+
     public function index(Request $request): View
     {
         $departments = Department::query()
@@ -126,6 +130,31 @@ class DepartmentController extends Controller
         AuditLogger::log('department.updated', __('تعديل قسم: ').$department->name_ar, $department);
 
         return redirect()->route('admin.departments.index')->with('status', __('تم تحديث بيانات القسم.'));
+    }
+
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        abort_unless($request->user()->can('departments.delete'), 403);
+        $deleted = 0;
+        $skipped = 0;
+
+        foreach ($this->bulkIds($request) as $id) {
+            $department = Department::query()->find($id);
+            if ($department === null || $department->employees()->exists() || $department->children()->exists() || $department->positions()->whereHas('employees')->exists()) {
+                $skipped++;
+                continue;
+            }
+            $name = $department->name_ar;
+            $positions = $department->positions()->count();
+            DB::transaction(function () use ($department): void {
+                $department->positions()->delete();
+                $department->delete();
+            });
+            AuditLogger::log('department.deleted', __('حذف قسم: ').$name, null, ['positions_deleted' => $positions]);
+            $deleted++;
+        }
+
+        return redirect()->route('admin.departments.index')->with('status', $this->bulkSummary($deleted, $skipped));
     }
 
     public function destroy(Request $request, Department $department): RedirectResponse

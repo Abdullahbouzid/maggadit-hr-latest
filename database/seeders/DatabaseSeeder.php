@@ -8,15 +8,6 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call([
-            RolesAndPermissionsSeeder::class,
-            DemoDataSeeder::class,
-            LeaveTypeSeeder::class,
-            OfficialHolidaySeeder::class,
-            WorkScheduleSeeder::class,
-            AttendancePermissionTypeSeeder::class,
-            AttendanceDemoSeeder::class,
-        ]);
-        $this->call(NotificationSeeder::class);
+        $this->call(RolesAndPermissionsSeeder::class);
     }
 }

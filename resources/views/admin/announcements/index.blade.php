@@ -62,10 +62,19 @@
         <button class="btn btn-outline btn-sm" type="submit">{{ __('تصفية') }}</button>
       </form>
     </div>
+    @can('announcements.delete')
+      @include('admin.partials.bulk-delete', [
+        'formId' => 'bulk-announcements',
+        'action' => route('admin.announcements.bulk-destroy'),
+        'selectedLabel' => __('إعلان محدد'),
+        'confirm' => __('حذف الإعلانات المحددة وسجلات الحضور المولّدة؟'),
+      ])
+    @endcan
     <div class="table-wrap">
       <table class="tbl">
         <thead>
           <tr>
+            @can('announcements.delete')@include('admin.partials.bulk-select-all', ['formId' => 'bulk-announcements'])@endcan
             <th>{{ __('الإعلان') }}</th>
             <th>{{ __('من') }}</th>
             <th>{{ __('إلى') }}</th>
@@ -79,6 +88,7 @@
         <tbody>
           @forelse ($announcements as $item)
             <tr>
+              @can('announcements.delete')@include('admin.partials.bulk-checkbox', ['formId' => 'bulk-announcements', 'id' => $item->id, 'label' => $item->title_ar])@endcan
               <td>
                 <b>{{ $item->title }}</b>
                 <div class="sub">{{ $item->body ?: $item->title_en }}</div>
@@ -110,7 +120,7 @@
               </td>
             </tr>
           @empty
-            <tr><td colspan="8" class="muted" style="text-align:center;padding:30px">{{ __('لا توجد إعلانات بعد.') }}</td></tr>
+            <tr><td colspan="9" class="muted" style="text-align:center;padding:30px">{{ __('لا توجد إعلانات بعد.') }}</td></tr>
           @endforelse
         </tbody>
       </table>

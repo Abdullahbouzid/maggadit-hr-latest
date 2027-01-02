@@ -69,12 +69,21 @@
       <div class="card-head"><div class="card-title">{{ __('أنواع الدوام داخل الجدول') }}</div>
         <a class="btn btn-ghost btn-sm" href="{{ route('admin.shifts.create', ['schedule' => $schedule->id]) }}">{{ __('نوع جديد') }}</a>
       </div>
+      @can('work-shifts.delete')
+        @include('admin.partials.bulk-delete', [
+          'formId' => 'bulk-shifts',
+          'action' => route('admin.shifts.bulk-destroy'),
+          'selectedLabel' => __('نوع دوام محدد'),
+          'confirm' => __('حذف أنواع الدوام المحددة؟ سيتم تخطي الأنواع المسندة لموظفين.'),
+        ])
+      @endcan
       <div class="table-wrap">
         <table class="tbl">
-          <thead><tr><th>{{ __('النوع') }}</th><th>{{ __('من') }}</th><th>{{ __('إلى') }}</th><th>{{ __('ليلي') }}</th><th>{{ __('الحالة') }}</th><th></th></tr></thead>
+          <thead><tr>@can('work-shifts.delete')@include('admin.partials.bulk-select-all', ['formId' => 'bulk-shifts'])@endcan<th>{{ __('النوع') }}</th><th>{{ __('من') }}</th><th>{{ __('إلى') }}</th><th>{{ __('ليلي') }}</th><th>{{ __('الحالة') }}</th><th></th></tr></thead>
           <tbody>
             @forelse ($schedule->shifts as $shift)
               <tr>
+                @can('work-shifts.delete')@include('admin.partials.bulk-checkbox', ['formId' => 'bulk-shifts', 'id' => $shift->id, 'label' => $shift->name])@endcan
                 <td><b>{{ $shift->name }}</b></td>
                 <td class="num mono">{{ substr((string) $shift->start_time, 0, 5) }}</td>
                 <td class="num mono">{{ substr((string) $shift->end_time, 0, 5) }}</td>
@@ -83,7 +92,7 @@
                 <td><a class="btn btn-ghost btn-sm" href="{{ route('admin.shifts.edit', $shift) }}">{{ __('تعديل') }}</a></td>
               </tr>
             @empty
-              <tr><td colspan="6" class="muted" style="text-align:center;padding:24px">{{ __('لا توجد أنواع دوام لهذا الجدول.') }}</td></tr>
+              <tr><td colspan="7" class="muted" style="text-align:center;padding:24px">{{ __('لا توجد أنواع دوام لهذا الجدول.') }}</td></tr>
             @endforelse
           </tbody>
         </table>

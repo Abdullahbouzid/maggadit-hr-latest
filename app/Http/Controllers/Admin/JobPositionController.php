@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\BulkDeletes;
+
 use App\Models\Department;
 use App\Models\JobPosition;
 use App\Services\Audit\AuditLogger;
@@ -14,6 +16,8 @@ use Illuminate\View\View;
 
 class JobPositionController extends Controller
 {
+    use BulkDeletes;
+
     public function index(Request $request): View
     {
         $query = JobPosition::query()->with('department')->withCount('employees');
@@ -74,6 +78,26 @@ class JobPositionController extends Controller
         AuditLogger::log('job-position.updated', __('تعديل مسمى وظيفي: ').$position->title_ar, $position);
 
         return redirect()->route('admin.job-positions.show', $position)->with('status', __('تم تحديث المسمى الوظيفي.'));
+    }
+
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        abort_unless($request->user()->can('job-positions.delete'), 403);
+        $deleted = 0;
+        $skipped = 0;
+
+        foreach ($this->bulkIds($request) as $id) {
+            $position = JobPosition::query()->find($id);
+            if ($position === null || $position->employees()->exists()) {
+                $skipped++;
+                continue;
+            }
+            $position->delete();
+            AuditLogger::log('job-position.deleted', __('حذف مسمى وظيفي: ').$position->title_ar);
+            $deleted++;
+        }
+
+        return redirect()->route('admin.job-positions.index')->with('status', $this->bulkSummary($deleted, $skipped));
     }
 
     public function destroy(Request $request, JobPosition $position): RedirectResponse

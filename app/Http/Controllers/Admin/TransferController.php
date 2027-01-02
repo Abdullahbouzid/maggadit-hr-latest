@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\BulkDeletes;
+
 use App\Models\Employee;
 use App\Models\EmployeeTransfer;
 use App\Models\WorkLocation;
@@ -14,6 +16,8 @@ use Illuminate\View\View;
 
 class TransferController extends Controller
 {
+    use BulkDeletes;
+
     public function index(Request $request, AttendanceService $attendance): View
     {
         abort_unless($request->user()->can('employees.transfer'), 403);
@@ -105,6 +109,33 @@ class TransferController extends Controller
         return view('admin.transfers.show', [
             'transfer' => $transfer->load(['employee.department', 'fromLocation', 'toLocation', 'createdBy']),
         ]);
+    }
+
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        abort_unless($request->user()->can('employees.transfer'), 403);
+        $deleted = 0;
+        $skipped = 0;
+        $ids = $this->bulkIds($request);
+        $transfers = EmployeeTransfer::query()->whereIn('id', $ids)->orderByDesc('transferred_at')->orderByDesc('id')->get();
+
+        foreach ($transfers as $transfer) {
+            $latest = EmployeeTransfer::query()->where('employee_id', $transfer->employee_id)->orderByDesc('transferred_at')->orderByDesc('id')->first();
+            if (! $latest || $latest->id !== $transfer->id) {
+                $skipped++;
+                continue;
+            }
+            DB::transaction(function () use ($transfer): void {
+                $transfer->employee?->update(['work_location_id' => $transfer->from_location_id]);
+                $transfer->delete();
+            });
+            AuditLogger::log('employee.transfer.deleted', __('حذف سجل نقل موظف وإرجاع موقعه السابق'), null, ['transfer_id' => $transfer->id]);
+            $deleted++;
+        }
+
+        $skipped += count($ids) - $transfers->count();
+
+        return redirect()->route('admin.transfers.history')->with('status', $this->bulkSummary($deleted, $skipped));
     }
 
     public function destroy(Request $request, EmployeeTransfer $transfer): RedirectResponse

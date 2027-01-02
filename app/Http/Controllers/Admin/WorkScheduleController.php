@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\BulkDeletes;
+
 use App\Models\Employee;
 use App\Models\EmployeeScheduleAssignment;
 use App\Models\WorkSchedule;
@@ -16,6 +18,8 @@ use Illuminate\View\View;
 
 class WorkScheduleController extends Controller
 {
+    use BulkDeletes;
+
     public function index(Request $request): View
     {
         abort_unless($request->user()->can('work-schedules.view'), 403);
@@ -129,6 +133,26 @@ class WorkScheduleController extends Controller
         });
 
         return redirect()->route('admin.schedules.show', $schedule)->with('status', __('تم تحديث جدول الدوام.'));
+    }
+
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        abort_unless($request->user()->can('work-schedules.delete'), 403);
+        $deleted = 0;
+        $skipped = 0;
+
+        foreach ($this->bulkIds($request) as $id) {
+            $schedule = WorkSchedule::query()->find($id);
+            if ($schedule === null || $schedule->employees()->exists() || $schedule->assignments()->exists()) {
+                $skipped++;
+                continue;
+            }
+            $schedule->delete();
+            AuditLogger::log('work-schedule.deleted', __('حذف جدول دوام: ').$schedule->name);
+            $deleted++;
+        }
+
+        return redirect()->route('admin.schedules.index')->with('status', $this->bulkSummary($deleted, $skipped));
     }
 
     public function destroy(Request $request, WorkSchedule $schedule): RedirectResponse

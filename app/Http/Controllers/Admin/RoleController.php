@@ -27,6 +27,78 @@ class RoleController extends Controller
         ]);
     }
 
+    public function create(Request $request): View
+    {
+        abort_unless($request->user()->can('roles.create'), 403);
+
+        return view('admin.roles.create', [
+            'groups' => PermissionCatalog::groups(),
+            'assigned' => old('permissions', []),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        abort_unless($request->user()->can('roles.create'), 403);
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:50', 'regex:/^[\p{L}\p{N}_-]+$/u', 'unique:roles,name'],
+            'permissions' => ['nullable', 'array'],
+            'permissions.*' => ['string', 'exists:permissions,name'],
+        ], [
+            'name.unique' => __('يوجد دور بهذا الاسم مسبقاً.'),
+            'name.regex' => __('اسم الدور غير صالح. استخدم الحروف والأرقام والشرطة فقط.'),
+        ]);
+
+        $role = DB::transaction(function () use ($data): Role {
+            $role = Role::query()->create([
+                'name' => $data['name'],
+                'guard_name' => 'web',
+            ]);
+
+            foreach ($data['permissions'] ?? [] as $permission) {
+                Permission::findOrCreate($permission, 'web');
+            }
+
+            $role->syncPermissions($data['permissions'] ?? []);
+
+            return $role;
+        });
+
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        AuditLogger::log('role.created', __('إضافة دور: ').$role->name, $role, [
+            'permissions' => $data['permissions'] ?? [],
+        ]);
+
+        return redirect()
+            ->route('admin.roles.edit', $role)
+            ->with('status', __('تم إنشاء الدور. يمكنك الآن تعديل صلاحياته.'));
+    }
+
+    public function destroy(Request $request, Role $role): RedirectResponse
+    {
+        abort_unless($request->user()->can('roles.delete'), 403);
+
+        if ($role->name === 'super_admin') {
+            return back()->withErrors(['role' => __('لا يمكن حذف دور مدير النظام.')]);
+        }
+
+        if ($role->users()->exists()) {
+            return back()->withErrors(['role' => __('لا يمكن حذف دور مسند إلى مستخدمين. انقل المستخدمين إلى دور آخر أولاً.')]);
+        }
+
+        $name = $role->name;
+        $role->delete();
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        AuditLogger::log('role.deleted', __('حذف دور: ').$name);
+
+        return redirect()
+            ->route('admin.roles.index')
+            ->with('status', __('تم حذف الدور :role.', ['role' => $name]));
+    }
+
     public function edit(Request $request, Role $role): View
     {
         abort_unless($request->user()->can('roles.update'), 403);

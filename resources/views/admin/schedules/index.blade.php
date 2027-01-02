@@ -66,14 +66,31 @@
       <div class="card-title">{{ __('جداول الدوام') }}</div>
       <div class="right"><span class="badge b-neutral no-dot">{{ $schedules->count() }} {{ __('جدول') }}</span></div>
     </div>
+    @can('work-schedules.delete')
+      @include('admin.partials.bulk-delete', [
+        'formId' => 'bulk-schedules',
+        'action' => route('admin.schedules.bulk-destroy'),
+        'selectedLabel' => __('جدول محدد'),
+        'confirm' => __('حذف جداول الدوام المحددة؟ سيتم تخطي الجداول المرتبطة بموظفين.'),
+      ])
+    @endcan
+    @can('work-shifts.delete')
+      @include('admin.partials.bulk-delete', [
+        'formId' => 'bulk-shifts',
+        'action' => route('admin.shifts.bulk-destroy'),
+        'selectedLabel' => __('نوع دوام محدد'),
+        'confirm' => __('حذف أنواع الدوام المحددة؟ سيتم تخطي الأنواع المسندة لموظفين.'),
+      ])
+    @endcan
     <div class="table-wrap">
       <table class="tbl">
         <thead>
-          <tr><th>{{ __('الجدول') }}</th><th>{{ __('النوع') }}</th><th>{{ __('الأيام والأوقات') }}</th><th>{{ __('ساعات/يوم') }}</th><th>{{ __('السماح') }}</th><th>{{ __('وقت البصمة') }}</th><th>{{ __('الموظفون') }}</th><th>{{ __('الحالة') }}</th><th></th></tr>
+          <tr>@can('work-schedules.delete')@include('admin.partials.bulk-select-all', ['formId' => 'bulk-schedules'])@endcan<th>{{ __('الجدول') }}</th><th>{{ __('النوع') }}</th><th>{{ __('الأيام والأوقات') }}</th><th>{{ __('ساعات/يوم') }}</th><th>{{ __('السماح') }}</th><th>{{ __('وقت البصمة') }}</th><th>{{ __('الموظفون') }}</th><th>{{ __('الحالة') }}</th><th></th></tr>
         </thead>
         <tbody>
           @forelse ($schedules as $schedule)
             <tr>
+              @can('work-schedules.delete')@include('admin.partials.bulk-checkbox', ['formId' => 'bulk-schedules', 'id' => $schedule->id, 'label' => $schedule->name])@endcan
               <td>
                 <b><a href="{{ route('admin.schedules.show', $schedule) }}">{{ $schedule->name }}</a></b>
                 <div class="sub mono">{{ $schedule->code ?: '—' }}@if ($schedule->name_en) · {{ $schedule->name_en }}@endif</div>
@@ -103,7 +120,7 @@
               </td>
             </tr>
           @empty
-            <tr><td colspan="9" class="muted" style="text-align:center;padding:30px">{{ __('لا توجد جداول دوام بعد. أضف أول جدول دوام.') }}</td></tr>
+            <tr><td colspan="10" class="muted" style="text-align:center;padding:30px">{{ __('لا توجد جداول دوام بعد. أضف أول جدول دوام.') }}</td></tr>
           @endforelse
         </tbody>
       </table>
@@ -123,10 +140,11 @@
     </div>
     <div class="table-wrap">
       <table class="tbl">
-        <thead><tr><th>{{ __('النوع') }}</th><th>{{ __('الجدول التابع') }}</th><th>{{ __('من') }}</th><th>{{ __('إلى') }}</th><th>{{ __('ليلية') }}</th><th>{{ __('موظفون') }}</th><th>{{ __('الحالة') }}</th><th></th></tr></thead>
+        <thead><tr>@can('work-shifts.delete')@include('admin.partials.bulk-select-all', ['formId' => 'bulk-shifts'])@endcan<th>{{ __('النوع') }}</th><th>{{ __('الجدول التابع') }}</th><th>{{ __('من') }}</th><th>{{ __('إلى') }}</th><th>{{ __('ليلية') }}</th><th>{{ __('موظفون') }}</th><th>{{ __('الحالة') }}</th><th></th></tr></thead>
         <tbody>
           @forelse ($shifts as $shift)
             <tr>
+              @can('work-shifts.delete')@include('admin.partials.bulk-checkbox', ['formId' => 'bulk-shifts', 'id' => $shift->id, 'label' => $shift->name])@endcan
               <td><b>{{ $shift->name }}</b></td>
               <td class="small muted">{{ $shift->schedule?->name ?? '—' }}</td>
               <td class="num mono">{{ substr((string) $shift->start_time, 0, 5) }}</td>
@@ -139,7 +157,7 @@
               </td>
             </tr>
           @empty
-            <tr><td colspan="8" class="muted" style="text-align:center;padding:26px">{{ __('لا توجد أنواع دوام مسجّلة.') }}</td></tr>
+            <tr><td colspan="9" class="muted" style="text-align:center;padding:26px">{{ __('لا توجد أنواع دوام مسجّلة.') }}</td></tr>
           @endforelse
         </tbody>
       </table>

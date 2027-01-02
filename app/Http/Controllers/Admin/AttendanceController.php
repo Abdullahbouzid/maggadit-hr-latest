@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\BulkDeletes;
+
 use App\Enums\AttendanceStatus;
 use App\Models\AttendanceAdjustment;
 use App\Models\AttendanceEvent;
@@ -18,6 +20,8 @@ use Illuminate\View\View;
 
 class AttendanceController extends Controller
 {
+    use BulkDeletes;
+
     public function index(Request $request, AttendanceService $attendance): View
     {
         $attendance->markTodaysAbsences();
@@ -200,6 +204,47 @@ class AttendanceController extends Controller
         );
 
         return redirect()->route('admin.attendance.index')->with('status', __('تم تسجيل الحضور يدوياً وحفظ سبب التعديل في سجل التدقيق.'));
+    }
+
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        abort_unless($request->user()->can('attendance.delete'), 403);
+        $deleted = 0;
+        $skipped = 0;
+
+        foreach ($this->bulkIds($request) as $id) {
+            $record = AttendanceRecord::query()->find($id);
+            if ($record === null) {
+                $skipped++;
+                continue;
+            }
+            $label = $record->employee?->full_name_ar.' — '.$record->work_date?->format('Y-m-d');
+            $record->delete();
+            AuditLogger::log('attendance.deleted', __('حذف سجل حضور: ').$label, null, ['record_id' => $record->id]);
+            $deleted++;
+        }
+
+        return redirect()->route('admin.attendance.index')->with('status', $this->bulkSummary($deleted, $skipped));
+    }
+
+    public function bulkDestroyEvents(Request $request): RedirectResponse
+    {
+        abort_unless($request->user()->can('attendance.delete'), 403);
+        $deleted = 0;
+        $skipped = 0;
+
+        foreach ($this->bulkIds($request) as $id) {
+            $event = AttendanceEvent::query()->find($id);
+            if ($event === null) {
+                $skipped++;
+                continue;
+            }
+            $event->delete();
+            AuditLogger::log('attendance.event.deleted', __('حذف محاولة تسجيل مرفوضة'), null, ['event_id' => $id]);
+            $deleted++;
+        }
+
+        return redirect()->route('admin.attendance.review')->with('status', $this->bulkSummary($deleted, $skipped));
     }
 
     public function destroy(Request $request, AttendanceRecord $record): RedirectResponse

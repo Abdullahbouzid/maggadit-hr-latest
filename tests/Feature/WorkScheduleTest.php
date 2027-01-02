@@ -394,7 +394,8 @@ class WorkScheduleTest extends TestCase
     {
         $this->seed(RolesAndPermissionsSeeder::class);
 
-        $employeeUser = User::query()->where('email', 'employee@maggadit.ly')->firstOrFail();
+        $employeeUser = User::factory()->create();
+        $employeeUser->assignRole('employee');
         $this->actingAs($employeeUser)->get(route('admin.schedules.index'))->assertForbidden();
 
         $admin = User::query()->where('email', 'admin@maggadit.ly')->firstOrFail();

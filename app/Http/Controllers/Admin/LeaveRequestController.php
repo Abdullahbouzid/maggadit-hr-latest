@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\BulkDeletes;
+
 use App\Enums\LeaveRequestStatus;
 use App\Exceptions\LeaveException;
 use App\Models\LeaveRequest;
@@ -17,6 +19,8 @@ use Illuminate\View\View;
 
 class LeaveRequestController extends Controller
 {
+    use BulkDeletes;
+
     public function index(Request $request): View
     {
         $query = LeaveRequest::query()->with(['employee', 'leaveType', 'decidedBy', 'approvals']);
@@ -112,6 +116,33 @@ class LeaveRequestController extends Controller
         }
 
         return redirect()->route('admin.leave-requests.show', $leave)->with('status', __('تم رفض الطلب دون خصم الرصيد.'));
+    }
+
+    public function bulkDestroy(Request $request, LeaveBalanceService $balances): RedirectResponse
+    {
+        abort_unless($request->user()->can('leave-requests.delete'), 403);
+        $deleted = 0;
+        $skipped = 0;
+
+        foreach ($this->bulkIds($request) as $id) {
+            $leave = LeaveRequest::query()->find($id);
+            if ($leave === null) {
+                $skipped++;
+                continue;
+            }
+            $employee = $leave->employee?->full_name_ar;
+            DB::transaction(function () use ($leave, $request, $balances): void {
+                if ($leave->status === LeaveRequestStatus::Approved) {
+                    $balances->restoreForRequest($leave, $request->user());
+                }
+                $leave->approvals()->delete();
+                $leave->delete();
+            });
+            AuditLogger::log('leave.deleted', __('حذف طلب إجازة للموظف ').$employee, null, ['leave_request_id' => $leave->id]);
+            $deleted++;
+        }
+
+        return redirect()->route('admin.leave-requests.index')->with('status', $this->bulkSummary($deleted, $skipped));
     }
 
     public function destroy(Request $request, LeaveRequest $leave, LeaveBalanceService $balances): RedirectResponse
