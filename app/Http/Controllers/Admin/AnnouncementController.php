@@ -70,9 +70,13 @@ class AnnouncementController extends Controller
                 ]));
         }
 
+        $notified = $this->announcements->notifyTargets($announcement);
+
         return redirect()
             ->route('admin.announcements.show', $announcement)
-            ->with('status', __('تم نشر الإعلان وإشعار الموظفين المستهدفين.'));
+            ->with('status', $announcement->notify_employees
+                ? __('تم نشر الإعلان وإرسال إشعار خارجي لـ :count موظفاً.', ['count' => $notified])
+                : __('تم نشر الإعلان.'));
     }
 
     public function show(LeaveAnnouncement $announcement): View

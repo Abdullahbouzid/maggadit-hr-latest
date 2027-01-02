@@ -23,6 +23,7 @@ class LeaveBalanceTransaction extends Model
         'balance_before_minutes',
         'balance_after_minutes',
         'reason',
+        'period_key',
         'created_by',
     ];
 

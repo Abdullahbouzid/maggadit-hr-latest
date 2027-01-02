@@ -5,6 +5,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../repositories/hr_repository.dart';
 
@@ -53,6 +54,13 @@ class PushService {
       FlutterLocalNotificationsPlugin();
   static bool _localReady = false;
   static bool _available = false;
+
+  /// One-shot flag so the in-app permission explanation is only shown on the
+  /// first launch after install.
+  static const permissionPromptedKey = 'push_permission_prompted_v1';
+
+  /// Remember the OS permission result so the prompt can be skipped later.
+  static const permissionGrantedKey = 'push_permission_granted_v1';
 
   /// True when Firebase initialised successfully (google-services.json present).
   static bool get available => _available;
@@ -138,39 +146,66 @@ class PushService {
     }
   }
 
-  /// Request notification permission on first app launch (before sign-in),
-  /// so the OS can later display push notifications for announcements,
-  /// leave decisions and attendance events. Safe to call repeatedly.
-  static Future<void> requestPermissionOnFirstLaunch() async {
-    if (kIsWeb) return;
-    try {
-      await _initLocal();
-      await _local
-          .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin
-          >()
-          ?.requestNotificationsPermission();
+  static Future<bool> shouldAskPermission() async {
+    if (kIsWeb) return false;
+    final prefs = await SharedPreferences.getInstance();
+    return !(prefs.getBool(permissionPromptedKey) ?? false);
+  }
 
-      try {
-        if (Firebase.apps.isEmpty) {
-          await Firebase.initializeApp();
-        }
-        await FirebaseMessaging.instance.requestPermission(
-          alert: true,
-          badge: true,
-          sound: true,
-        );
-        await FirebaseMessaging.instance
-            .setForegroundNotificationPresentationOptions(
-          alert: true,
-          badge: true,
-          sound: true,
-        );
-      } catch (_) {
-        // Firebase not configured in this build; permission prompt skipped.
+  static Future<void> markPermissionPrompted() async {
+    if (kIsWeb) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(permissionPromptedKey, true);
+  }
+
+  static Future<bool> lastPermissionGranted() async {
+    if (kIsWeb) return false;
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(permissionGrantedKey) ?? false;
+  }
+
+  /// Triggers the OS notification permission dialog (Android 13+ runtime
+  /// permission / iOS alert+badge+sound). Safe to call before sign-in: the
+  /// token is only registered once an authenticated session starts.
+  Future<bool> requestPermission() async {
+    if (kIsWeb) return false;
+
+    try {
+      if (Firebase.apps.isEmpty) {
+        await Firebase.initializeApp();
       }
+
+      await _initLocal();
+
+      final settings = await FirebaseMessaging.instance.requestPermission(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
+
+      var granted =
+          settings.authorizationStatus == AuthorizationStatus.authorized ||
+          settings.authorizationStatus == AuthorizationStatus.provisional;
+
+      if (!granted && defaultTargetPlatform == TargetPlatform.android) {
+        // Android 13+ POST_NOTIFICATIONS can also be requested through the
+        // local-notifications plugin; returns immediately if already answered.
+        granted =
+            await _local
+                .resolvePlatformSpecificImplementation<
+                  AndroidFlutterLocalNotificationsPlugin
+                >()
+                ?.requestNotificationsPermission() ??
+            false;
+      }
+
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(permissionGrantedKey, granted);
+
+      return granted;
     } catch (e) {
-      debugPrint('push.permission.request_failed: $e');
+      debugPrint('push.permission.failed: $e');
+      return false;
     }
   }
 
@@ -188,7 +223,11 @@ class PushService {
       await _initLocal();
 
       final messaging = FirebaseMessaging.instance;
-      await messaging.requestPermission(alert: true, badge: true, sound: true);
+      final settings = await messaging.requestPermission(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
       await messaging.setForegroundNotificationPresentationOptions(
         alert: true,
         badge: true,
@@ -197,11 +236,21 @@ class PushService {
 
       // Android 13+ runtime permission: without it no notification can be
       // posted — including lock-screen banners.
-      await _local
-          .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin
-          >()
-          ?.requestNotificationsPermission();
+      if (defaultTargetPlatform == TargetPlatform.android) {
+        await _local
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >()
+            ?.requestNotificationsPermission();
+      }
+
+      final granted =
+          settings.authorizationStatus == AuthorizationStatus.authorized ||
+          settings.authorizationStatus == AuthorizationStatus.provisional;
+      if (granted) {
+        (await SharedPreferences.getInstance())
+            .setBool(permissionGrantedKey, true);
+      }
 
       final token = await messaging.getToken();
       if (token != null) await _register(token);

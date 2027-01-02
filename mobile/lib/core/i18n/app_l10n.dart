@@ -127,6 +127,14 @@ class AppL10n {
     'الإجازات': 'Leave',
     'الأذونات': 'Permits',
     'الإشعارات': 'Notifications',
+    'تفعيل الإشعارات': 'Enable notifications',
+    'تفعيل الآن': 'Enable now',
+    'ليس الآن': 'Not now',
+    'فعّل الإشعارات لتصلك تنبيهات الحضور والانصراف والإجازات والاعتمادات والإعلانات فوراً مع التنبيه الصوتي.':
+        'Enable notifications to get instant check-in, leave, approval and announcement alerts with sound.',
+    'تم تفعيل الإشعارات بنجاح.': 'Notifications enabled successfully.',
+    'لم يتم منح إذن الإشعارات. يمكنك تفعيلها لاحقاً من إعدادات الهاتف.':
+        'Notification permission was not granted. You can enable it later in phone settings.',
     'حسابي': 'Profile',
     'سجلي': 'My records',
     'ملفي': 'My profile',
@@ -376,6 +384,8 @@ class AppL10n {
     'أيام عمل': 'working days',
     'يوم عمل': 'working day',
     'أُرسل': 'Submitted',
+    'المدير': 'Manager',
+    'الموارد البشرية': 'HR',
     'إجازة بالساعات': 'Hourly leave',
     'إجازة نصف يوم': 'Half-day leave',
     'إرفاق مستند (اختياري)': 'Attach a document (optional)',

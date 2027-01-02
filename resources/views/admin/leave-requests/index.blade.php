@@ -83,6 +83,9 @@
                 <span class="badge {{ ['pending' => 'b-warning', 'approved' => 'b-success', 'rejected' => 'b-danger', 'cancelled' => 'b-neutral'][$leave->status->value] ?? 'b-neutral' }}">
                   {{ $leave->status->getLabel() }}
                 </span>
+                @if ($leave->status->value === 'pending' && $leave->pendingStageLabel())
+                  <div class="sub">{{ $leave->pendingStageLabel() }}</div>
+                @endif
                 @if ($leave->decision_notes)
                   <div class="sub" style="max-width:200px" title="{{ $leave->decision_notes }}">{{ \Illuminate\Support\Str::limit($leave->decision_notes, 45) }}</div>
                 @endif
@@ -93,9 +96,14 @@
                   <a class="btn btn-ghost btn-sm" href="{{ route('admin.leave-requests.show', $leave) }}">{{ __('عرض') }}</a>
                   @if ($leave->status->value === 'pending')
                     @can('leave-requests.approve')
-                      <form class="inline-form" method="POST" action="{{ route('admin.leave-requests.approve', $leave) }}" data-confirm="{{ __('اعتماد طلب إجازة') }} {{ $leave->employee?->full_name_ar }} {{ __('وخصم') }} {{ rtrim(rtrim(number_format((float) $leave->days, 2), '0'), '.') }} {{ __('يوم من الرصيد؟') }}">
+                      @php
+                        $pendingStep = $leave->pendingApproval();
+                        $isHrApprover = auth()->user()?->hasAnyRole(\App\Services\Leave\LeaveRequestService::HR_ROLES) ?? false;
+                        $managerStage = $pendingStep !== null && $pendingStep->level === 1 && ! $isHrApprover;
+                      @endphp
+                      <form class="inline-form" method="POST" action="{{ route('admin.leave-requests.approve', $leave) }}" data-confirm="{{ $managerStage ? __('اعتماد طلب إجازة') . ' ' . $leave->employee?->full_name_ar . ' ' . __('من المدير المباشر وإرساله للموارد البشرية؟') : __('اعتماد طلب إجازة') . ' ' . $leave->employee?->full_name_ar . ' ' . __('وخصم') . ' ' . rtrim(rtrim(number_format((float) $leave->days, 2), '0'), '.') . ' ' . __('يوم من الرصيد؟') }}">
                         @csrf
-                        <button class="btn btn-primary btn-sm" type="submit">{{ __('اعتماد') }}</button>
+                        <button class="btn btn-primary btn-sm" type="submit">{{ $managerStage ? __('اعتماد المدير') : __('اعتماد نهائي') }}</button>
                       </form>
                       <a class="btn btn-danger btn-sm" href="{{ route('admin.leave-requests.reject.form', $leave) }}">{{ __('رفض') }}</a>
                     @endcan

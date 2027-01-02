@@ -36,6 +36,7 @@ class LeaveAnnouncement extends Model
         'notify_employees',
         'created_by',
         'applied_at',
+        'notified_at',
         'records_count',
         'notes',
     ];
@@ -50,6 +51,7 @@ class LeaveAnnouncement extends Model
             'deducts_balance' => 'boolean',
             'notify_employees' => 'boolean',
             'applied_at' => 'datetime',
+            'notified_at' => 'datetime',
             'records_count' => 'integer',
         ];
     }

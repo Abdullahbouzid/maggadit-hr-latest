@@ -65,7 +65,15 @@ return [
         'leaveTransactionType' => [
             'add' => 'Add',
             'deduct' => 'Deduct',
+            'accrual' => 'Accrual',
+            'carry_over' => 'Carry over',
             'correction' => 'Correction',
+            'accrual' => 'Accrual',
+            'carry_over' => 'Carry over',
+        ],
+        'leaveAccrualMode' => [
+            'yearly' => 'Yearly',
+            'monthly' => 'Monthly',
         ],
         'leaveUnit' => [
             'days' => 'Days',

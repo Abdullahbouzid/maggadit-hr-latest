@@ -66,6 +66,12 @@ return [
             'add' => 'إضافة',
             'deduct' => 'خصم',
             'correction' => 'تصحيح',
+            'accrual' => 'استحقاق',
+            'carry_over' => 'ترحيل',
+        ],
+        'leaveAccrualMode' => [
+            'yearly' => 'سنوي',
+            'monthly' => 'شهري',
         ],
         'leaveUnit' => [
             'days' => 'أيام',

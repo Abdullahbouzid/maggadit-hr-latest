@@ -8,6 +8,7 @@ use App\Models\LeaveType;
 use App\Services\Audit\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class LeaveTypeController extends Controller
@@ -64,9 +65,12 @@ class LeaveTypeController extends Controller
             'name_ar' => ['required', 'string', 'max:255'],
             'name_en' => ['nullable', 'string', 'max:255'],
             'annual_days' => ['required', 'numeric', 'min:0', 'max:365'],
+            'accrual_mode' => ['nullable', Rule::in(['yearly', 'monthly'])],
             'max_carry_over_days' => ['nullable', 'numeric', 'min:0', 'max:365'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
         ]);
+
+        $data['accrual_mode'] = $data['accrual_mode'] ?? 'yearly';
 
         foreach (['requires_approval', 'deducts_balance', 'carry_over', 'counts_holidays', 'counts_weekends', 'is_paid', 'is_active'] as $flag) {
             $data[$flag] = $request->boolean($flag);

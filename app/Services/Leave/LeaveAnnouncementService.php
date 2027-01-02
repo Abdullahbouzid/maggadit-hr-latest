@@ -92,16 +92,14 @@ class LeaveAnnouncementService
                 if ($announcement->deducts_balance && $announcement->leave_type_id !== null && $this->deduct($announcement, $employee, $actor)) {
                     $deductions++;
                 }
-
-                if ($announcement->notify_employees) {
-                    $this->notify($announcement, $employee);
-                }
             }
 
             $announcement->forceFill([
                 'applied_at' => now(),
                 'records_count' => $created,
             ])->save();
+
+            $notified = $this->notifyTargets($announcement);
 
             AuditLogger::log(
                 'leave-announcements.applied',
@@ -115,8 +113,52 @@ class LeaveAnnouncementService
                 'skipped' => $skipped,
                 'employees' => $employees->count(),
                 'deductions' => $deductions,
+                'notified' => $notified,
             ];
         });
+    }
+
+    /**
+     * Push the announcement to every targeted employee once (in-app row +
+     * external FCM notification with sound). Repeated calls are no-ops.
+     */
+    public function notifyTargets(LeaveAnnouncement $announcement): int
+    {
+        if (! $announcement->notify_employees || $announcement->notified_at !== null) {
+            return 0;
+        }
+
+        $notifications = app(NotificationService::class);
+        $sent = 0;
+
+        foreach ($this->targetEmployees($announcement) as $employee) {
+            if ($employee->user_id === null) {
+                continue;
+            }
+
+            $notifications->send(
+                $employee,
+                $announcement->title,
+                $announcement->body
+                    ?: __('من :start إلى :end · :days يوم', [
+                        'start' => $announcement->start_date->format('Y-m-d'),
+                        'end' => $announcement->end_date->format('Y-m-d'),
+                        'days' => $announcement->daysCount(),
+                    ]),
+                'announcement',
+                [
+                    'announcement_id' => (string) $announcement->id,
+                    'start_date' => $announcement->start_date->toDateString(),
+                    'end_date' => $announcement->end_date->toDateString(),
+                ],
+            );
+
+            $sent++;
+        }
+
+        $announcement->forceFill(['notified_at' => now()])->save();
+
+        return $sent;
     }
 
     /**
@@ -175,22 +217,4 @@ class LeaveAnnouncementService
         }
     }
 
-    private function notify(LeaveAnnouncement $announcement, Employee $employee): void
-    {
-        app(NotificationService::class)->send(
-            $employee,
-            $announcement->title,
-            __('من :start إلى :end · :days يوم', [
-                'start' => $announcement->start_date->format('Y-m-d'),
-                'end' => $announcement->end_date->format('Y-m-d'),
-                'days' => $announcement->daysCount(),
-            ]),
-            'announcement',
-            [
-                'announcement_id' => (string) $announcement->id,
-                'start_date' => $announcement->start_date->toDateString(),
-                'end_date' => $announcement->end_date->toDateString(),
-            ],
-        );
-    }
 }

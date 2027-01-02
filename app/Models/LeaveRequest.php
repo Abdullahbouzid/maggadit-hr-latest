@@ -67,6 +67,27 @@ class LeaveRequest extends Model
         return $this->hasMany(LeaveApproval::class);
     }
 
+    public function pendingApproval(): ?LeaveApproval
+    {
+        return $this->approvals
+            ->where('status', 'pending')
+            ->sortBy('level')
+            ->first();
+    }
+
+    public function pendingStageLabel(): ?string
+    {
+        $pending = $this->pendingApproval();
+
+        if ($pending === null) {
+            return null;
+        }
+
+        return $pending->level === \App\Services\Leave\LeaveRequestService::LEVEL_MANAGER
+            ? __('بانتظار المدير المباشر')
+            : __('بانتظار الموارد البشرية');
+    }
+
     public function scopePending(Builder $query): Builder
     {
         return $query->where('status', LeaveRequestStatus::Pending);

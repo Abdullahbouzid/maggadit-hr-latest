@@ -19,8 +19,13 @@
 
   <div class="card mb-16">
     <div class="card-head">
-      <div class="card-title">{{ __('أرصدة الموظفين') }}</div>
+      <div class="card-title">{{ __('أرصدة الموظفين') }} — {{ $year }}</div>
       <form method="GET" class="row" style="gap:8px">
+        <select class="select" name="year" style="width:110px">
+          @foreach ($years as $y)
+            <option value="{{ $y }}" @selected((int) $year === (int) $y)>{{ $y }}</option>
+          @endforeach
+        </select>
         <input class="input" name="q" value="{{ request('q') }}" placeholder="{{ __('ابحث بالاسم أو الرقم الوظيفي') }}" style="width:220px">
         <select class="select" name="type" style="width:180px">
           <option value="">{{ __('كل الأنواع') }}</option>
@@ -97,7 +102,7 @@
             <tr>
               <td class="small"><a href="{{ route('admin.leave-balances.show', $tx->employee_id) }}">{{ $tx->employee?->full_name_ar }}</a></td>
               <td class="small">{{ $tx->leaveType?->name_ar }}</td>
-              <td><span class="badge {{ $tx->type->value === 'add' ? 'b-success' : ($tx->type->value === 'deduct' ? 'b-danger' : 'b-info') }}">{{ ['add' => __('إضافة'), 'deduct' => __('خصم'), 'correction' => __('تصحيح')][$tx->type->value] }}</span></td>
+              <td><span class="badge {{ in_array($tx->type->value, ['add', 'accrual'], true) ? 'b-success' : ($tx->type->value === 'deduct' ? 'b-danger' : 'b-info') }}">{{ $tx->type->getLabel() }}</span></td>
               <td class="num">{{ rtrim(rtrim(number_format((float) $tx->quantity, 2), '0'), '.') }} {{ ['days' => __('يوم'), 'hours' => __('ساعة'), 'half_day' => __('نصف يوم')][$tx->unit->value] ?? '' }}</td>
               <td class="num">{{ number_format($tx->balance_before_minutes / 60, 1) }}</td>
               <td class="num">{{ number_format($tx->balance_after_minutes / 60, 1) }}</td>

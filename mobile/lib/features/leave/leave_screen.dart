@@ -2,6 +2,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/i18n/app_l10n.dart';
 import '../../core/i18n/tr_text.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/format.dart';
@@ -681,20 +682,46 @@ class _ApprovalTracker extends StatelessWidget {
 
   final LeaveRequestItem request;
 
+  LeaveApprovalStep? _step(int level) {
+    for (final step in request.approvals) {
+      if (step.level == level) return step;
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final rejected = request.isRejected;
-    final approved = request.isApproved;
+    final manager = _step(1);
+    final hr = _step(2);
 
-    final managerDone = approved;
-    final managerRejected = rejected;
-    final hrDone = approved;
+    final approved = request.isApproved;
+    final rejected = request.isRejected;
+    final pending = request.isPending;
+
+    final managerDone = (manager?.isApproved ?? false) || approved;
+    final managerRejected = manager?.isRejected ?? false;
+    final hrDone = (hr?.isApproved ?? false) || approved;
+    final hrRejected = hr?.isRejected ?? false;
+
+    final managerState = managerRejected
+        ? _TrackerState.rejected
+        : managerDone
+        ? _TrackerState.done
+        : (rejected ? _TrackerState.rejected : _TrackerState.current);
+
+    final hrState = hrRejected
+        ? _TrackerState.rejected
+        : hrDone
+        ? _TrackerState.done
+        : (pending && (managerDone || manager == null))
+        ? _TrackerState.current
+        : _TrackerState.pending;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _TrackerStep(
-          label: 'أُرسل',
+        _TrackerStep(
+          label: context.tr('أُرسل'),
           state: _TrackerState.done,
         ),
         Expanded(
@@ -704,22 +731,15 @@ class _ApprovalTracker extends StatelessWidget {
                 : AppColors.ink150,
           ),
         ),
-        _TrackerStep(
-          label: 'المدير',
-          state: managerDone
-              ? _TrackerState.done
-              : (managerRejected
-                    ? _TrackerState.rejected
-                    : _TrackerState.current),
-        ),
+        _TrackerStep(label: context.tr('المدير'), state: managerState),
         Expanded(
           child: _TrackerLine(
             color: hrDone ? AppColors.brand300 : AppColors.ink150,
           ),
         ),
         _TrackerStep(
-          label: 'الموارد البشرية',
-          state: hrDone ? _TrackerState.done : _TrackerState.pending,
+          label: context.tr('الموارد البشرية'),
+          state: hrState,
         ),
       ],
     );

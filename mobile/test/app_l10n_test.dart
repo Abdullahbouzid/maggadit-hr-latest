@@ -85,4 +85,12 @@ void main() {
   test('unknown arabic falls back to the source string', () {
     expect(english.translate('نص غير مترجم'), 'نص غير مترجم');
   });
+
+  test('english translates notification prompt and approval stages', () {
+    expect(english.translate('تفعيل الإشعارات'), 'Enable notifications');
+    expect(english.translate('تفعيل الآن'), 'Enable now');
+    expect(english.translate('ليس الآن'), 'Not now');
+    expect(english.translate('المدير'), 'Manager');
+    expect(english.translate('الموارد البشرية'), 'HR');
+  });
 }

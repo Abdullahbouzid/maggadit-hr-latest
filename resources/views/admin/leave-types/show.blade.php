@@ -31,6 +31,7 @@
       <div class="form-grid three">
         <div><div class="stat-label">{{ __('تحتاج موافقة') }}</div><div>{{ $leaveType->requires_approval ? __('نعم') : __('لا') }}</div></div>
         <div><div class="stat-label">{{ __('تخصم من الرصيد') }}</div><div>{{ $leaveType->deducts_balance ? __('نعم') : __('لا') }}</div></div>
+        <div><div class="stat-label">{{ __('طريقة الاستحقاق') }}</div><div>{{ $leaveType->accrual_mode?->getLabel() ?? __('سنوي') }}</div></div>
         <div><div class="stat-label">{{ __('ترحيل الرصيد') }}</div><div>{{ $leaveType->carry_over ? __('نعم') : __('لا') }}</div></div>
         <div><div class="stat-label">{{ __('تحتسب العطلات') }}</div><div>{{ $leaveType->counts_holidays ? __('نعم') : __('لا') }}</div></div>
         <div><div class="stat-label">{{ __('تحتسب أيام الراحة') }}</div><div>{{ $leaveType->counts_weekends ? __('نعم') : __('لا') }}</div></div>

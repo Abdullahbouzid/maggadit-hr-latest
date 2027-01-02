@@ -19,10 +19,14 @@ class LeaveBalanceController extends Controller
 {
     public function index(Request $request): View
     {
-        // One row per employee; the per-type breakdown lives on the employee page.
+        $year = $request->integer('year') ?: (int) now()->year;
+
+        // One row per employee for the selected year; the per-type breakdown
+        // lives on the employee page.
         $query = EmployeeLeaveBalance::query()
             ->selectRaw('employee_id, MAX(year) as year, COUNT(DISTINCT leave_type_id) as types_count, SUM(balance_minutes) as balance_minutes, SUM(used_minutes) as used_minutes, SUM(carried_minutes) as carried_minutes')
             ->with(['employee.department', 'employee.workLocation'])
+            ->where('year', $year)
             ->when($request->filled('type'), fn ($q) => $q->where('leave_type_id', $request->integer('type')))
             ->when($request->filled('q'), function ($q) use ($request): void {
                 $term = $request->string('q');
@@ -32,6 +36,9 @@ class LeaveBalanceController extends Controller
             ->orderByDesc('balance_minutes');
 
         return view('admin.leave-balances.index', [
+            'year' => $year,
+            'years' => EmployeeLeaveBalance::query()->distinct()->orderByDesc('year')->pluck('year')
+                ->push((int) now()->year)->unique()->sortDesc()->values(),
             'balances' => $query->paginate(15)->withQueryString(),
             'types' => LeaveType::query()->orderBy('sort_order')->get(),
             'units' => LeaveUnit::cases(),

@@ -123,7 +123,7 @@
             @foreach ($recentTransactions as $tx)
               <tr>
                 <td class="small">{{ $tx->leaveType?->name_ar }}</td>
-                <td><span class="badge {{ $tx->type->value === 'add' ? 'b-success' : ($tx->type->value === 'deduct' ? 'b-danger' : 'b-info') }}">{{ ['add' => __('إضافة'), 'deduct' => __('خصم'), 'correction' => __('تصحيح')][$tx->type->value] }}</span></td>
+                <td><span class="badge {{ in_array($tx->type->value, ['add', 'accrual'], true) ? 'b-success' : ($tx->type->value === 'deduct' ? 'b-danger' : 'b-info') }}">{{ $tx->type->getLabel() }}</span></td>
                 <td class="num">{{ rtrim(rtrim(number_format((float) $tx->quantity, 2), '0'), '.') }} {{ ['days' => __('يوم'), 'hours' => __('ساعة'), 'half_day' => __('نصف يوم')][$tx->unit->value] ?? '' }}</td>
                 <td class="num">{{ number_format($tx->balance_before_minutes / 60, 1) }}</td>
                 <td class="num">{{ number_format($tx->balance_after_minutes / 60, 1) }}</td>

@@ -53,9 +53,13 @@ Current project: `FCM_PROJECT_ID=ly-maggadit-maggadit-hr` (set in `.env`).
 
 ## 4. Behaviour in the app
 
-- After sign-in `PushService.start()` asks for notification permission (and
-  Android 13+ runtime permission), fetches the FCM token and registers it with
-  `POST /api/v1/device-tokens`. Refreshed tokens re-register automatically.
+- **First launch:** `maybeAskNotificationPermission()` (wired in `_RootGate`)
+  shows an explanation dialog once per install (flag `push_permission_prompted_v1`)
+  and then triggers the OS permission dialog via `PushService.requestPermission()`.
+  Android 13+ `POST_NOTIFICATIONS` and iOS alert/badge/sound are requested.
+- After sign-in `PushService.start()` ensures permission, fetches the FCM token
+  and registers it with `POST /api/v1/device-tokens`. Refreshed tokens
+  re-register automatically.
 - Foreground messages are promoted to local heads-up notifications on the
   high-importance channel `maggadit_attendance` (`Importance.max`,
   visibility `public`, so they appear on the lock screen).
@@ -64,7 +68,12 @@ Current project: `FCM_PROJECT_ID=ly-maggadit-maggadit-hr` (set in `.env`).
 - On sign-out `PushService.stop()` removes the token from the server so a shared
   device stops receiving the previous employee's notifications.
 - FCM payloads use `notification` (title/body) plus `data.type`
-  (`attendance`, `leave`, `balance`, `info`, ...) and data fallbacks `title`/`body`.
+  (`attendance`, `leave`, `balance`, `announcement`, `info`, ...) and data
+  fallbacks `title`/`body`.
+- **Announcements:** publishing a leave announcement from the admin panel sends
+  an in-app row and an external FCM notification (sound + lock-screen channel)
+  to every targeted employee, even when `marks_attendance` is off. A
+  `notified_at` timestamp guarantees it is sent once per announcement.
 
 ## 5. Testing
 

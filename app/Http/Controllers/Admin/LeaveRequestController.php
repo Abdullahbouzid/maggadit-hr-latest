@@ -19,7 +19,7 @@ class LeaveRequestController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = LeaveRequest::query()->with(['employee', 'leaveType', 'decidedBy']);
+        $query = LeaveRequest::query()->with(['employee', 'leaveType', 'decidedBy', 'approvals']);
 
         if ($request->filled('status')) {
             $query->where('status', $request->string('status'));
@@ -44,11 +44,24 @@ class LeaveRequestController extends Controller
         ]);
     }
 
-    public function show(LeaveRequest $leave): View
+    public function show(LeaveRequest $leave, LeaveBalanceService $balances): View
     {
         $leave->load(['employee.department', 'employee.workLocation', 'leaveType', 'decidedBy', 'approvals.approver']);
 
-        return view('admin.leave-requests.show', ['leave' => $leave]);
+        $balanceCheck = null;
+
+        if ($leave->status === LeaveRequestStatus::Pending && $leave->leaveType !== null && $leave->employee !== null) {
+            try {
+                $balanceCheck = $balances->checkForRequest($leave);
+            } catch (\Throwable) {
+                $balanceCheck = null;
+            }
+        }
+
+        return view('admin.leave-requests.show', [
+            'leave' => $leave,
+            'balanceCheck' => $balanceCheck,
+        ]);
     }
 
     public function rejectForm(LeaveRequest $leave): View
@@ -63,19 +76,27 @@ class LeaveRequestController extends Controller
         abort_unless($request->user()->can('leave-requests.approve'), 403);
 
         try {
-            $service->approve($leave, $request->user(), $request->string('notes')->toString() ?: null);
+            $updated = $service->approve($leave, $request->user(), $request->string('notes')->toString() ?: null);
         } catch (LeaveException|InvalidArgumentException $e) {
             return back()->withErrors(['leave' => $e->getMessage()]);
         }
 
+        $final = $updated->status === LeaveRequestStatus::Approved;
+
         AuditLogger::log(
-            'leave.approved',
-            __('اعتماد طلب إجازة للموظف ').$leave->employee?->full_name_ar,
+            $final ? 'leave.approved' : 'leave.manager-approved',
+            $final
+                ? __('اعتماد طلب إجازة للموظف ').$leave->employee?->full_name_ar
+                : __('موافقة المدير المباشر على طلب إجازة للموظف ').$leave->employee?->full_name_ar,
             $leave,
             ['days' => $leave->days],
         );
 
-        return redirect()->route('admin.leave-requests.show', $leave)->with('status', __('تم اعتماد الطلب وخصم الرصيد تلقائياً.'));
+        return redirect()
+            ->route('admin.leave-requests.show', $leave)
+            ->with('status', $final
+                ? __('تم اعتماد الطلب وخصم الرصيد تلقائياً.')
+                : __('تم اعتماد الطلب من المدير المباشر، وهو الآن بانتظار اعتماد الموارد البشرية.'));
     }
 
     public function reject(Request $request, LeaveRequest $leave, LeaveRequestService $service): RedirectResponse

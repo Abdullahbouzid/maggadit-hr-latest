@@ -25,6 +25,7 @@
             <th>{{ __('النوع') }}</th>
             <th>{{ __('الرمز') }}</th>
             <th>{{ __('الرصيد السنوي') }}</th>
+            <th>{{ __('طريقة الاستحقاق') }}</th>
             <th>{{ __('ترحيل') }}</th>
             <th>{{ __('حد الترحيل') }}</th>
             <th>{{ __('موافقة') }}</th>
@@ -41,6 +42,7 @@
               <td><b><a href="{{ route('admin.leave-types.show', $type) }}">{{ $type->name_ar }}</a></b><div class="sub">{{ $type->name_en }}</div></td>
               <td class="mono small">{{ $type->code }}</td>
               <td class="num">{{ rtrim(rtrim(number_format((float) $type->annual_days, 2), '0'), '.') }} {{ __('يوم') }}</td>
+              <td class="small">{{ $type->accrual_mode?->getLabel() ?? __('سنوي') }}</td>
               <td class="small">{{ $type->carry_over ? __('نعم') : __('لا') }}</td>
               <td class="num">{{ rtrim(rtrim(number_format((float) $type->max_carry_over_days, 2), '0'), '.') }}</td>
               <td class="small">{{ $type->requires_approval ? __('نعم') : __('لا') }}</td>

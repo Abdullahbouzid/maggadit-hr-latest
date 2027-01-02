@@ -6,6 +6,7 @@ use App\Enums\LeaveRequestStatus;
 use App\Enums\LeaveUnit;
 use App\Filament\Resources\LeaveRequests\Pages\ListLeaveRequests;
 use App\Models\LeaveRequest;
+use App\Services\Leave\LeaveBalanceService;
 use App\Services\Leave\LeaveRequestService;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -54,15 +55,39 @@ class LeaveRequestResource extends Resource
             ])
             ->recordActions([
                 Action::make('approve')
-                    ->label('اعتماد')
+                    ->label(function (LeaveRequest $record): string {
+                        $isHr = auth()->user()?->hasAnyRole(LeaveRequestService::HR_ROLES) ?? false;
+                        $manager = $record->pendingApproval()?->level === LeaveRequestService::LEVEL_MANAGER;
+
+                        return $manager && ! $isHr ? 'اعتماد المدير' : 'اعتماد نهائي';
+                    })
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
                     ->visible(fn (LeaveRequest $record) => $record->status === LeaveRequestStatus::Pending
                         && (auth()->user()?->can('leave-requests.approve') ?? false))
+                    ->modalDescription(function (LeaveRequest $record): string {
+                        try {
+                            return app(LeaveBalanceService::class)->approvalHint($record);
+                        } catch (\Throwable) {
+                            return '';
+                        }
+                    })
                     ->schema([Textarea::make('notes')->label('ملاحظات')])
                     ->action(function (LeaveRequest $record, array $data): void {
-                        app(LeaveRequestService::class)->approve($record, auth()->user(), $data['notes'] ?? null);
-                        Notification::make()->title('تم اعتماد الطلب')->success()->send();
+                        try {
+                            $updated = app(LeaveRequestService::class)->approve($record, auth()->user(), $data['notes'] ?? null);
+                        } catch (\Throwable $e) {
+                            Notification::make()->title($e->getMessage())->danger()->send();
+
+                            return;
+                        }
+
+                        Notification::make()
+                            ->title($updated->status === LeaveRequestStatus::Approved
+                                ? 'تم اعتماد الطلب وخصم الرصيد تلقائياً'
+                                : 'تم اعتماد الطلب من المدير وبانتظار الموارد البشرية')
+                            ->success()
+                            ->send();
                     }),
                 Action::make('reject')
                     ->label('رفض')
@@ -72,8 +97,15 @@ class LeaveRequestResource extends Resource
                         && (auth()->user()?->can('leave-requests.approve') ?? false))
                     ->schema([Textarea::make('notes')->label('سبب الرفض')->required()])
                     ->action(function (LeaveRequest $record, array $data): void {
-                        app(LeaveRequestService::class)->reject($record, auth()->user(), $data['notes'] ?? null);
-                        Notification::make()->title('تم رفض الطلب')->danger()->send();
+                        try {
+                            app(LeaveRequestService::class)->reject($record, auth()->user(), $data['notes'] ?? null);
+                        } catch (\Throwable $e) {
+                            Notification::make()->title($e->getMessage())->danger()->send();
+
+                            return;
+                        }
+
+                        Notification::make()->title('تم رفض الطلب دون خصم الرصيد')->danger()->send();
                     }),
             ]);
     }

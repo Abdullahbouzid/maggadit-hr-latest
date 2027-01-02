@@ -54,6 +54,9 @@ class LeaveController extends Controller
                 'id' => $t->id,
                 'name' => $t->display_name,
                 'annual_days' => (float) $t->annual_days,
+                'accrual_mode' => $t->accrual_mode?->value ?? 'yearly',
+                'carry_over' => (bool) $t->carry_over,
+                'max_carry_over_days' => $t->max_carry_over_days !== null ? (float) $t->max_carry_over_days : null,
                 'requires_approval' => (bool) $t->requires_approval,
                 'deducts_balance' => (bool) $t->deducts_balance,
             ]);

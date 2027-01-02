@@ -5,15 +5,18 @@ namespace Tests\Feature;
 use App\Enums\AttendanceStatus;
 use App\Models\AttendanceRecord;
 use App\Models\Department;
+use App\Models\DeviceToken;
 use App\Models\Employee;
 use App\Models\EmployeeLeaveBalance;
 use App\Models\LeaveAnnouncement;
 use App\Models\LeaveType;
 use App\Models\User;
 use App\Services\Leave\LeaveAnnouncementService;
+use App\Services\Notifications\PushSender;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Http;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -272,5 +275,110 @@ class LeaveAnnouncementTest extends TestCase
 
         $this->assertSame(2, $announcement->records_count);
         $this->assertSame(2, AttendanceRecord::query()->where('leave_announcement_id', $announcement->id)->count());
+    }
+
+    public function test_publishing_an_announcement_notifies_targets_even_without_attendance(): void
+    {
+        $admin = User::where('email', 'admin@maggadit.ly')->firstOrFail();
+        $user = User::query()->create([
+            'name' => 'أحمد الإنتاج',
+            'email' => 'ahmed.notify@example.test',
+            'password' => bcrypt('password'),
+        ]);
+        $this->first->update(['user_id' => $user->id]);
+
+        $outsiderUser = User::query()->create([
+            'name' => 'منى المالية',
+            'email' => 'mona.notify@example.test',
+            'password' => bcrypt('password'),
+        ]);
+        $this->outsider->update(['user_id' => $outsiderUser->id]);
+
+        $this->actingAs($admin)->post('/admin/announcements', [
+            'title_ar' => 'إعلان عام',
+            'body_ar' => 'اجتماع عام يوم الخميس',
+            'start_date' => '2026-03-02',
+            'end_date' => '2026-03-02',
+            'target_type' => LeaveAnnouncement::TARGET_DEPARTMENTS,
+            'departments' => [$this->production->id],
+            'marks_attendance' => 0,
+            'notify_employees' => 1,
+        ])->assertRedirect();
+
+        $announcement = LeaveAnnouncement::query()->firstOrFail();
+
+        $this->assertNotNull($announcement->notified_at);
+        $this->assertSame(1, $user->notifications()->count());
+        $this->assertDatabaseHas('notifications', [
+            'notifiable_id' => $user->id,
+            'type' => 'announcement',
+        ]);
+        $this->assertDatabaseMissing('notifications', ['notifiable_id' => $outsiderUser->id]);
+        $this->assertDatabaseCount('attendance_records', 0);
+
+        // Publishing again (apply) must not duplicate the notification.
+        app(LeaveAnnouncementService::class)->apply($announcement);
+        $this->assertSame(1, $user->notifications()->count());
+    }
+
+    public function test_announcement_is_pushed_externally_with_sound(): void
+    {
+        config([
+            'services.fcm.project_id' => 'maggadit-hr',
+            'services.fcm.service_account' => [
+                'type' => 'service_account',
+                'project_id' => 'maggadit-hr',
+                'client_email' => 'push@maggadit-hr.iam.gserviceaccount.com',
+                'private_key' => $this->privateKey(),
+            ],
+        ]);
+
+        $user = User::query()->create([
+            'name' => 'أحمد الإنتاج',
+            'email' => 'ahmed.push@example.test',
+            'password' => bcrypt('password'),
+        ]);
+        $this->first->update(['user_id' => $user->id]);
+
+        DeviceToken::query()->create([
+            'user_id' => $user->id,
+            'token' => 'announcement-device',
+            'platform' => 'android',
+        ]);
+
+        Http::fake([
+            'https://oauth2.googleapis.com/token' => Http::response(['access_token' => 'ya29.test', 'expires_in' => 3600]),
+            'https://fcm.googleapis.com/*' => Http::response(['name' => 'projects/maggadit-hr/messages/9']),
+        ]);
+
+        $announcement = $this->announcement([
+            'target_type' => LeaveAnnouncement::TARGET_EMPLOYEES,
+            'end_date' => '2026-03-02',
+        ]);
+        $announcement->employees()->sync([$this->first->id]);
+
+        app(LeaveAnnouncementService::class)->apply($announcement);
+
+        Http::assertSent(function ($request) {
+            if (! str_contains($request->url(), 'fcm.googleapis.com')) {
+                return false;
+            }
+
+            $message = $request['message'];
+
+            return $message['token'] === 'announcement-device'
+                && $message['data']['type'] === 'announcement'
+                && $message['android']['notification']['channel_id'] === PushSender::ANDROID_CHANNEL_ID
+                && $message['android']['notification']['sound'] === 'default'
+                && $message['apns']['payload']['aps']['sound'] === 'default';
+        });
+    }
+
+    private function privateKey(): string
+    {
+        $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+        openssl_pkey_export($key, $private);
+
+        return $private;
     }
 }

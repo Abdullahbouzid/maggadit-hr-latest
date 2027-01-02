@@ -20,7 +20,9 @@ class LeaveRequestDemoSeeder extends Seeder
 
         $service = app(LeaveRequestService::class);
         $types = LeaveType::query()->orderBy('sort_order')->get();
-        $employees = Employee::query()->orderBy('employee_number')->limit(4)->get();
+        // Skip the four manager accounts so the demo requests exercise the
+        // manager → HR chain with employees that have a direct manager.
+        $employees = Employee::query()->orderBy('employee_number')->skip(4)->limit(4)->get();
 
         $plans = [
             ['offset' => 20, 'days' => 5, 'type' => 0],

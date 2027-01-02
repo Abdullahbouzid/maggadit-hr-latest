@@ -3,8 +3,10 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'core/i18n/app_l10n.dart';
+import 'core/notifications/push_service.dart';
 import 'core/theme/app_colors.dart';
 import 'core/widgets/brand_logo.dart';
+import 'core/widgets/notification_permission_dialog.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/login_screen.dart';
 import 'features/shell/app_shell.dart';
@@ -84,8 +86,24 @@ class _PhoneFrame extends StatelessWidget {
   }
 }
 
-class _RootGate extends StatelessWidget {
+class _RootGate extends StatefulWidget {
   const _RootGate();
+
+  @override
+  State<_RootGate> createState() => _RootGateState();
+}
+
+class _RootGateState extends State<_RootGate> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _askNotifications());
+  }
+
+  Future<void> _askNotifications() async {
+    if (!mounted) return;
+    await maybeAskNotificationPermission(context, context.read<PushService>());
+  }
 
   @override
   Widget build(BuildContext context) {

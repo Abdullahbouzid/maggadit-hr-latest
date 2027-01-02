@@ -209,5 +209,25 @@ class DemoDataSeeder extends Seeder
                 $locations[$location]->id => ['is_primary' => true],
             ]);
         }
+
+        $branchManager = Employee::query()->where('employee_number', 'MGD-0003')->value('id');
+        $hrSpecialist = Employee::query()->where('employee_number', 'MGD-0002')->value('id');
+
+        $managers = [
+            'MGD-0005' => $branchManager,
+            'MGD-0007' => $branchManager,
+            'MGD-0009' => $branchManager,
+            'MGD-0011' => $branchManager,
+            'MGD-0006' => $hrSpecialist,
+            'MGD-0008' => $hrSpecialist,
+            'MGD-0010' => $hrSpecialist,
+            'MGD-0012' => $hrSpecialist,
+        ];
+
+        foreach ($managers as $number => $managerId) {
+            if ($managerId !== null) {
+                Employee::query()->where('employee_number', $number)->update(['manager_id' => $managerId]);
+            }
+        }
     }
 }

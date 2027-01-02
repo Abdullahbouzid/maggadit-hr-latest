@@ -5,9 +5,11 @@ namespace App\Filament\Resources\LeaveTypes;
 use App\Filament\Resources\LeaveTypes\Pages\CreateLeaveType;
 use App\Filament\Resources\LeaveTypes\Pages\EditLeaveType;
 use App\Filament\Resources\LeaveTypes\Pages\ListLeaveTypes;
+use App\Enums\LeaveAccrualMode;
 use App\Models\LeaveType;
 use BackedEnum;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
@@ -42,6 +44,8 @@ class LeaveTypeResource extends Resource
                     TextInput::make('name_ar')->label('الاسم (عربي)')->required(),
                     TextInput::make('name_en')->label('الاسم (إنجليزي)'),
                     TextInput::make('annual_days')->label('الرصيد السنوي (أيام)')->numeric()->minValue(0)->default(0),
+                    Select::make('accrual_mode')->label('طريقة الاستحقاق')
+                        ->options(LeaveAccrualMode::class)->default(LeaveAccrualMode::Yearly->value)->native(false),
                     TextInput::make('max_carry_over_days')->label('الحد الأقصى للترحيل (أيام)')->numeric()->minValue(0),
                     TextInput::make('sort_order')->label('الترتيب')->numeric()->default(0),
                 ]),
@@ -65,6 +69,7 @@ class LeaveTypeResource extends Resource
                 TextColumn::make('name_ar')->label('نوع الإجازة')->searchable()->sortable()->weight('bold'),
                 TextColumn::make('code')->label('الرمز')->toggleable(),
                 TextColumn::make('annual_days')->label('الرصيد السنوي')->suffix(' يوم'),
+                TextColumn::make('accrual_mode')->label('الاستحقاق')->badge(),
                 IconColumn::make('requires_approval')->label('موافقة')->boolean(),
                 IconColumn::make('deducts_balance')->label('خصم')->boolean(),
                 IconColumn::make('counts_holidays')->label('عطلات')->boolean()->toggleable(),

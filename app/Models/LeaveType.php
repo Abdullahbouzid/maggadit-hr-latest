@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\LeaveAccrualMode;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -19,6 +20,7 @@ class LeaveType extends Model
         'name_ar',
         'name_en',
         'annual_days',
+        'accrual_mode',
         'requires_approval',
         'deducts_balance',
         'carry_over',
@@ -34,6 +36,7 @@ class LeaveType extends Model
     {
         return [
             'annual_days' => 'decimal:2',
+            'accrual_mode' => LeaveAccrualMode::class,
             'max_carry_over_days' => 'decimal:2',
             'requires_approval' => 'boolean',
             'deducts_balance' => 'boolean',
