@@ -138,6 +138,42 @@ class PushService {
     }
   }
 
+  /// Request notification permission on first app launch (before sign-in),
+  /// so the OS can later display push notifications for announcements,
+  /// leave decisions and attendance events. Safe to call repeatedly.
+  static Future<void> requestPermissionOnFirstLaunch() async {
+    if (kIsWeb) return;
+    try {
+      await _initLocal();
+      await _local
+          .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+          >()
+          ?.requestNotificationsPermission();
+
+      try {
+        if (Firebase.apps.isEmpty) {
+          await Firebase.initializeApp();
+        }
+        await FirebaseMessaging.instance.requestPermission(
+          alert: true,
+          badge: true,
+          sound: true,
+        );
+        await FirebaseMessaging.instance
+            .setForegroundNotificationPresentationOptions(
+          alert: true,
+          badge: true,
+          sound: true,
+        );
+      } catch (_) {
+        // Firebase not configured in this build; permission prompt skipped.
+      }
+    } catch (e) {
+      debugPrint('push.permission.request_failed: $e');
+    }
+  }
+
   /// Call after sign-in (and after session restore): asks for permission,
   /// registers the FCM token and starts listening for messages.
   Future<void> start() async {

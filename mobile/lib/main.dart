@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -56,4 +58,8 @@ Future<void> main() async {
       child: const MaggaditApp(),
     ),
   );
+
+  // Ask for notification permission on first launch so announcements and
+  // attendance/leave pushes can reach the lock screen.
+  unawaited(PushService.requestPermissionOnFirstLaunch());
 }
