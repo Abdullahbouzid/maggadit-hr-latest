@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../core/api/api_exception.dart';
+import '../core/notifications/push_service.dart';
 import '../core/storage/session_store.dart';
 import '../models/hr_models.dart';
 import '../repositories/hr_repository.dart';
@@ -8,10 +11,11 @@ import '../repositories/hr_repository.dart';
 enum AuthStatus { booting, signedOut, signedIn }
 
 class AuthState extends ChangeNotifier {
-  AuthState(this._repo, this._store);
+  AuthState(this._repo, this._store, {PushService? push}) : _push = push;
 
   final HrRepository _repo;
   final SessionStore _store;
+  final PushService? _push;
 
   AuthStatus _status = AuthStatus.booting;
   Employee? _employee;
@@ -55,6 +59,7 @@ class AuthState extends ChangeNotifier {
     _employee = Employee.fromJson(cached);
     _status = AuthStatus.signedIn;
     notifyListeners();
+    unawaited(_push?.start());
 
     try {
       final fresh = await _repo.me();
@@ -81,6 +86,7 @@ class AuthState extends ChangeNotifier {
       _status = AuthStatus.signedIn;
       notifyListeners();
       await _registerPushToken();
+      unawaited(_push?.start());
       return true;
     } on ApiException catch (e) {
       _error = e.message;
@@ -109,6 +115,7 @@ class AuthState extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    await _push?.stop();
     try {
       await _repo.logout();
     } catch (_) {

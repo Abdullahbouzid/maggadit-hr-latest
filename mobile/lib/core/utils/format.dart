@@ -24,6 +24,18 @@ String formatMonthYear(DateTime value) =>
 
 String formatIsoDate(DateTime value) => DateFormat('yyyy-MM-dd').format(value);
 
+/// 18/12/2026 — used by the leave date inputs (matches the mockup).
+String formatSlashDate(DateTime value) => DateFormat('dd/MM/yyyy').format(value);
+
+/// "18 – 22 ديسمبر" or "18 ديسمبر" when the range is a single day.
+String formatDayRange(DateTime start, DateTime end) {
+  final endLabel = DateFormat('d MMMM', _localeCode()).format(end);
+  if (start.year == end.year && start.month == end.month && start.day == end.day) {
+    return endLabel;
+  }
+  return '${start.day} – $endLabel';
+}
+
 /// "3 س 20 د" in Arabic, "3 h 20 m" in English — used for durations.
 String minutesLabel(int minutes) {
   final hourUnit = _isArabic ? 'س' : 'h';

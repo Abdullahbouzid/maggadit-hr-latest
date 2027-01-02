@@ -169,18 +169,28 @@ class HrRepository {
     required String unit,
     String? reason,
     double? hours,
+    List<int>? attachmentBytes,
+    String? attachmentName,
   }) async {
-    final body = await _api.post(
-      '/leaves',
-      body: {
-        'leave_type_id': leaveTypeId,
-        'start_date': startDate,
-        'end_date': endDate,
-        'unit': unit,
-        if (hours != null) 'hours': hours,
-        if (reason != null && reason.isNotEmpty) 'reason': reason,
-      },
-    );
+    final fields = <String, dynamic>{
+      'leave_type_id': leaveTypeId,
+      'start_date': startDate,
+      'end_date': endDate,
+      'unit': unit,
+      if (hours != null) 'hours': hours,
+      if (reason != null && reason.isNotEmpty) 'reason': reason,
+    };
+
+    final body = attachmentBytes != null && attachmentName != null
+        ? await _api.postMultipart(
+            '/leaves',
+            fields: fields.map((key, value) => MapEntry(key, '$value')),
+            fileField: 'attachment',
+            bytes: attachmentBytes,
+            fileName: attachmentName,
+          )
+        : await _api.post('/leaves', body: fields);
+
     return LeaveRequestItem.fromJson(body['data'] as Map<String, dynamic>);
   }
 

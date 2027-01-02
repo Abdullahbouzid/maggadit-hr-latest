@@ -124,6 +124,10 @@ class LeaveController extends Controller
 
     private function payload(LeaveRequest $leave): array
     {
+        $leave->loadMissing(['leaveType', 'decidedBy', 'approvals.approver']);
+
+        $status = $leave->status instanceof LeaveRequestStatus ? $leave->status : null;
+
         return [
             'id' => $leave->id,
             'leave_type' => $leave->leaveType?->display_name,
@@ -133,9 +137,23 @@ class LeaveController extends Controller
             'days' => (float) $leave->days,
             'hours' => $leave->hours !== null ? (float) $leave->hours : null,
             'reason' => $leave->reason,
-            'status' => $leave->status instanceof LeaveRequestStatus ? $leave->status->value : $leave->status,
-            'status_label' => $leave->status instanceof LeaveRequestStatus ? $leave->status->getLabel() : null,
+            'status' => $status?->value ?? $leave->status,
+            'status_label' => $status?->getLabel(),
             'decision_notes' => $leave->decision_notes,
+            'decided_by_name' => $leave->decidedBy?->name,
+            'decided_at' => $leave->decided_at?->toIso8601String(),
+            'has_attachment' => $leave->attachment_path !== null,
+            'can_cancel' => in_array($status, [LeaveRequestStatus::Pending, LeaveRequestStatus::Approved], true),
+            'approvals' => $leave->approvals
+                ->sortBy('level')
+                ->map(fn ($approval) => [
+                    'level' => (int) $approval->level,
+                    'status' => $approval->status,
+                    'approver_name' => $approval->approver?->name,
+                    'notes' => $approval->notes,
+                    'acted_at' => $approval->acted_at?->toIso8601String(),
+                ])
+                ->values(),
             'submitted_at' => $leave->submitted_at?->toIso8601String(),
         ];
     }

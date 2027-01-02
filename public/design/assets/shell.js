@@ -69,7 +69,7 @@
   if (sidebar) {
     sidebar.innerHTML =
       '<a class="brand" href="dashboard.html">' +
-        '<img class="brand-logo" src="../assets/logo-mark-white.png" alt="Maggadit">' +
+        '<img class="brand-logo" src="../assets/logo-mark-white.svg" alt="Maggadit">' +
         '<div><div class="brand-name">Maggadit Attendance</div>' +
         '<div class="brand-sub">ماغاديت للصناعات الغذائية</div></div>' +
       "</a>" +

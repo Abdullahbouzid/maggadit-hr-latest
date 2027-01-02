@@ -4,12 +4,20 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Push notifications stay dormant until the Firebase config file is dropped
+// into app/ (see docs/push-notifications.md).
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "ly.maggadit.maggadit_hr"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23.x (push notifications) requires API 37.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -46,4 +54,9 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // Required by flutter_local_notifications for java.time on older Android versions.
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }

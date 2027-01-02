@@ -20,6 +20,7 @@ class GeofenceMap extends StatelessWidget {
     required this.inside,
     this.hasFix = true,
     this.height = 208,
+    this.borderRadius = const BorderRadius.all(Radius.circular(18)),
   });
 
   final int radiusM;
@@ -31,11 +32,12 @@ class GeofenceMap extends StatelessWidget {
   final bool inside;
   final bool hasFix;
   final double height;
+  final BorderRadius borderRadius;
 
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: borderRadius,
       child: SizedBox(
         height: height,
         width: double.infinity,

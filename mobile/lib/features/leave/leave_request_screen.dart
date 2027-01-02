@@ -1,14 +1,17 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:provider/provider.dart';
-import '../../core/i18n/app_l10n.dart';
-import '../../core/i18n/tr_text.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/i18n/app_l10n.dart';
+import '../../core/i18n/tr_text.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/format.dart';
+import '../../core/widgets/m_badge.dart';
 import '../../core/widgets/m_card.dart';
 import '../../core/widgets/m_header.dart';
 import '../../models/hr_models.dart';
+import '../../state/auth_state.dart';
 import '../../state/leave_state.dart';
 
 class LeaveRequestScreen extends StatefulWidget {
@@ -19,6 +22,9 @@ class LeaveRequestScreen extends StatefulWidget {
 }
 
 class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
+  static const _maxAttachmentBytes = 5 * 1024 * 1024;
+  static const _allowedExtensions = ['pdf', 'jpg', 'jpeg', 'png'];
+
   final _reason = TextEditingController();
   final _hours = TextEditingController(text: '4');
 
@@ -27,6 +33,8 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
   DateTime _end = DateTime.now().add(const Duration(days: 1));
   String _unit = 'days';
   String? _error;
+  String? _attachmentName;
+  List<int>? _attachmentBytes;
 
   @override
   void initState() {
@@ -34,7 +42,7 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final state = context.read<LeaveState>();
       if (state.types.isEmpty) state.load();
-      if (state.types.isNotEmpty) {
+      if (state.types.isNotEmpty && _type == null) {
         setState(() => _type = state.types.first);
       }
     });
@@ -45,6 +53,17 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
     _reason.dispose();
     _hours.dispose();
     super.dispose();
+  }
+
+  double get _dailyHours =>
+      context.read<AuthState>().employee?.dailyHours ?? 8;
+
+  void _setUnit(String unit) {
+    setState(() {
+      _unit = unit;
+      if (unit == 'half_day') _end = _start;
+      if (unit == 'hours' && _end.isBefore(_start)) _end = _start;
+    });
   }
 
   Future<void> _pickDate({required bool start}) async {
@@ -69,9 +88,74 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
         _start = picked;
         if (_end.isBefore(_start)) _end = _start;
       } else {
-        _end = picked;
+        _end = picked.isBefore(_start) ? _start : picked;
       }
     });
+  }
+
+  Future<void> _pickAttachment() async {
+    try {
+      final file = await FilePicker.pickFile(
+        type: FileType.custom,
+        allowedExtensions: _allowedExtensions,
+      );
+      if (file == null) return;
+      final name = file.name;
+      final ext = (file.extension ?? '').toLowerCase();
+      if (!_allowedExtensions.contains(ext)) {
+        setState(() => _error = 'نوع الملف غير مدعوم. المسموح: PDF أو صورة.');
+        return;
+      }
+      final size = await file.length() ?? 0;
+      if (size > _maxAttachmentBytes) {
+        setState(() => _error = 'حجم الملف أكبر من 5MB.');
+        return;
+      }
+      final bytes = await file.readAsBytes();
+      if (!mounted) return;
+      setState(() {
+        _attachmentName = name;
+        _attachmentBytes = bytes;
+        _error = null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _error = 'تعذّر اختيار الملف. أعد المحاولة.');
+    }
+  }
+
+  /// Working days preview for the selected range (Friday/Saturday weekend).
+  /// The server recomputes the final count using the employee's schedule and
+  /// official holidays.
+  double get _requestedDays {
+    if (_unit == 'half_day') return 0.5;
+    if (_unit == 'hours') {
+      final hours = double.tryParse(_hours.text) ?? 0;
+      return _dailyHours <= 0 ? 0 : hours / _dailyHours;
+    }
+
+    var count = 0;
+    var cursor = DateTime(_start.year, _start.month, _start.day);
+    final last = DateTime(_end.year, _end.month, _end.day);
+    while (!cursor.isAfter(last)) {
+      if (cursor.weekday != DateTime.friday &&
+          cursor.weekday != DateTime.saturday) {
+        count++;
+      }
+      cursor = cursor.add(const Duration(days: 1));
+    }
+    return count.toDouble();
+  }
+
+  String get _summaryLabel {
+    if (_unit == 'half_day') return 'نصف يوم';
+    if (_unit == 'hours') {
+      final hours = double.tryParse(_hours.text) ?? 0;
+      return '${numberLabel(hours)} ساعة';
+    }
+    final days = _requestedDays;
+    if (days <= 0) return 'لا توجد أيام عمل في الفترة';
+    return '${numberLabel(days)} ${days == 1 ? 'يوم عمل' : 'أيام عمل'}';
   }
 
   Future<void> _submit() async {
@@ -84,16 +168,26 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
       setState(() => _error = 'أدخل عدد ساعات صحيحاً.');
       return;
     }
+    if (_unit != 'hours' && _requestedDays <= 0) {
+      setState(() => _error = 'الفترة المحددة لا تحتوي على أيام عمل.');
+      return;
+    }
+    if (_reason.text.trim().isEmpty) {
+      setState(() => _error = 'اذكر سبب الإجازة.');
+      return;
+    }
     setState(() => _error = null);
 
     try {
       await state.submit(
         leaveTypeId: _type!.id,
         startDate: _start,
-        endDate: _unit == 'hours' ? _start : _end,
+        endDate: _unit == 'hours' || _unit == 'half_day' ? _start : _end,
         unit: _unit,
         reason: _reason.text.trim(),
         hours: _unit == 'hours' ? double.tryParse(_hours.text) : null,
+        attachmentBytes: _attachmentBytes,
+        attachmentName: _attachmentName,
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -115,155 +209,73 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
     final balance = state.balances
         .where((b) => b.typeId == _type?.id)
         .firstOrNull;
+    final remainingAfter = balance == null
+        ? null
+        : (balance.balanceDays - _requestedDays);
+    final deducts = _type?.deductsBalance ?? true;
+    final hasEnough = remainingAfter != null && remainingAfter >= 0;
 
     return Scaffold(
+      backgroundColor: AppColors.bg,
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
           MHeader(
-            title: 'طلب إجازة جديدة',
-            subtitle: 'سيُخصم الرصيد عند الاعتماد فقط',
+            title: 'طلب إجازة',
+            subtitle: balance == null
+                ? 'سيُخصم الرصيد عند الاعتماد فقط'
+                : 'الرصيد المتاح: ${numberLabel(balance.balanceDays)} يوم',
             showBack: true,
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (balance != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 14),
-                    child: MCard(
-                      color: AppColors.brand50,
-                      borderColor: AppColors.brand100,
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.account_balance_wallet_outlined,
-                            size: 18,
-                            color: AppColors.brand600,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'رصيدك من ${balance.type}',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: AppColors.brand700,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            '${numberLabel(balance.balanceDays)} يوم',
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.brand700,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                const MSectionHeader(title: 'نوع الإجازة'),
-                DropdownButtonFormField<LeaveTypeOption>(
-                  initialValue: _type,
-                  isExpanded: true,
-                  decoration: const InputDecoration(
-                    prefixIcon: Icon(
-                      Icons.event_available_outlined,
-                      size: 19,
-                      color: AppColors.ink400,
-                    ),
-                  ),
-                  items: state.types
-                      .map(
-                        (type) => DropdownMenuItem(
-                          value: type,
-                          child: Text(
-                            type.name,
-                            style: const TextStyle(fontSize: 13),
-                          ),
+                const _FieldLabel('نوع الإجازة'),
+                if (state.types.isEmpty)
+                  const Text(
+                    'لا توجد أنواع إجازات متاحة حالياً.',
+                    style: TextStyle(fontSize: 12, color: AppColors.ink400),
+                  )
+                else
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 8,
+                    children: [
+                      for (final type in state.types)
+                        _ChoiceChip(
+                          label: _shortTypeName(type.name),
+                          selected: type.id == _type?.id,
+                          onTap: () => setState(() => _type = type),
                         ),
-                      )
-                      .toList(),
-                  onChanged: (value) => setState(() => _type = value),
-                ),
-                const SizedBox(height: 16),
-                const MSectionHeader(title: 'مدة الإجازة'),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _UnitChip(
-                        label: 'أيام',
-                        value: 'days',
-                        group: _unit,
-                        onTap: (v) => setState(() => _unit = v),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _UnitChip(
-                        label: 'نصف يوم',
-                        value: 'half_day',
-                        group: _unit,
-                        onTap: (v) => setState(() => _unit = v),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _UnitChip(
-                        label: 'ساعات',
-                        value: 'hours',
-                        group: _unit,
-                        onTap: (v) => setState(() => _unit = v),
-                      ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
                 const SizedBox(height: 14),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _DateField(
-                        label: _unit == 'hours' ? 'التاريخ' : 'من تاريخ',
-                        value: formatDate(_start),
-                        onTap: () => _pickDate(start: true),
-                      ),
-                    ),
-                    if (_unit != 'hours') ...[
-                      const SizedBox(width: 10),
+                if (_unit == 'hours')
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
                       Expanded(
                         child: _DateField(
-                          label: 'إلى تاريخ',
-                          value: formatDate(_end),
-                          onTap: () => _pickDate(start: false),
+                          label: 'التاريخ',
+                          value: formatSlashDate(_start),
+                          onTap: () => _pickDate(start: true),
                         ),
                       ),
-                    ] else ...[
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 9),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Padding(
-                              padding: EdgeInsets.only(bottom: 6),
-                              child: Text(
-                                'عدد الساعات',
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.ink600,
-                                ),
-                              ),
-                            ),
+                            const _FieldLabel('عدد الساعات'),
                             TextField(
                               controller: _hours,
                               keyboardType:
                                   const TextInputType.numberWithOptions(
                                     decimal: true,
                                   ),
+                              onChanged: (_) => setState(() {}),
                               decoration: const InputDecoration(
                                 suffixText: 'ساعة',
                               ),
@@ -272,10 +284,92 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
                         ),
                       ),
                     ],
-                  ],
+                  )
+                else if (_unit == 'half_day')
+                  _DateField(
+                    label: 'تاريخ الإجازة',
+                    value: formatSlashDate(_start),
+                    onTap: () => _pickDate(start: true),
+                  )
+                else
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _DateField(
+                          label: 'من تاريخ',
+                          value: formatSlashDate(_start),
+                          onTap: () => _pickDate(start: true),
+                        ),
+                      ),
+                      const SizedBox(width: 9),
+                      Expanded(
+                        child: _DateField(
+                          label: 'إلى تاريخ',
+                          value: formatSlashDate(_end),
+                          onTap: () => _pickDate(start: false),
+                        ),
+                      ),
+                    ],
+                  ),
+                const SizedBox(height: 12),
+                MCard(
+                  color: AppColors.brand50,
+                  borderColor: AppColors.brand200,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 13,
+                    vertical: 11,
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.calendar_month_rounded,
+                        size: 16,
+                        color: AppColors.brand700,
+                      ),
+                      const SizedBox(width: 7),
+                      Expanded(
+                        child: Text(
+                          _summaryLabel,
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.brand700,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        _unit == 'half_day'
+                            ? formatSlashDate(_start)
+                            : formatDayRange(
+                                _start,
+                                _unit == 'hours' ? _start : _end,
+                              ),
+                        style: const TextStyle(
+                          fontSize: 10.5,
+                          color: AppColors.ink500,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 16),
-                const MSectionHeader(title: 'سبب الإجازة'),
+                const SizedBox(height: 12),
+                _SwitchCard(
+                  title: 'إجازة نصف يوم',
+                  subtitle:
+                      'تخصم ${numberLabel(_dailyHours / 2)} ساعات من الرصيد',
+                  value: _unit == 'half_day',
+                  onChanged: (value) =>
+                      _setUnit(value ? 'half_day' : 'days'),
+                ),
+                const SizedBox(height: 8),
+                _SwitchCard(
+                  title: 'إجازة بالساعات',
+                  subtitle: 'حدد عدد الساعات المطلوبة بدل الأيام الكاملة',
+                  value: _unit == 'hours',
+                  onChanged: (value) => _setUnit(value ? 'hours' : 'days'),
+                ),
+                const SizedBox(height: 12),
+                const _FieldLabel('سبب الإجازة'),
                 TextField(
                   controller: _reason,
                   maxLines: 3,
@@ -283,41 +377,66 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
                     hintText: context.tr('اكتب سبباً موجزاً…'),
                   ),
                 ),
-                const SizedBox(height: 14),
-                Container(
-                  padding: const EdgeInsets.all(11),
-                  decoration: BoxDecoration(
-                    color: AppColors.info100,
-                    borderRadius: BorderRadius.circular(11),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(
-                        Icons.attachment_rounded,
-                        size: 16,
-                        color: AppColors.info600,
-                      ),
-                      SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'يمكن إرفاق مستند (تقرير طبي مثلاً) من تطبيق الإصدار الكامل عبر رفع الملفات.',
-                          style: TextStyle(
-                            fontSize: 10.5,
-                            color: AppColors.info600,
-                            height: 1.5,
+                const SizedBox(height: 12),
+                _AttachmentCard(
+                  fileName: _attachmentName,
+                  onPick: _pickAttachment,
+                  onClear: () => setState(() {
+                    _attachmentName = null;
+                    _attachmentBytes = null;
+                  }),
+                ),
+                if (balance != null) ...[
+                  const SizedBox(height: 12),
+                  MCard(
+                    padding: const EdgeInsets.all(13),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'الرصيد بعد الاعتماد',
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  color: AppColors.ink400,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${numberLabel(remainingAfter!.clamp(0, double.infinity))} يوم',
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ),
-                    ],
+                        MBadge(
+                          !deducts
+                              ? 'لا يخصم من الرصيد'
+                              : (hasEnough
+                                    ? 'الرصيد كافٍ'
+                                    : 'الرصيد غير كافٍ'),
+                          tone: !deducts
+                              ? BadgeTone.info
+                              : (hasEnough
+                                    ? BadgeTone.success
+                                    : BadgeTone.danger),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
+                ],
                 if (_error != null) ...[
                   const SizedBox(height: 12),
                   Container(
                     padding: const EdgeInsets.all(11),
                     decoration: BoxDecoration(
                       color: AppColors.danger100,
-                      borderRadius: BorderRadius.circular(11),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
                       children: [
@@ -340,24 +459,25 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
                     ),
                   ),
                 ],
-                const SizedBox(height: 18),
-                FilledButton(
+                const SizedBox(height: 14),
+                FilledButton.icon(
                   onPressed: state.submitting ? null : _submit,
-                  child: state.submitting
+                  icon: state.submitting
                       ? const SizedBox(
-                          width: 20,
-                          height: 20,
+                          width: 18,
+                          height: 18,
                           child: CircularProgressIndicator(
                             strokeWidth: 2.2,
                             color: Colors.white,
                           ),
                         )
-                      : const Text('تقديم الطلب'),
+                      : const Icon(Icons.send_rounded, size: 18),
+                  label: const Text('إرسال الطلب'),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 9),
                 const Center(
                   child: Text(
-                    'المسار: المدير المباشر ← الموارد البشرية',
+                    'سيُرسل الطلب إلى المدير المباشر ثم الموارد البشرية',
                     style: TextStyle(fontSize: 10.5, color: AppColors.ink400),
                   ),
                 ),
@@ -368,44 +488,204 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
       ),
     );
   }
+
+  String _shortTypeName(String name) {
+    var value = name.trim();
+    if (value.startsWith('إجازة ')) value = value.substring(6);
+    if (value.startsWith('اجازة ')) value = value.substring(6);
+    return value;
+  }
 }
 
-class _UnitChip extends StatelessWidget {
-  const _UnitChip({
+class _FieldLabel extends StatelessWidget {
+  const _FieldLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Text(
+        text,
+        style: const TextStyle(
+          fontSize: 11.5,
+          fontWeight: FontWeight.w700,
+          color: AppColors.ink600,
+        ),
+      ),
+    );
+  }
+}
+
+class _ChoiceChip extends StatelessWidget {
+  const _ChoiceChip({
     required this.label,
-    required this.value,
-    required this.group,
+    required this.selected,
     required this.onTap,
   });
 
   final String label;
-  final String value;
-  final String group;
-  final ValueChanged<String> onTap;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final active = group == value;
     return GestureDetector(
-      onTap: () => onTap(value),
+      onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 11),
-        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
-          color: active ? AppColors.brand100 : AppColors.white,
-          borderRadius: BorderRadius.circular(11),
+          color: selected ? AppColors.brand500 : AppColors.white,
+          borderRadius: BorderRadius.circular(99),
           border: Border.all(
-            color: active ? AppColors.brand300 : AppColors.ink150,
+            color: selected ? AppColors.brand500 : AppColors.ink150,
           ),
         ),
         child: Text(
           label,
           style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-            color: active ? AppColors.brand700 : AppColors.ink500,
+            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
+            color: selected ? Colors.white : AppColors.ink600,
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _SwitchCard extends StatelessWidget {
+  const _SwitchCard({
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String title;
+  final String subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return MCard(
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    fontSize: 10.5,
+                    color: AppColors.ink400,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Transform.scale(
+            scale: 0.82,
+            child: Switch(
+              value: value,
+              onChanged: onChanged,
+              activeTrackColor: AppColors.brand500,
+              inactiveTrackColor: AppColors.ink200,
+              thumbColor: WidgetStateProperty.all(Colors.white),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AttachmentCard extends StatelessWidget {
+  const _AttachmentCard({
+    required this.fileName,
+    required this.onPick,
+    required this.onClear,
+  });
+
+  final String? fileName;
+  final VoidCallback onPick;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final attached = fileName != null;
+    return MCard(
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+      onTap: attached ? null : onPick,
+      child: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: attached ? AppColors.success100 : AppColors.ink50,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(
+              attached ? Icons.check_rounded : Icons.attach_file_rounded,
+              size: 17,
+              color: attached ? AppColors.success600 : AppColors.ink500,
+            ),
+          ),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  attached ? fileName! : 'إرفاق مستند (اختياري)',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  attached ? 'اضغط على × للإزالة' : 'PDF أو صورة · حتى 5MB',
+                  style: const TextStyle(
+                    fontSize: 10,
+                    color: AppColors.ink400,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (attached)
+            IconButton(
+              onPressed: onClear,
+              visualDensity: VisualDensity.compact,
+              icon: const Icon(
+                Icons.close_rounded,
+                size: 18,
+                color: AppColors.ink400,
+              ),
+            )
+          else
+            const Icon(
+              Icons.upload_rounded,
+              size: 17,
+              color: AppColors.ink300,
+            ),
+        ],
       ),
     );
   }
@@ -427,31 +707,25 @@ class _DateField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 6),
-          child: Text(
-            label,
-            style: const TextStyle(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w700,
-              color: AppColors.ink600,
-            ),
-          ),
-        ),
+        _FieldLabel(label),
         InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(13),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+            height: 46,
+            padding: const EdgeInsets.symmetric(horizontal: 13),
             decoration: BoxDecoration(
               color: AppColors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.ink150),
+              borderRadius: BorderRadius.circular(13),
+              border: Border.all(color: AppColors.ink200),
             ),
             child: Row(
               children: [
                 Expanded(
-                  child: Text(value, style: const TextStyle(fontSize: 12.5)),
+                  child: Text(
+                    value,
+                    style: const TextStyle(fontSize: 13.5),
+                  ),
                 ),
                 const Icon(
                   Icons.calendar_month_outlined,

@@ -59,6 +59,32 @@ class ApiClient {
     );
   }
 
+  /// Multipart upload used by leave attachments (pdf / image up to 5 MB).
+  Future<Map<String, dynamic>> postMultipart(
+    String path, {
+    required Map<String, String> fields,
+    required String fileField,
+    required List<int> bytes,
+    required String fileName,
+  }) {
+    final uri = _uri(path);
+    return _send(() async {
+      final request = http.MultipartRequest('POST', uri)
+        ..headers.addAll({
+          'Accept': 'application/json',
+          'Accept-Language': activeL10n.code,
+          if (token != null) 'Authorization': 'Bearer $token',
+        })
+        ..fields.addAll(fields)
+        ..files.add(
+          http.MultipartFile.fromBytes(fileField, bytes, filename: fileName),
+        );
+
+      final streamed = await request.send();
+      return http.Response.fromStream(streamed);
+    });
+  }
+
   Uri _uri(String path, [Map<String, String>? query]) {
     final uri = Uri.parse('$baseUrl${path.startsWith('/') ? '' : '/'}$path');
     return query == null

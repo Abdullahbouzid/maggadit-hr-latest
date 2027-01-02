@@ -20,6 +20,11 @@ RES = MOBILE / "android/app/src/main/res"
 BRAND = MOBILE / "assets/branding"
 ADMIN_ASSETS = ROOT / "public/ui/assets"
 SRC = BRAND / "app_icon_source.png"
+# Splash uses the original full lockup (same artwork as BrandLogoPlate), on the
+# midpoint of the in-app auth gradient so native -> Flutter has no colour jump.
+LOGO_FULL = BRAND / "logo_full.png"
+SPLASH_BG = (46, 36, 56)  # #2E2438 = AppColors.brand900
+SPLASH_RADIUS_RATIO = 0.22
 
 CORNER_RATIO = 0.18
 BRAND_PURPLE = (138, 107, 174)  # --brand-500
@@ -168,10 +173,22 @@ def main() -> None:
         write_png(canvas, RES / f"drawable-{density}/ic_launcher_foreground.png")
 
     write_launcher_background(RES / "drawable/ic_launcher_background.xml", bg)
-    write_splash_color(RES / "values/colors.xml", bg)
+    write_splash_color(RES / "values/colors.xml", SPLASH_BG)
 
-    print("Native splash cover")
-    write_png(rounded(master, 1024), RES / "drawable-nodpi/splash_cover.png")
+    print("Native splash cover (logo_full on the brand plate)")
+    splash = Image.open(LOGO_FULL).convert("RGBA")
+    for density, size in {
+        "mdpi": 240, "hdpi": 360, "xhdpi": 480, "xxhdpi": 720, "xxxhdpi": 960,
+    }.items():
+        write_png(rounded(splash, size, SPLASH_RADIUS_RATIO), RES / f"drawable-{density}/splash_cover.png")
+    write_png(rounded(splash, 1024, SPLASH_RADIUS_RATIO), RES / "drawable-nodpi/splash_cover.png")
+
+    print("iOS launch images")
+    ios_launch = MOBILE / "ios/Runner/Assets.xcassets/LaunchImage.imageset"
+    for name, size in {
+        "LaunchImage.png": 240, "LaunchImage@2x.png": 480, "LaunchImage@3x.png": 720,
+    }.items():
+        write_png(rounded(splash, size, SPLASH_RADIUS_RATIO), ios_launch / name)
 
     print("Web / PWA icons")
     web = MOBILE / "web"

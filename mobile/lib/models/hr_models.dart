@@ -23,6 +23,8 @@ class WorkLocationInfo {
     this.isPrimary = false,
     this.maxAccuracyM = 100,
     this.accuracySlackM = 25,
+    this.city,
+    this.address,
   });
 
   final int id;
@@ -31,6 +33,13 @@ class WorkLocationInfo {
   final double longitude;
   final int radiusM;
   final bool isPrimary;
+  final String? city;
+  final String? address;
+
+  String get subtitle => [
+    if (city != null && city!.isNotEmpty) city!,
+    if (address != null && address!.isNotEmpty) address!,
+  ].join('، ');
 
   /// Highest GPS accuracy (metres) the server accepts for this site.
   final double maxAccuracyM;
@@ -49,6 +58,8 @@ class WorkLocationInfo {
         isPrimary: json['is_primary'] == true,
         maxAccuracyM: _toDouble(json['max_accuracy_m'], 100),
         accuracySlackM: _toInt(json['accuracy_slack_m'], 25),
+        city: json['city'] as String?,
+        address: json['address'] as String?,
       );
 
   Map<String, dynamic> toJson() => {
@@ -60,6 +71,8 @@ class WorkLocationInfo {
     'is_primary': isPrimary,
     'max_accuracy_m': maxAccuracyM,
     'accuracy_slack_m': accuracySlackM,
+    'city': city,
+    'address': address,
   };
 }
 
@@ -196,6 +209,60 @@ class AttendanceRecord {
       );
 }
 
+class TodaySchedule {
+  const TodaySchedule({
+    this.startTime = '',
+    this.endTime = '',
+    this.graceMinutes = 0,
+    this.breakMinutes = 0,
+    this.dailyMinutes = 480,
+    this.isWorkingDay = true,
+    this.canCheckIn = true,
+    this.lateAfter,
+  });
+
+  final String startTime;
+  final String endTime;
+  final int graceMinutes;
+  final int breakMinutes;
+  final int dailyMinutes;
+  final bool isWorkingDay;
+  final bool canCheckIn;
+
+  /// Time after which a check-in counts as late (schedule start + grace).
+  final String? lateAfter;
+
+  String get shiftLabel =>
+      startTime.isEmpty || endTime.isEmpty ? '—' : '$startTime – $endTime';
+
+  /// Minutes late for [time] against the schedule, 0 inside the grace period.
+  int lateMinutesAt(DateTime time) {
+    if (startTime.isEmpty) return 0;
+    final parts = startTime.split(':');
+    if (parts.length < 2) return 0;
+    final start = DateTime(
+      time.year,
+      time.month,
+      time.day,
+      int.tryParse(parts[0]) ?? 0,
+      int.tryParse(parts[1]) ?? 0,
+    ).add(Duration(minutes: graceMinutes));
+    final diff = time.difference(start).inMinutes;
+    return diff > 0 ? diff : 0;
+  }
+
+  factory TodaySchedule.fromJson(Map<String, dynamic> json) => TodaySchedule(
+    startTime: json['start_time'] as String? ?? '',
+    endTime: json['end_time'] as String? ?? '',
+    graceMinutes: _toInt(json['grace_minutes']),
+    breakMinutes: _toInt(json['break_minutes']),
+    dailyMinutes: _toInt(json['daily_minutes'], 480),
+    isWorkingDay: json['is_working_day'] != false,
+    canCheckIn: json['can_check_in'] != false,
+    lateAfter: json['late_after'] as String?,
+  );
+}
+
 class AttendanceToday {
   const AttendanceToday({
     this.record,
@@ -206,6 +273,7 @@ class AttendanceToday {
     this.requiresGeofenceCheckout = true,
     this.todayPermissions = const [],
     this.pendingMissedCheckout,
+    this.schedule,
   });
 
   final AttendanceRecord? record;
@@ -222,6 +290,9 @@ class AttendanceToday {
 
   /// A previous working day left without a check-out (forgotten punch).
   final MissedCheckoutInfo? pendingMissedCheckout;
+
+  /// The resolved shift rule for today (shift support, flexible hours…).
+  final TodaySchedule? schedule;
 
   List<WorkLocationInfo> get allowedLocations => workLocations.isNotEmpty
       ? workLocations
@@ -258,6 +329,9 @@ class AttendanceToday {
           ? MissedCheckoutInfo.fromJson(
               json['pending_missed_checkout'] as Map<String, dynamic>,
             )
+          : null,
+      schedule: json['schedule'] is Map<String, dynamic>
+          ? TodaySchedule.fromJson(json['schedule'] as Map<String, dynamic>)
           : null,
     );
   }
@@ -514,6 +588,35 @@ class LeaveTypeOption {
       );
 }
 
+class LeaveApprovalStep {
+  const LeaveApprovalStep({
+    required this.level,
+    required this.status,
+    this.approverName,
+    this.actedAt,
+    this.notes,
+  });
+
+  final int level;
+  final String status;
+  final String? approverName;
+  final DateTime? actedAt;
+  final String? notes;
+
+  bool get isApproved => status == 'approved';
+  bool get isRejected => status == 'rejected';
+  bool get isPending => status == 'pending';
+
+  factory LeaveApprovalStep.fromJson(Map<String, dynamic> json) =>
+      LeaveApprovalStep(
+        level: _toInt(json['level'], 1),
+        status: json['status'] as String? ?? 'pending',
+        approverName: json['approver_name'] as String?,
+        actedAt: _parseDate(json['acted_at']),
+        notes: json['notes'] as String?,
+      );
+}
+
 class LeaveRequestItem {
   const LeaveRequestItem({
     required this.id,
@@ -527,6 +630,10 @@ class LeaveRequestItem {
     this.status = 'pending',
     this.statusLabel = 'قيد الانتظار',
     this.decisionNotes,
+    this.decidedByName,
+    this.decidedAt,
+    this.hasAttachment = false,
+    this.approvals = const [],
     this.submittedAt,
   });
 
@@ -541,10 +648,18 @@ class LeaveRequestItem {
   final String status;
   final String statusLabel;
   final String? decisionNotes;
+  final String? decidedByName;
+  final DateTime? decidedAt;
+  final bool hasAttachment;
+
+  /// Manager → HR approval chain rows recorded by the server.
+  final List<LeaveApprovalStep> approvals;
   final DateTime? submittedAt;
 
   bool get isPending => status == 'pending';
   bool get isApproved => status == 'approved';
+  bool get isRejected => status == 'rejected';
+  bool get isCancelled => status == 'cancelled';
   bool get canCancel => status == 'pending' || status == 'approved';
 
   String get durationLabel {
@@ -555,6 +670,32 @@ class LeaveRequestItem {
     final value = days.toStringAsFixed(days % 1 == 0 ? 0 : 1);
     return '$value ${days == 1 ? 'يوم' : 'أيام'}';
   }
+
+  LeaveRequestItem copyWith({
+    String? status,
+    String? statusLabel,
+    String? decisionNotes,
+    String? decidedByName,
+    DateTime? decidedAt,
+    List<LeaveApprovalStep>? approvals,
+  }) => LeaveRequestItem(
+    id: id,
+    type: type,
+    startDate: startDate,
+    endDate: endDate,
+    unit: unit,
+    days: days,
+    hours: hours,
+    reason: reason,
+    status: status ?? this.status,
+    statusLabel: statusLabel ?? this.statusLabel,
+    decisionNotes: decisionNotes ?? this.decisionNotes,
+    decidedByName: decidedByName ?? this.decidedByName,
+    decidedAt: decidedAt ?? this.decidedAt,
+    hasAttachment: hasAttachment,
+    approvals: approvals ?? this.approvals,
+    submittedAt: submittedAt,
+  );
 
   factory LeaveRequestItem.fromJson(Map<String, dynamic> json) =>
       LeaveRequestItem(
@@ -569,6 +710,15 @@ class LeaveRequestItem {
         status: json['status'] as String? ?? 'pending',
         statusLabel: json['status_label'] as String? ?? 'قيد الانتظار',
         decisionNotes: json['decision_notes'] as String?,
+        decidedByName: json['decided_by_name'] as String?,
+        decidedAt: _parseDate(json['decided_at']),
+        hasAttachment: json['has_attachment'] == true,
+        approvals: json['approvals'] is List
+            ? (json['approvals'] as List)
+                  .whereType<Map<String, dynamic>>()
+                  .map(LeaveApprovalStep.fromJson)
+                  .toList(growable: false)
+            : const [],
         submittedAt: _parseDate(json['submitted_at']),
       );
 }

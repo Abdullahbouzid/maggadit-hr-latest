@@ -26,7 +26,8 @@ EXCLUDED_DIRS = {
 }
 EXCLUDED_FILES = {
     ".env", ".phpunit.result.cache", "mobile/android/local.properties",
-    "mobile/android/key.properties", "public/hot",
+    "mobile/android/key.properties", "mobile/android/app/google-services.json",
+    "mobile/ios/Runner/GoogleService-Info.plist", "public/hot",
 }
 EXCLUDED_PREFIXES = ("public/downloads/",)
 

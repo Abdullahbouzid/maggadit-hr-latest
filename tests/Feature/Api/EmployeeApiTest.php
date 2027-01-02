@@ -3,6 +3,7 @@
 namespace Tests\Feature\Api;
 
 use App\Models\Employee;
+use App\Models\LeaveRequest;
 use App\Models\LeaveType;
 use App\Models\User;
 use App\Models\WorkLocation;
@@ -25,6 +26,8 @@ class EmployeeApiTest extends TestCase
         $location = WorkLocation::query()->create([
             'code' => 'HQ',
             'name_ar' => 'المقر الرئيسي',
+            'city' => 'طرابلس',
+            'address' => 'شارع الجمهورية',
             'latitude' => 32.8872,
             'longitude' => 13.1913,
             'geofence_radius_m' => 100,
@@ -186,6 +189,63 @@ class EmployeeApiTest extends TestCase
         $this->withToken($token)->getJson('/api/v1/leaves/balances')
             ->assertOk()
             ->assertJsonPath('data.0.balance_days', 20);
+    }
+
+    public function test_today_payload_includes_site_address_and_schedule(): void
+    {
+        $token = $this->login();
+
+        $this->withToken($token)->getJson('/api/v1/attendance/today')
+            ->assertOk()
+            ->assertJsonPath('data.work_location.city', 'طرابلس')
+            ->assertJsonPath('data.work_location.address', 'شارع الجمهورية')
+            ->assertJsonPath('data.work_locations.0.city', 'طرابلس')
+            ->assertJsonPath('data.schedule.start_time', '08:00')
+            ->assertJsonPath('data.schedule.end_time', '16:00')
+            ->assertJsonPath('data.schedule.grace_minutes', 15);
+    }
+
+    public function test_leave_payload_exposes_approval_chain_and_rejection_reason(): void
+    {
+        $token = $this->login();
+        $type = LeaveType::query()->firstOrFail();
+
+        $created = $this->withToken($token)->postJson('/api/v1/leaves', [
+            'leave_type_id' => $type->id,
+            'start_date' => '2026-03-09',
+            'end_date' => '2026-03-10',
+            'reason' => 'سفر عائلي',
+        ])
+            ->assertCreated()
+            ->assertJsonPath('data.status', 'pending')
+            ->assertJsonPath('data.can_cancel', true)
+            ->assertJsonPath('data.has_attachment', false);
+
+        $leave = LeaveRequest::query()->findOrFail($created->json('data.id'));
+        $reviewer = User::factory()->create(['name' => 'سارة المهدي']);
+
+        $leave->update([
+            'status' => 'rejected',
+            'decided_by' => $reviewer->id,
+            'decided_at' => now(),
+            'decision_notes' => 'تداخل مع فترة إغلاق المخزن',
+        ]);
+        $leave->approvals()->update([
+            'approver_id' => $reviewer->id,
+            'status' => 'rejected',
+            'notes' => 'تداخل مع فترة إغلاق المخزن',
+            'acted_at' => now(),
+        ]);
+
+        $this->withToken($token)->getJson('/api/v1/leaves')
+            ->assertOk()
+            ->assertJsonPath('data.0.status', 'rejected')
+            ->assertJsonPath('data.0.decision_notes', 'تداخل مع فترة إغلاق المخزن')
+            ->assertJsonPath('data.0.decided_by_name', 'سارة المهدي')
+            ->assertJsonPath('data.0.can_cancel', false)
+            ->assertJsonPath('data.0.approvals.0.status', 'rejected')
+            ->assertJsonPath('data.0.approvals.0.approver_name', 'سارة المهدي')
+            ->assertJsonPath('data.0.approvals.0.notes', 'تداخل مع فترة إغلاق المخزن');
     }
 
     private function login(): string

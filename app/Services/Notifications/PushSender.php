@@ -18,6 +18,9 @@ use Throwable;
  */
 class PushSender
 {
+    /** Must match the channel the Flutter app registers on Android. */
+    public const ANDROID_CHANNEL_ID = 'maggadit_attendance';
+
     public function configured(): bool
     {
         return $this->projectId() !== null && $this->serviceAccount() !== null;
@@ -57,8 +60,29 @@ class PushSender
                             'token' => $device->token,
                             'notification' => ['title' => $title, 'body' => $body],
                             'data' => array_map('strval', $data),
-                            'android' => ['priority' => 'high'],
-                            'apns' => ['headers' => ['apns-priority' => '10']],
+                            'android' => [
+                                'priority' => 'high',
+                                'notification' => [
+                                    // High-importance channel created by the app:
+                                    // heads-up banner and lock-screen visibility.
+                                    'channel_id' => self::ANDROID_CHANNEL_ID,
+                                    'sound' => 'default',
+                                    'visibility' => 'PUBLIC',
+                                    'notification_priority' => 'PRIORITY_HIGH',
+                                ],
+                            ],
+                            'apns' => [
+                                'headers' => [
+                                    'apns-priority' => '10',
+                                    'apns-push-type' => 'alert',
+                                ],
+                                'payload' => [
+                                    'aps' => [
+                                        'sound' => 'default',
+                                        'interruption-level' => 'time-sensitive',
+                                    ],
+                                ],
+                            ],
                         ],
                     ]);
 

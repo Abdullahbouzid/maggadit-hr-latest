@@ -54,6 +54,8 @@ class LeaveState extends ChangeNotifier {
     required String unit,
     String? reason,
     double? hours,
+    List<int>? attachmentBytes,
+    String? attachmentName,
   }) async {
     _submitting = true;
     notifyListeners();
@@ -65,6 +67,8 @@ class LeaveState extends ChangeNotifier {
         unit: unit,
         reason: reason,
         hours: hours,
+        attachmentBytes: attachmentBytes,
+        attachmentName: attachmentName,
       );
       _requests = [created, ..._requests];
       await _refreshBalances();
@@ -80,19 +84,7 @@ class LeaveState extends ChangeNotifier {
     _requests = [
       for (final request in _requests)
         if (request.id == id)
-          LeaveRequestItem(
-            id: request.id,
-            type: request.type,
-            startDate: request.startDate,
-            endDate: request.endDate,
-            unit: request.unit,
-            days: request.days,
-            hours: request.hours,
-            reason: request.reason,
-            status: 'cancelled',
-            statusLabel: 'ملغي',
-            submittedAt: request.submittedAt,
-          )
+          request.copyWith(status: 'cancelled', statusLabel: 'ملغي')
         else
           request,
     ];

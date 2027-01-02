@@ -39,11 +39,15 @@ class AttendanceController extends Controller
                 'work_location' => $location ? [
                     'id' => $location->id,
                     'name' => $location->display_name,
+                    'city' => $location->city,
+                    'address' => $location->address,
                     ...$location->geofencePayload(),
                 ] : null,
                 'work_locations' => $locations->map(fn ($item) => [
                     'id' => $item->id,
                     'name' => $item->display_name,
+                    'city' => $item->city,
+                    'address' => $item->address,
                     ...$item->geofencePayload(),
                     'is_primary' => (bool) $item->pivot?->is_primary || $item->id === $employee->work_location_id,
                 ])->values(),

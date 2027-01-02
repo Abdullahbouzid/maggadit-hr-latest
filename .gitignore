@@ -31,6 +31,9 @@ Thumbs.db
 # Local dev runtime (MariaDB data, logs)
 /.runtime
 
+# Firebase client config (local build only)
+mobile/android/app/google-services.json
+
 # Built mobile artifacts
 /public/downloads/*.apk
 /public/downloads/*.zip

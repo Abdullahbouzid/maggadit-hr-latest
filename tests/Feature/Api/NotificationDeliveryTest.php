@@ -7,6 +7,7 @@ use App\Models\Employee;
 use App\Models\User;
 use App\Models\WorkLocation;
 use App\Services\Notifications\NotificationService;
+use App\Services\Notifications\PushSender;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
@@ -187,6 +188,42 @@ class NotificationDeliveryTest extends TestCase
 
         Http::assertNothingSent();
         $this->assertDatabaseCount('notifications', 1);
+    }
+
+    public function test_push_payload_uses_lock_screen_channel_and_sound(): void
+    {
+        config([
+            'services.fcm.project_id' => 'maggadit-hr',
+            'services.fcm.service_account' => $this->serviceAccount(),
+        ]);
+
+        DeviceToken::query()->create([
+            'user_id' => $this->user->id,
+            'token' => 'device-token-lock',
+            'platform' => 'android',
+        ]);
+
+        Http::fake([
+            'https://oauth2.googleapis.com/token' => Http::response(['access_token' => 'ya29.test', 'expires_in' => 3600]),
+            'https://fcm.googleapis.com/*' => Http::response(['name' => 'projects/maggadit-hr/messages/2']),
+        ]);
+
+        app(NotificationService::class)->send($this->employee, 'إشعار خارجي', 'وصل إلى الجهاز', 'attendance');
+
+        Http::assertSent(function ($request) {
+            if (! str_contains($request->url(), 'fcm.googleapis.com')) {
+                return false;
+            }
+
+            $android = $request['message']['android'];
+            $apns = $request['message']['apns'];
+
+            return $android['notification']['channel_id'] === PushSender::ANDROID_CHANNEL_ID
+                && $android['notification']['visibility'] === 'PUBLIC'
+                && $android['notification']['sound'] === 'default'
+                && $apns['payload']['aps']['sound'] === 'default'
+                && $apns['payload']['aps']['interruption-level'] === 'time-sensitive';
+        });
     }
 
     /**

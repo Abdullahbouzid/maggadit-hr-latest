@@ -52,6 +52,30 @@ void main() {
     );
   });
 
+  test('english translates the redesigned attendance and leave strings', () {
+    expect(english.translate('المسافة 24 م · النطاق 100 م'), 'Distance 24 m · Radius 100 m');
+    expect(english.translate('± 12 م'), '± 12 m');
+    expect(english.translate('أنت داخل النطاق'), 'Inside geofence');
+    expect(english.translate('تم الانصراف اليوم'), 'Checked out today');
+    expect(english.translate('الرصيد كافٍ'), 'Balance is sufficient');
+    expect(english.translate('قيد الانتظار · 1'), 'Pending · 1');
+    expect(english.translate('تخصم 4 ساعات من الرصيد'), 'Deducts 4 hours from the balance');
+    expect(
+      english.translate('تم الخصم من الرصيد · اعتماد سارة المهدي'),
+      'Deducted from balance · approved by سارة المهدي',
+    );
+    expect(
+      english.translate('سبب الرفض: تداخل مع فترة إغلاق المخزن'),
+      'Rejection reason: تداخل مع فترة إغلاق المخزن',
+    );
+    expect(
+      english.translate(
+        'أنت على بُعد 240 متراً من المقر الرئيسي. اقترب 140 متراً على الأقل لتصبح داخل النطاق المسموح (100 م).',
+      ),
+      'You are 240 m away from المقر الرئيسي. Move at least 140 m closer to be inside the allowed radius (100 m).',
+    );
+  });
+
   test('english translates list counters and permit details', () {
     expect(english.translate('المقروءة (4)'), 'Read (4)');
     expect(english.translate('غير المقروءة (4)'), 'Unread (4)');
