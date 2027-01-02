@@ -3,12 +3,14 @@
 namespace Tests\Feature;
 
 use App\Enums\AttendanceStatus;
+use App\Enums\LeaveTransactionType;
 use App\Models\AttendanceRecord;
 use App\Models\Department;
 use App\Models\DeviceToken;
 use App\Models\Employee;
 use App\Models\EmployeeLeaveBalance;
 use App\Models\LeaveAnnouncement;
+use App\Models\LeaveBalanceTransaction;
 use App\Models\LeaveType;
 use App\Models\User;
 use App\Services\Leave\LeaveAnnouncementService;
@@ -205,6 +207,70 @@ class LeaveAnnouncementTest extends TestCase
             ->where('leave_type_id', $type->id)
             ->firstOrFail();
         $this->assertSame(19 * 8 * 60, $balance->balance_minutes);
+    }
+
+    public function test_reapplying_announcement_is_idempotent_and_never_double_deducts(): void
+    {
+        $type = LeaveType::query()->create([
+            'code' => 'annual',
+            'name_ar' => 'إجازة سنوية',
+            'annual_days' => 20,
+            'deducts_balance' => true,
+            'requires_approval' => false,
+        ]);
+
+        $announcement = $this->announcement([
+            'leave_type_id' => $type->id,
+            'deducts_balance' => true,
+            'as_holiday' => true,
+            'end_date' => '2026-03-02',
+            'target_type' => LeaveAnnouncement::TARGET_EMPLOYEES,
+        ]);
+        $announcement->employees()->sync([$this->first->id]);
+
+        $service = app(LeaveAnnouncementService::class);
+        $first = $service->apply($announcement);
+        $second = $service->apply($announcement);
+
+        $this->assertSame(1, $first['created']);
+        $this->assertSame(1, $first['deductions']);
+        $this->assertSame(0, $second['created']);
+        $this->assertSame(1, $second['skipped']);
+        $this->assertSame(0, $second['deductions']);
+        $this->assertSame(1, AttendanceRecord::query()->where('employee_id', $this->first->id)->count());
+        $this->assertSame(
+            1,
+            LeaveBalanceTransaction::query()
+                ->where('employee_id', $this->first->id)
+                ->where('type', LeaveTransactionType::Deduct)
+                ->count(),
+        );
+
+        $balance = EmployeeLeaveBalance::query()
+            ->where('employee_id', $this->first->id)
+            ->where('leave_type_id', $type->id)
+            ->firstOrFail();
+        $this->assertSame(19 * 8 * 60, $balance->balance_minutes);
+    }
+
+    public function test_soft_deleted_attendance_row_does_not_block_or_duplicate_apply(): void
+    {
+        $record = AttendanceRecord::query()->create([
+            'employee_id' => $this->first->id,
+            'work_date' => '2026-03-02',
+            'check_in_at' => '2026-03-02 08:05:00',
+            'status' => AttendanceStatus::Present,
+        ]);
+        $record->delete();
+
+        $result = app(LeaveAnnouncementService::class)->apply($this->announcement());
+
+        $this->assertSame(3, $result['created']);
+        $this->assertSame(1, $result['skipped']);
+        $this->assertSame(1, AttendanceRecord::query()->whereDate('work_date', '2026-03-02')->count());
+        $this->assertSame(3, AttendanceRecord::query()->count());
+        $this->assertSame(4, AttendanceRecord::withTrashed()->count());
+        $this->assertTrue($record->fresh()->trashed());
     }
 
     public function test_api_returns_announcements_for_the_employee(): void

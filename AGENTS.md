@@ -272,3 +272,8 @@ Android release builds need `JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ANDROI
 - Roles UI supports create/edit/delete: `GET admin/roles/create` (`roles.create`), `POST admin/roles` (name regex letters/numbers/_/-, optional permissions), `DELETE admin/roles/{role}` (`roles.delete`; blocked for `super_admin` and roles with users). Permissions are assigned via the existing matrix (`PUT admin/roles/{role}`). Views: `admin/roles/{index,create,edit}.blade.php`.
 - Tests: `tests/Feature/CleanSeedAndRolesTest.php` asserts the minimal seed and role lifecycle; `AttendancePermissionTest` creates its own permission-type fixtures instead of seeding.
 
+## Announcement apply idempotency
+- `LeaveAnnouncementService::apply()` locks the announcement row (`lockForUpdate`) and inserts attendance rows with `insertOrIgnore` on `(employee_id, work_date)` instead of exists-then-create. This fixes `attendance_records_employee_id_work_date_unique` 500s from double-clicked/concurrent Apply requests and from soft-deleted rows that still own the unique key.
+- Announcement balance deductions write a `leave_balance_transactions.period_key` of `announcement-{id}` and skip if that key already exists, so reapplying never deducts twice.
+- Regression tests in `tests/Feature/LeaveAnnouncementTest.php`: `test_reapplying_announcement_is_idempotent_and_never_double_deducts`, `test_soft_deleted_attendance_row_does_not_block_or_duplicate_apply`.
+

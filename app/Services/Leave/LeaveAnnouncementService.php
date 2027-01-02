@@ -48,6 +48,12 @@ class LeaveAnnouncementService
     public function apply(LeaveAnnouncement $announcement, ?User $actor = null): array
     {
         return DB::transaction(function () use ($announcement, $actor): array {
+            // Serialise concurrent Apply clicks for the same announcement.
+            $announcement = LeaveAnnouncement::query()
+                ->whereKey($announcement->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
             $employees = $this->targetEmployees($announcement);
             $dates = $this->dates($announcement);
             $status = $announcement->as_holiday ? AttendanceStatus::Holiday : AttendanceStatus::Leave;
@@ -64,29 +70,29 @@ class LeaveAnnouncementService
                         continue;
                     }
 
-                    $exists = AttendanceRecord::query()
-                        ->where('employee_id', $employee->id)
-                        ->whereDate('work_date', $date)
-                        ->exists();
+                    $now = now();
 
-                    if ($exists) {
-                        $skipped++;
-
-                        continue;
-                    }
-
-                    AttendanceRecord::query()->create([
+                    // insertOrIgnore makes the apply idempotent even when two
+                    // requests race or a soft-deleted row still owns the
+                    // (employee_id, work_date) unique key.
+                    $inserted = AttendanceRecord::query()->insertOrIgnore([
                         'employee_id' => $employee->id,
                         'work_location_id' => $employee->work_location_id,
                         'leave_announcement_id' => $announcement->id,
-                        'work_date' => $date->toDateString(),
-                        'scheduled_start_at' => $rule->start,
-                        'scheduled_end_at' => $rule->end,
-                        'status' => $status,
+                        'work_date' => $date->copy()->startOfDay()->toDateTimeString(),
+                        'scheduled_start_at' => $rule->start->format('Y-m-d H:i:s'),
+                        'scheduled_end_at' => $rule->end->format('Y-m-d H:i:s'),
+                        'status' => $status->value,
                         'notes' => $announcement->title,
+                        'created_at' => $now,
+                        'updated_at' => $now,
                     ]);
 
-                    $created++;
+                    if ($inserted > 0) {
+                        $created++;
+                    } else {
+                        $skipped++;
+                    }
                 }
 
                 if ($announcement->deducts_balance && $announcement->leave_type_id !== null && $this->deduct($announcement, $employee, $actor)) {
@@ -199,6 +205,19 @@ class LeaveAnnouncementService
 
     private function deduct(LeaveAnnouncement $announcement, Employee $employee, ?User $actor): bool
     {
+        $periodKey = 'announcement-'.$announcement->id;
+
+        $alreadyDeducted = \App\Models\LeaveBalanceTransaction::query()
+            ->where('employee_id', $employee->id)
+            ->where('leave_type_id', $announcement->leave_type_id)
+            ->where('type', LeaveTransactionType::Deduct)
+            ->where('period_key', $periodKey)
+            ->exists();
+
+        if ($alreadyDeducted) {
+            return false;
+        }
+
         try {
             $this->balances->charge(
                 $employee,
@@ -208,6 +227,8 @@ class LeaveAnnouncementService
                 LeaveUnit::Days,
                 __('إعلان إجازة: :title', ['title' => $announcement->title]),
                 $actor,
+                (int) $announcement->start_date->year,
+                $periodKey,
             );
 
             return true;

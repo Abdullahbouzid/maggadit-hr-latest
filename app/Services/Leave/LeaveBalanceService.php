@@ -126,6 +126,7 @@ class LeaveBalanceService
         ?string $reason = null,
         ?User $actor = null,
         ?int $year = null,
+        ?string $periodKey = null,
     ): LeaveBalanceTransaction {
         if ($quantity <= 0) {
             throw new InvalidArgumentException('الكمية يجب أن تكون أكبر من صفر.');
@@ -133,7 +134,7 @@ class LeaveBalanceService
 
         $year ??= (int) Carbon::now()->year;
 
-        return DB::transaction(function () use ($employee, $type, $operation, $quantity, $unit, $reason, $actor, $year): LeaveBalanceTransaction {
+        return DB::transaction(function () use ($employee, $type, $operation, $quantity, $unit, $reason, $actor, $year, $periodKey): LeaveBalanceTransaction {
             $balance = $this->ensureBalance($employee, $type, $year);
 
             $transaction = $this->postTransaction(
@@ -144,6 +145,7 @@ class LeaveBalanceService
                 $unit,
                 $reason,
                 $actor,
+                $periodKey,
                 notify: true,
             );
 
